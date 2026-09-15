@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import { ExhibitsIcon, HistoryIcon, UndoIcon } from './Icons';
 
 interface TopAppBarProps {
@@ -9,56 +9,24 @@ interface TopAppBarProps {
 
 export function TopAppBar({ title, onCalendarPress, onRevertPress }: TopAppBarProps) {
   return (
-    <View style={styles.appBar}>
-      <View style={styles.leftSection}>
+    <View className="h-16 flex-row items-center justify-between px-4 bg-surface border-b border-outline-variant">
+      <View className="flex-row items-center gap-3">
         <HistoryIcon size={24} color="var(--color-primary)" />
-        <Text style={styles.title}>{title}</Text>
+        <Text 
+          className="text-lg text-on-surface tracking-widest"
+          style={{ fontFamily: 'PlayfairDisplay_600SemiBold' }}
+        >
+          {title}
+        </Text>
       </View>
-      <View style={styles.rightSection}>
-        <TouchableOpacity style={styles.iconButton} onPress={onRevertPress}>
+      <View className="flex-row items-center gap-2">
+        <TouchableOpacity className="p-2" onPress={onRevertPress}>
           <UndoIcon size={24} color="var(--color-on-surface-variant)" />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.iconButton} onPress={onCalendarPress}>
+        <TouchableOpacity className="p-2" onPress={onCalendarPress}>
           <ExhibitsIcon size={24} color="var(--color-on-surface-variant)" />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  appBar: {
-    height: 64,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    backgroundColor: 'var(--color-appbar-bg)',
-    borderBottomWidth: 1,
-    borderBottomColor: 'var(--color-appbar-border)',
-  },
-  leftSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  rightSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  title: {
-    fontFamily: 'PlayfairDisplay_600SemiBold',
-    fontSize: 18,
-    color: 'var(--color-on-surface)',
-    letterSpacing: 1,
-  },
-  iconButton: {
-    padding: 8,
-  },
-  menuIcon: {
-    color: 'var(--color-on-surface-variant)',
-    fontSize: 24,
-    fontWeight: 'bold',
-  }
-});

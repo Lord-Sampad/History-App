@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Modal, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { BottomNavBar } from '../components/BottomNavBar';
 import { CompactCard } from '../components/CompactCard';
 import { EventCard } from '../components/EventCard';
@@ -56,7 +56,6 @@ export default function Index() {
     setCurrentDate({ month: selectedMonth, day });
   };
 
-  // Helper to remove duplicates by event title and year
   const deduplicate = (events: EventItem[] = []) => {
     const seen = new Set();
     return events.filter(e => {
@@ -72,7 +71,7 @@ export default function Index() {
   const ancientEvents = deduplicate(data?.events?.filter(e => e.era === 'ancient'));
 
   return (
-    <View style={styles.container}>
+    <View className="flex-1 bg-background">
       <TopAppBar
         title="ON THIS DAY"
         onCalendarPress={() => setShowDatePicker(true)}
@@ -80,58 +79,72 @@ export default function Index() {
       />
 
       {loading ? (
-        <View style={styles.centerContainer}>
+        <View className="flex-1 justify-center items-center bg-background">
           <ActivityIndicator size="large" color="var(--color-primary)" />
         </View>
       ) : (
         <ScrollView
           ref={scrollViewRef}
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
+          className="flex-1"
+          contentContainerStyle={{ padding: 16, paddingTop: 24 }}
           showsVerticalScrollIndicator={false}
           onScroll={handleScroll}
           scrollEventThrottle={16}
         >
           {/* Header Context */}
-          <View style={styles.headerContext}>
-            <View style={styles.titleRow}>
-              <Text style={styles.eyebrowText}>ON THIS DAY</Text>
-              <Text style={styles.dateText}>
-                {new Date(2024, currentDate.month - 1, currentDate.day).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).toUpperCase()}
+          <View className="mb-6 pt-2">
+            <View className="flex-row items-center px-4 mb-2 gap-2">
+              <Text 
+                className="text-sm text-primary tracking-widest"
+                style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}
+              >
+                ON THIS DAY
+              </Text>
+              <View className="w-1 h-1 rounded-full bg-on-surface-variant" />
+              <Text 
+                className="text-2xl text-on-surface tracking-wide"
+                style={{ fontFamily: 'PlayfairDisplay_600SemiBold' }}
+              >
+                {new Date(2024, currentDate.month - 1, currentDate.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}
               </Text>
             </View>
-            <Text style={styles.subtitleText}>Discover the pivotal events, notable births, and deaths that shaped the world on this date.</Text>
+            <Text 
+              className="text-[13px] text-on-surface-variant leading-5 mb-4 px-4"
+              style={{ fontFamily: 'PlusJakartaSans_400Regular' }}
+            >
+              Discover the pivotal events, notable births, and deaths that shaped the world on this date.
+            </Text>
 
             {/* Unified Quick Nav */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.eraNavScroll} contentContainerStyle={styles.eraNavContent}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="max-h-10 mb-4" contentContainerStyle={{ gap: 12, justifyContent: 'center', paddingHorizontal: 16 }}>
               {modernEvents.length > 0 && (
-                <TouchableOpacity style={styles.eraNavBtn} onPress={() => scrollToSection(sectionY.modern)}>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.modern)}>
                   <MaterialIcons name="history" size={16} color="var(--color-primary)" />
-                  <Text style={styles.eraNavText}>Modern</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Modern</Text>
                 </TouchableOpacity>
               )}
               {medievalEvents.length > 0 && (
-                <TouchableOpacity style={styles.eraNavBtn} onPress={() => scrollToSection(sectionY.medieval)}>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.medieval)}>
                   <MaterialIcons name="account-balance" size={16} color="var(--color-primary)" />
-                  <Text style={styles.eraNavText}>Medieval</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Medieval</Text>
                 </TouchableOpacity>
               )}
               {ancientEvents.length > 0 && (
-                <TouchableOpacity style={styles.eraNavBtn} onPress={() => scrollToSection(sectionY.ancient)}>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.ancient)}>
                   <MaterialIcons name="museum" size={16} color="var(--color-primary)" />
-                  <Text style={styles.eraNavText}>Ancient</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Ancient</Text>
                 </TouchableOpacity>
               )}
               {data?.births && data.births.length > 0 && (
-                <TouchableOpacity style={styles.eraNavBtn} onPress={() => scrollToSection(sectionY.births)}>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.births)}>
                   <MaterialIcons name="child-care" size={16} color="var(--color-primary)" />
-                  <Text style={styles.eraNavText}>Births</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Births</Text>
                 </TouchableOpacity>
               )}
               {data?.deaths && data.deaths.length > 0 && (
-                <TouchableOpacity style={styles.eraNavBtn} onPress={() => scrollToSection(sectionY.deaths)}>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.deaths)}>
                   <MaterialIcons name="nights-stay" size={16} color="var(--color-primary)" />
-                  <Text style={styles.eraNavText}>Deaths</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Deaths</Text>
                 </TouchableOpacity>
               )}
             </ScrollView>
@@ -139,10 +152,7 @@ export default function Index() {
 
           {/* Modern Events Section */}
           {modernEvents.length > 0 && (
-            <View
-              style={styles.sectionContainer}
-              onLayout={(e) => setSectionY(prev => ({ ...prev, modern: e.nativeEvent.layout.y }))}
-            >
+            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, modern: e.nativeEvent.layout.y }))}>
               {modernEvents.slice(0, 10).map((item, index) => (
                 <EventCard key={`modern-${index}`} item={item} categoryName="Modern Event" />
               ))}
@@ -151,10 +161,7 @@ export default function Index() {
 
           {/* Medieval Events Section */}
           {medievalEvents.length > 0 && (
-            <View
-              style={styles.sectionContainer}
-              onLayout={(e) => setSectionY(prev => ({ ...prev, medieval: e.nativeEvent.layout.y }))}
-            >
+            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, medieval: e.nativeEvent.layout.y }))}>
               {medievalEvents.slice(0, 10).map((item, index) => (
                 <EventCard key={`medieval-${index}`} item={item} categoryName="Medieval Event" />
               ))}
@@ -163,10 +170,7 @@ export default function Index() {
 
           {/* Ancient Events Section */}
           {ancientEvents.length > 0 && (
-            <View
-              style={styles.sectionContainer}
-              onLayout={(e) => setSectionY(prev => ({ ...prev, ancient: e.nativeEvent.layout.y }))}
-            >
+            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, ancient: e.nativeEvent.layout.y }))}>
               {ancientEvents.slice(0, 10).map((item, index) => (
                 <EventCard key={`ancient-${index}`} item={item} categoryName="Ancient Event" />
               ))}
@@ -175,13 +179,10 @@ export default function Index() {
 
           {/* Notable Births Section */}
           {data?.births && data.births.length > 0 && (
-            <View
-              style={styles.sectionContainer}
-              onLayout={(e) => setSectionY(prev => ({ ...prev, births: e.nativeEvent.layout.y }))}
-            >
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>NOTABLE BIRTHS</Text>
-                <View style={styles.sectionLine} />
+            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, births: e.nativeEvent.layout.y }))}>
+              <View className="flex-row items-center mb-4 gap-3">
+                <Text className="text-xs text-on-surface-variant tracking-widest" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>NOTABLE BIRTHS</Text>
+                <View className="flex-1 h-px bg-[var(--color-surface-container-low-border)]" />
               </View>
               {data.births.slice(0, 5).map((item, index) => (
                 <CompactCard key={`birth-${index}`} item={item} />
@@ -191,13 +192,10 @@ export default function Index() {
 
           {/* Notable Deaths Section */}
           {data?.deaths && data.deaths.length > 0 && (
-            <View
-              style={styles.sectionContainer}
-              onLayout={(e) => setSectionY(prev => ({ ...prev, deaths: e.nativeEvent.layout.y }))}
-            >
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>NOTABLE DEATHS</Text>
-                <View style={styles.sectionLine} />
+            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, deaths: e.nativeEvent.layout.y }))}>
+              <View className="flex-row items-center mb-4 gap-3">
+                <Text className="text-xs text-on-surface-variant tracking-widest" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>NOTABLE DEATHS</Text>
+                <View className="flex-1 h-px bg-[var(--color-surface-container-low-border)]" />
               </View>
               {data.deaths.slice(0, 5).map((item, index) => (
                 <CompactCard key={`death-${index}`} item={item} />
@@ -205,38 +203,48 @@ export default function Index() {
             </View>
           )}
 
-          <View style={{ height: 100 }} />
+          <View className="h-[100px]" />
         </ScrollView>
       )}
 
       {/* Date Picker Modal */}
       <Modal visible={showDatePicker} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Jump to Date</Text>
+        <View className="flex-1 bg-black/80 justify-center items-center p-5">
+          <View className="w-full max-w-[400px] bg-surface-container-low rounded-2xl py-6 border border-[var(--color-surface-container-low-border)] shadow-[0px_8px_30px_rgba(0,0,0,0.9)]">
+            <Text className="text-xl text-on-surface text-center mb-5" style={{ fontFamily: 'PlayfairDisplay_600SemiBold' }}>Jump to Date</Text>
 
-            {/* Replaced ScrollView with a Grid for months so it doesn't need to be scrolled */}
-            <View style={styles.monthsGrid}>
+            <View className="flex-row flex-wrap gap-2 justify-center px-4 mb-6">
               {MONTHS.map((m, i) => {
                 const isActive = selectedMonth === i + 1;
                 return (
-                  <TouchableOpacity key={m} onPress={() => setSelectedMonth(i + 1)} style={[styles.monthBtn, isActive && styles.monthBtnActive]}>
-                    <Text style={[styles.monthText, isActive && styles.monthTextActive]}>{m}</Text>
+                  <TouchableOpacity 
+                    key={m} 
+                    onPress={() => setSelectedMonth(i + 1)} 
+                    className={`px-4 py-2 rounded-full border ${isActive ? 'bg-primary border-primary' : 'bg-surface-container border-[var(--color-button-border)]'}`}
+                  >
+                    <Text className={`text-sm ${isActive ? 'text-on-primary' : 'text-on-surface'}`} style={{ fontFamily: isActive ? 'PlusJakartaSans_600SemiBold' : 'PlusJakartaSans_500Medium' }}>{m}</Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
 
-            <ScrollView contentContainerStyle={styles.daysGrid}>
+            <ScrollView contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', paddingHorizontal: 16 }}>
               {DAYS.map(d => (
-                <TouchableOpacity key={d} onPress={() => handleDateSelect(d)} style={styles.dayBtn}>
-                  <Text style={styles.dayText}>{d}</Text>
+                <TouchableOpacity 
+                  key={d} 
+                  onPress={() => handleDateSelect(d)} 
+                  className="w-10 h-10 rounded-full bg-surface-container justify-center items-center border border-[var(--color-button-border)]"
+                >
+                  <Text className="text-sm text-on-surface" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>{d}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
 
-            <TouchableOpacity onPress={() => setShowDatePicker(false)} style={styles.closeBtn}>
-              <Text style={styles.closeBtnText}>Cancel</Text>
+            <TouchableOpacity 
+              onPress={() => setShowDatePicker(false)} 
+              className="mt-6 mx-4 py-3 rounded-3xl bg-surface-container-high items-center border border-[var(--color-surface-container-low-border)]"
+            >
+              <Text className="text-sm text-on-surface" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Cancel</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -244,7 +252,10 @@ export default function Index() {
 
       {/* Scroll to Top FAB */}
       {showScrollTop && (
-        <TouchableOpacity style={styles.fab} onPress={scrollToTop}>
+        <TouchableOpacity 
+          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10" 
+          onPress={scrollToTop}
+        >
           <MaterialIcons name="arrow-upward" size={24} color="var(--color-background)" />
         </TouchableOpacity>
       )}
@@ -253,207 +264,3 @@ export default function Index() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: 'var(--color-background)',
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'var(--color-background)',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingTop: 24,
-  },
-  headerContext: {
-    marginBottom: 24,
-    paddingHorizontal: 0,
-    paddingTop: 8,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    marginBottom: 8,
-    gap: 8,
-  },
-  eyebrowText: {
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-    fontSize: 14,
-    color: 'var(--color-primary)',
-    letterSpacing: 2,
-  },
-  dateText: {
-    fontFamily: 'PlayfairDisplay_600SemiBold',
-    fontSize: 26,
-    color: 'var(--color-on-surface)',
-    letterSpacing: 2,
-  },
-  subtitleText: {
-    fontFamily: 'PlusJakartaSans_400Regular',
-    fontSize: 13,
-    color: 'var(--color-on-surface-variant)',
-    lineHeight: 20,
-    marginBottom: 16,
-    paddingHorizontal: 16,
-  },
-  eraNavScroll: {
-    maxHeight: 40,
-    marginBottom: 16,
-  },
-  eraNavContent: {
-    gap: 12,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  eraNavBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: 'var(--color-surface-container-high)',
-    borderWidth: 1,
-    borderColor: 'var(--color-primary-container)',
-  },
-  eraNavText: {
-    fontFamily: 'PlusJakartaSans_500Medium',
-    fontSize: 12,
-    color: 'var(--color-primary)',
-    letterSpacing: 1,
-  },
-  sectionContainer: {
-    marginTop: 16,
-    marginBottom: 24,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    gap: 12,
-  },
-  sectionTitle: {
-    fontFamily: 'PlusJakartaSans_500Medium',
-    fontSize: 12,
-    color: 'var(--color-on-surface-variant)',
-    letterSpacing: 2,
-  },
-  sectionLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: 'var(--color-surface-container-low-border)',
-  },
-  fab: {
-    position: 'absolute',
-    right: 20,
-    bottom: 90,
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'var(--color-primary)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.4)',
-    elevation: 6,
-    zIndex: 10,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modalContent: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: 'var(--color-surface-container-low)',
-    borderRadius: 16,
-    paddingVertical: 24,
-    borderWidth: 1,
-    borderColor: 'var(--color-surface-container-low-border)',
-    boxShadow: '0px 8px 30px rgba(0, 0, 0, 0.9)',
-  },
-  modalTitle: {
-    fontFamily: 'PlayfairDisplay_600SemiBold',
-    fontSize: 20,
-    color: 'var(--color-on-surface)',
-    textAlign: 'center',
-    marginBottom: 20,
-  },
-  monthsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    marginBottom: 24,
-  },
-  monthBtn: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: 'var(--color-surface-container)',
-    borderWidth: 1,
-    borderColor: 'var(--color-button-border)',
-  },
-  monthBtnActive: {
-    backgroundColor: 'var(--color-primary)',
-    borderColor: 'var(--color-primary)',
-  },
-  monthText: {
-    fontFamily: 'PlusJakartaSans_500Medium',
-    fontSize: 14,
-    color: 'var(--color-on-surface)',
-  },
-  monthTextActive: {
-    color: 'var(--color-on-primary)',
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-  },
-  daysGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-  },
-  dayBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'var(--color-surface-container)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'var(--color-button-border)',
-  },
-  dayText: {
-    fontFamily: 'PlusJakartaSans_500Medium',
-    fontSize: 14,
-    color: 'var(--color-on-surface)',
-  },
-  closeBtn: {
-    marginTop: 24,
-    marginHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 24,
-    backgroundColor: 'var(--color-surface-container-high)',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'var(--color-surface-container-low-border)',
-  },
-  closeBtnText: {
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-    fontSize: 14,
-    color: 'var(--color-on-surface)',
-  }
-});

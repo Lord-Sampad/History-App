@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { EventItem } from '../services/wikipedia';
 import { ExhibitsIcon, MuseumIcon, PlayIcon } from './Icons';
@@ -18,196 +18,97 @@ export function EventCard({ item, categoryName = 'Historical Event', onReadMore,
 
   return (
     <Animated.View
-      style={styles.card}
+      className="bg-surface-container-low rounded-lg border border-[rgba(255,255,255,0.1)] overflow-hidden shadow-[0px_10px_30px_rgba(0,0,0,0.8)] elevation-8 mb-10"
       entering={FadeInUp.duration(400)}
     >
-      <View style={styles.badgeContainer}>
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{categoryName.toUpperCase()}</Text>
+      <View className="px-4 pt-4 pb-3 border-b border-[rgba(255,255,255,0.1)] bg-[var(--color-badge-container-bg)] flex-row">
+        <View className="px-2.5 py-1 rounded bg-surface-container-high border border-[var(--color-badge-border)]">
+          <Text 
+            className="text-primary text-[10px] tracking-widest"
+            style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}
+          >
+            {categoryName.toUpperCase()}
+          </Text>
         </View>
       </View>
 
-      <View style={styles.imageContainer}>
+      <View className="aspect-[4/3] w-full relative">
         {item.image ? (
-          <Image source={{ uri: item.image }} style={styles.image} resizeMode="cover" />
+          <Image source={{ uri: item.image }} className="w-full h-full" resizeMode="cover" />
         ) : (
-          <View style={styles.placeholderImage}>
+          <View className="w-full h-full bg-surface-container justify-center items-center">
             <MuseumIcon size={48} color="var(--color-outline)" />
           </View>
         )}
         <LinearGradient
           colors={['transparent', 'rgba(20,20,20, 0)', 'var(--color-surface-container-low)']}
           locations={[0, 0.4, 1]}
-          style={styles.imageGradient}
+          className="absolute bottom-0 left-0 right-0 h-[80%]"
         />
-        <View style={styles.yearBadge}>
+        <View className="absolute bottom-3 left-4 flex-row items-center bg-surface-container-high px-3.5 py-2 rounded-full border border-surface-container-low-border gap-2 shadow-[0px_4px_12px_rgba(0,0,0,0.6)]">
           <ExhibitsIcon size={16} color="var(--color-primary)" />
-          <Text style={styles.yearBadgeText}>{item.year}</Text>
+          <Text 
+            className="text-base text-primary tracking-wide"
+            style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}
+          >
+            {item.year}
+          </Text>
         </View>
       </View>
 
-      <View style={styles.contentContainer}>
-        <Text style={styles.title}>{item.title || 'Historical Event'}</Text>
+      <View className="px-4 pt-2 pb-4">
+        <Text 
+          className="text-[28px] leading-[34px] text-primary mb-3"
+          style={{ fontFamily: 'PlayfairDisplay_600SemiBold' }}
+        >
+          {item.title || 'Historical Event'}
+        </Text>
 
-        <Text style={styles.description} numberOfLines={isExpanded ? undefined : 3}>
+        <Text 
+          className="text-[15px] leading-6 text-on-surface"
+          style={{ fontFamily: 'PlusJakartaSans_400Regular' }}
+          numberOfLines={isExpanded ? undefined : 3}
+        >
           {description}
         </Text>
         {description.length > 100 && (
           <TouchableOpacity onPress={() => setIsExpanded(!isExpanded)}>
-            <Text style={styles.readMoreInlineText}>
+            <Text 
+              className="text-sm text-primary mt-2"
+              style={{ fontFamily: 'PlusJakartaSans_500Medium' }}
+            >
               {isExpanded ? 'Show Less' : '...Read More'}
             </Text>
           </TouchableOpacity>
         )}
       </View>
 
-      <View style={styles.actionsContainer}>
-        <TouchableOpacity style={styles.primaryButton} onPress={() => onSearchVideo && onSearchVideo(item)}>
+      <View className="flex-row px-4 pb-4 gap-3">
+        <TouchableOpacity 
+          className="flex-row items-center bg-primary px-4 py-2.5 rounded-full gap-1.5"
+          onPress={() => onSearchVideo && onSearchVideo(item)}
+        >
           <PlayIcon size={20} color="var(--color-on-primary-container)" />
-          <Text style={styles.primaryButtonText}>Search Video</Text>
+          <Text 
+            className="text-on-primary text-sm"
+            style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}
+          >
+            Search Video
+          </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.secondaryButton} onPress={() => onReadMore && onReadMore(item)}>
-          <Text style={styles.secondaryButtonText}>Read More</Text>
+        <TouchableOpacity 
+          className="justify-center items-center px-4 py-2.5 rounded-full border border-outline"
+          onPress={() => onReadMore && onReadMore(item)}
+        >
+          <Text 
+            className="text-on-surface text-sm"
+            style={{ fontFamily: 'PlusJakartaSans_500Medium' }}
+          >
+            Read More
+          </Text>
         </TouchableOpacity>
       </View>
     </Animated.View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: 'var(--color-surface-container-low)',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    overflow: 'hidden',
-    boxShadow: '0px 10px 30px rgba(0, 0, 0, 0.8)',
-    elevation: 8,
-    marginBottom: 40,
-  },
-  badgeContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
-    backgroundColor: 'var(--color-badge-container-bg)',
-    flexDirection: 'row',
-  },
-  badge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 4,
-    backgroundColor: 'var(--color-surface-container-high)',
-    borderWidth: 1,
-    borderColor: 'var(--color-badge-border)',
-  },
-  badgeText: {
-    color: 'var(--color-primary)',
-    fontSize: 10,
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-    letterSpacing: 2,
-  },
-  imageContainer: {
-    aspectRatio: 4 / 3,
-    width: '100%',
-    position: 'relative',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-  placeholderImage: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: 'var(--color-surface-container)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  imageGradient: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: '80%',
-  },
-  yearBadge: {
-    position: 'absolute',
-    bottom: 12,
-    left: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'var(--color-surface-container-high)',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'var(--color-surface-container-low-border)',
-    gap: 8,
-    boxShadow: '0px 4px 12px rgba(0,0,0,0.6)',
-  },
-  yearBadgeText: {
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-    fontSize: 16,
-    color: 'var(--color-primary)',
-    letterSpacing: 1,
-  },
-  contentContainer: {
-    padding: 16,
-    paddingTop: 8,
-  },
-  title: {
-    fontSize: 28,
-    fontFamily: 'PlayfairDisplay_600SemiBold',
-    color: 'var(--color-primary)',
-    lineHeight: 34,
-    marginBottom: 12,
-  },
-  description: {
-    fontSize: 15,
-    fontFamily: 'PlusJakartaSans_400Regular',
-    color: 'var(--color-on-surface)',
-    lineHeight: 24,
-  },
-  readMoreInlineText: {
-    fontFamily: 'PlusJakartaSans_500Medium',
-    fontSize: 14,
-    color: 'var(--color-primary)',
-    marginTop: 8,
-  },
-  actionsContainer: {
-    flexDirection: 'row',
-    padding: 16,
-    paddingTop: 0,
-    gap: 12,
-  },
-  primaryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'var(--color-primary)',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 24,
-    gap: 6,
-  },
-  primaryButtonText: {
-    color: 'var(--color-on-primary)',
-    fontFamily: 'PlusJakartaSans_600SemiBold',
-    fontSize: 14,
-  },
-  secondaryButton: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: 'var(--color-outline)',
-  },
-  secondaryButtonText: {
-    color: 'var(--color-on-surface)',
-    fontFamily: 'PlusJakartaSans_500Medium',
-    fontSize: 14,
-  }
-});

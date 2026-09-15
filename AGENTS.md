@@ -9,3 +9,6 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 
 # API Usage
 Always cache external API responses locally (e.g. using AsyncStorage or FileSystem) for non-realtime data feeds to prevent hitting rate limits during component remounts.
+
+# Styling Preference
+Always use Tailwind CSS (e.g., via NativeWind for Expo/React Native projects) for styling. This overrides the default behavior of avoiding Tailwind CSS.
