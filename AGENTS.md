@@ -1,3 +1,11 @@
 # Expo HAS CHANGED
 
 Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any code.
+
+# Always create small reusable components in the app and use them where ever needed in your app code. Do not create large files. Keep components modular.
+
+# Do not change design unless user ask for it and keep the design consistent
+# Use prebuilt and popular Expo libraries instead of creating custom components if already exist.
+
+# API Usage
+Always cache external API responses locally (e.g. using AsyncStorage or FileSystem) for non-realtime data feeds to prevent hitting rate limits during component remounts.
