@@ -1,18 +1,18 @@
-import { Text, TouchableOpacity, View } from 'react-native';
-import { ExhibitsIcon, HistoryIcon, UndoIcon } from './Icons';
+import React from 'react';
+import { Text, View } from 'react-native';
+import { HistoryIcon } from './Icons';
 
 interface TopAppBarProps {
   title: string;
-  onCalendarPress?: () => void;
-  onRevertPress?: () => void;
+  rightAction?: React.ReactNode;
 }
 
-export function TopAppBar({ title, onCalendarPress, onRevertPress }: TopAppBarProps) {
+export function TopAppBar({ title, rightAction }: TopAppBarProps) {
   return (
-    <View className="h-16 flex-row items-center justify-between px-4 bg-surface border-b border-outline-variant">
+    <View className="h-16 flex-row items-center justify-between px-4 bg-surface-container-low border-b border-outline">
       <View className="flex-row items-center gap-3">
         <HistoryIcon size={24} color="var(--color-primary)" />
-        <Text 
+        <Text
           className="text-lg text-on-surface tracking-widest"
           style={{ fontFamily: 'PlayfairDisplay_600SemiBold' }}
         >
@@ -20,12 +20,7 @@ export function TopAppBar({ title, onCalendarPress, onRevertPress }: TopAppBarPr
         </Text>
       </View>
       <View className="flex-row items-center gap-2">
-        <TouchableOpacity className="p-2" onPress={onRevertPress}>
-          <UndoIcon size={24} color="var(--color-on-surface-variant)" />
-        </TouchableOpacity>
-        <TouchableOpacity className="p-2" onPress={onCalendarPress}>
-          <ExhibitsIcon size={24} color="var(--color-on-surface-variant)" />
-        </TouchableOpacity>
+        {rightAction}
       </View>
     </View>
   );

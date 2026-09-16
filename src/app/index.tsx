@@ -1,16 +1,19 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { BottomNavBar } from '../components/BottomNavBar';
 import { CompactCard } from '../components/CompactCard';
 import { EventCard } from '../components/EventCard';
 import { TopAppBar } from '../components/TopAppBar';
+import { ExhibitsIcon, UndoIcon } from '../components/Icons';
 import { EventItem, getOnThisDay, OnThisDayData } from '../services/wikipedia';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 export default function Index() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<'today' | 'archive' | 'exhibits' | 'wiki' | 'saved'>('today');
   const [data, setData] = useState<OnThisDayData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -23,10 +26,6 @@ export default function Index() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(currentDate.month);
 
-  useEffect(() => {
-    fetchData(currentDate.month, currentDate.day);
-  }, [currentDate]);
-
   const fetchData = async (month: number, day: number) => {
     setLoading(true);
     try {
@@ -38,6 +37,10 @@ export default function Index() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData(currentDate.month, currentDate.day);
+  }, [currentDate]);
 
   const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offsetY = event.nativeEvent.contentOffset.y;
@@ -71,11 +74,19 @@ export default function Index() {
   const ancientEvents = deduplicate(data?.events?.filter(e => e.era === 'ancient'));
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 bg-surface-container-low">
       <TopAppBar
         title="ON THIS DAY"
-        onCalendarPress={() => setShowDatePicker(true)}
-        onRevertPress={() => setCurrentDate({ month: new Date().getMonth() + 1, day: new Date().getDate() })}
+        rightAction={
+          <>
+            <TouchableOpacity className="p-2" onPress={() => setCurrentDate({ month: new Date().getMonth() + 1, day: new Date().getDate() })}>
+              <UndoIcon size={24} color="var(--color-on-surface-variant)" />
+            </TouchableOpacity>
+            <TouchableOpacity className="p-2" onPress={() => setShowDatePicker(true)}>
+              <ExhibitsIcon size={24} color="var(--color-on-surface-variant)" />
+            </TouchableOpacity>
+          </>
+        }
       />
 
       {loading ? (
@@ -86,29 +97,28 @@ export default function Index() {
         <ScrollView
           ref={scrollViewRef}
           className="flex-1"
-          contentContainerStyle={{ padding: 16, paddingTop: 24 }}
+          contentContainerStyle={{ padding: 20, paddingTop: 24 }}
           showsVerticalScrollIndicator={false}
           onScroll={handleScroll}
           scrollEventThrottle={16}
         >
           {/* Header Context */}
           <View className="mb-6 pt-2">
-            <View className="flex-row items-center px-4 mb-2 gap-2">
-              <Text 
-                className="text-sm text-primary tracking-widest"
+            <View className="flex-row items-center justify-between px-4 mb-2 gap-2">
+              <Text
+                className="text-xl text-primary tracking-widest"
                 style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}
               >
                 ON THIS DAY
               </Text>
-              <View className="w-1 h-1 rounded-full bg-on-surface-variant" />
-              <Text 
-                className="text-2xl text-on-surface tracking-wide"
+              <Text
+                className="text-3xl  text-on-surface tracking-wider"
                 style={{ fontFamily: 'PlayfairDisplay_600SemiBold' }}
               >
-                {new Date(2024, currentDate.month - 1, currentDate.day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase()}
+                {new Date(2024, currentDate.month - 1, currentDate.day).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).toUpperCase()}
               </Text>
             </View>
-            <Text 
+            <Text
               className="text-[13px] text-on-surface-variant leading-5 mb-4 px-4"
               style={{ fontFamily: 'PlusJakartaSans_400Regular' }}
             >
@@ -217,9 +227,9 @@ export default function Index() {
               {MONTHS.map((m, i) => {
                 const isActive = selectedMonth === i + 1;
                 return (
-                  <TouchableOpacity 
-                    key={m} 
-                    onPress={() => setSelectedMonth(i + 1)} 
+                  <TouchableOpacity
+                    key={m}
+                    onPress={() => setSelectedMonth(i + 1)}
                     className={`px-4 py-2 rounded-full border ${isActive ? 'bg-primary border-primary' : 'bg-surface-container border-[var(--color-button-border)]'}`}
                   >
                     <Text className={`text-sm ${isActive ? 'text-on-primary' : 'text-on-surface'}`} style={{ fontFamily: isActive ? 'PlusJakartaSans_600SemiBold' : 'PlusJakartaSans_500Medium' }}>{m}</Text>
@@ -230,9 +240,9 @@ export default function Index() {
 
             <ScrollView contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', paddingHorizontal: 16 }}>
               {DAYS.map(d => (
-                <TouchableOpacity 
-                  key={d} 
-                  onPress={() => handleDateSelect(d)} 
+                <TouchableOpacity
+                  key={d}
+                  onPress={() => handleDateSelect(d)}
                   className="w-10 h-10 rounded-full bg-surface-container justify-center items-center border border-[var(--color-button-border)]"
                 >
                   <Text className="text-sm text-on-surface" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>{d}</Text>
@@ -240,8 +250,8 @@ export default function Index() {
               ))}
             </ScrollView>
 
-            <TouchableOpacity 
-              onPress={() => setShowDatePicker(false)} 
+            <TouchableOpacity
+              onPress={() => setShowDatePicker(false)}
               className="mt-6 mx-4 py-3 rounded-3xl bg-surface-container-high items-center border border-[var(--color-surface-container-low-border)]"
             >
               <Text className="text-sm text-on-surface" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Cancel</Text>
@@ -252,15 +262,24 @@ export default function Index() {
 
       {/* Scroll to Top FAB */}
       {showScrollTop && (
-        <TouchableOpacity 
-          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10" 
+        <TouchableOpacity
+          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10"
           onPress={scrollToTop}
         >
           <MaterialIcons name="arrow-upward" size={24} color="var(--color-background)" />
         </TouchableOpacity>
       )}
 
-      <BottomNavBar activeTab={activeTab} onTabPress={(t) => setActiveTab(t as any)} />
+      <BottomNavBar 
+        activeTab={activeTab} 
+        onTabPress={(t) => {
+          if (t === 'wiki') {
+            router.push('/wiki/search');
+          } else {
+            setActiveTab(t as any);
+          }
+        }} 
+      />
     </View>
   );
 }

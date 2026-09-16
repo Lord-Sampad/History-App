@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
-import { HistoryIcon, ArchiveIcon, ExhibitsIcon, WikiIcon, SavedIcon } from './Icons';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { ArchiveIcon, ExhibitsIcon, HistoryIcon, SavedIcon, WikiIcon } from './Icons';
 
 type Tab = 'today' | 'archive' | 'exhibits' | 'wiki' | 'saved';
 
@@ -19,20 +19,20 @@ export function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProps) {
   ];
 
   return (
-    <View className="flex-row h-20 bg-surface-container-low border-t border-outline-variant justify-around items-center absolute bottom-0 left-0 right-0 pb-5">
+    <View className="flex-row bg-bottombar-bg border-t border-bottombar-border justify-around items-center absolute bottom-0 left-0 right-0 p-2">
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         const color = isActive ? 'var(--color-primary)' : 'var(--color-on-surface-variant)';
         const IconComponent = tab.IconComponent;
-        
+
         return (
-          <TouchableOpacity 
-            key={tab.id} 
+          <TouchableOpacity
+            key={tab.id}
             className="items-center justify-center py-2 min-w-[64px]"
             onPress={() => onTabPress(tab.id)}
           >
             <IconComponent size={24} color={color} />
-            <Text 
+            <Text
               className={`text-[10px] mt-1 tracking-wider ${isActive ? 'text-primary' : 'text-on-surface-variant'}`}
               style={{ fontFamily: isActive ? 'PlusJakartaSans_600SemiBold' : 'PlusJakartaSans_500Medium' }}
             >

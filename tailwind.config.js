@@ -21,6 +21,15 @@ module.exports = {
         'on-surface-subtle': 'var(--color-on-surface-subtle)',
         outline: 'var(--color-outline)',
         'outline-variant': 'var(--color-outline-variant)',
+        
+        'surface-container-low-border': 'var(--color-surface-container-low-border)',
+        'badge-container-bg': 'var(--color-badge-container-bg)',
+        'badge-border': 'var(--color-badge-border)',
+        'button-border': 'var(--color-button-border)',
+        'appbar-bg': 'var(--color-appbar-bg)',
+        'appbar-border': 'var(--color-appbar-border)',
+        'bottombar-bg': 'var(--color-bottombar-bg)',
+        'bottombar-border': 'var(--color-bottombar-border)',
       },
       fontFamily: {
         sans: 'var(--font-sans)',

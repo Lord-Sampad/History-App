@@ -4,6 +4,14 @@ import { useFonts, PlayfairDisplay_600SemiBold, PlayfairDisplay_500Medium } from
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import '../global.css';
+
+import { cssInterop } from 'nativewind';
+import Animated from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
+
+cssInterop(Animated.View, { className: 'style' });
+cssInterop(LinearGradient, { className: 'style' });
 
 SplashScreen.preventAutoHideAsync();
 
@@ -27,7 +35,7 @@ export default function TabLayout() {
   return (
     <>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
         <Stack.Screen name="index" />
       </Stack>
     </>
