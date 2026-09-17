@@ -1,12 +1,14 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { BottomNavBar } from '../components/BottomNavBar';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { BottomSheet } from '../components/BottomSheet';
 import { CompactCard } from '../components/CompactCard';
 import { EventCard } from '../components/EventCard';
-import { TopAppBar } from '../components/TopAppBar';
 import { ExhibitsIcon, UndoIcon } from '../components/Icons';
+import { SectionHeader } from '../components/SectionHeader';
+import { TopAppBar } from '../components/TopAppBar';
+import { typography } from '../constants/typography';
 import { EventItem, getOnThisDay, OnThisDayData } from '../services/wikipedia';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -14,7 +16,6 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 export default function Index() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'today' | 'archive' | 'exhibits' | 'wiki' | 'saved'>('today');
   const [data, setData] = useState<OnThisDayData | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState({ month: new Date().getMonth() + 1, day: new Date().getDate() });
@@ -22,6 +23,12 @@ export default function Index() {
   const scrollViewRef = useRef<ScrollView>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [sectionY, setSectionY] = useState({ modern: 0, medieval: 0, ancient: 0, births: 0, deaths: 0 });
+
+  const handleReadMore = useCallback((item: EventItem) => {
+    if (item.title) {
+      router.push(`/wiki/${encodeURIComponent(item.title)}`);
+    }
+  }, [router]);
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(currentDate.month);
@@ -54,12 +61,8 @@ export default function Index() {
     scrollViewRef.current?.scrollTo({ y: 0, animated: true });
   };
 
-  const handleDateSelect = (day: number) => {
-    setShowDatePicker(false);
-    setCurrentDate({ month: selectedMonth, day });
-  };
 
-  const deduplicate = (events: EventItem[] = []) => {
+  const deduplicate = useCallback((events: EventItem[] = []) => {
     const seen = new Set();
     return events.filter(e => {
       const key = `${e.title}-${e.year}`;
@@ -67,11 +70,11 @@ export default function Index() {
       seen.add(key);
       return true;
     });
-  };
+  }, []);
 
-  const modernEvents = deduplicate(data?.events?.filter(e => e.era === 'modern'));
-  const medievalEvents = deduplicate(data?.events?.filter(e => e.era === 'medieval'));
-  const ancientEvents = deduplicate(data?.events?.filter(e => e.era === 'ancient'));
+  const modernEvents = deduplicate(data?.events?.filter(e => e.era === 'modern') ?? []);
+  const medievalEvents = deduplicate(data?.events?.filter(e => e.era === 'medieval') ?? []);
+  const ancientEvents = deduplicate(data?.events?.filter(e => e.era === 'ancient') ?? []);
 
   return (
     <View className="flex-1 bg-surface-container-low">
@@ -164,7 +167,7 @@ export default function Index() {
           {modernEvents.length > 0 && (
             <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, modern: e.nativeEvent.layout.y }))}>
               {modernEvents.slice(0, 10).map((item, index) => (
-                <EventCard key={`modern-${index}`} item={item} categoryName="Modern Event" />
+                <EventCard key={`modern-${index}`} item={item} categoryName="Modern Event" onReadMore={handleReadMore} />
               ))}
             </View>
           )}
@@ -173,7 +176,7 @@ export default function Index() {
           {medievalEvents.length > 0 && (
             <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, medieval: e.nativeEvent.layout.y }))}>
               {medievalEvents.slice(0, 10).map((item, index) => (
-                <EventCard key={`medieval-${index}`} item={item} categoryName="Medieval Event" />
+                <EventCard key={`medieval-${index}`} item={item} categoryName="Medieval Event" onReadMore={handleReadMore} />
               ))}
             </View>
           )}
@@ -182,7 +185,7 @@ export default function Index() {
           {ancientEvents.length > 0 && (
             <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, ancient: e.nativeEvent.layout.y }))}>
               {ancientEvents.slice(0, 10).map((item, index) => (
-                <EventCard key={`ancient-${index}`} item={item} categoryName="Ancient Event" />
+                <EventCard key={`ancient-${index}`} item={item} categoryName="Ancient Event" onReadMore={handleReadMore} />
               ))}
             </View>
           )}
@@ -190,12 +193,9 @@ export default function Index() {
           {/* Notable Births Section */}
           {data?.births && data.births.length > 0 && (
             <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, births: e.nativeEvent.layout.y }))}>
-              <View className="flex-row items-center mb-4 gap-3">
-                <Text className="text-xs text-on-surface-variant tracking-widest" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>NOTABLE BIRTHS</Text>
-                <View className="flex-1 h-px bg-[var(--color-surface-container-low-border)]" />
-              </View>
+              <SectionHeader label="NOTABLE BIRTHS" />
               {data.births.slice(0, 5).map((item, index) => (
-                <CompactCard key={`birth-${index}`} item={item} />
+                <CompactCard key={`birth-${index}`} item={item} onReadMore={handleReadMore} />
               ))}
             </View>
           )}
@@ -203,12 +203,9 @@ export default function Index() {
           {/* Notable Deaths Section */}
           {data?.deaths && data.deaths.length > 0 && (
             <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, deaths: e.nativeEvent.layout.y }))}>
-              <View className="flex-row items-center mb-4 gap-3">
-                <Text className="text-xs text-on-surface-variant tracking-widest" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>NOTABLE DEATHS</Text>
-                <View className="flex-1 h-px bg-[var(--color-surface-container-low-border)]" />
-              </View>
+              <SectionHeader label="NOTABLE DEATHS" />
               {data.deaths.slice(0, 5).map((item, index) => (
-                <CompactCard key={`death-${index}`} item={item} />
+                <CompactCard key={`death-${index}`} item={item} onReadMore={handleReadMore} />
               ))}
             </View>
           )}
@@ -217,48 +214,45 @@ export default function Index() {
         </ScrollView>
       )}
 
-      {/* Date Picker Modal */}
-      <Modal visible={showDatePicker} transparent animationType="fade">
-        <View className="flex-1 bg-black/80 justify-center items-center p-5">
-          <View className="w-full max-w-[400px] bg-surface-container-low rounded-2xl py-6 border border-[var(--color-surface-container-low-border)] shadow-[0px_8px_30px_rgba(0,0,0,0.9)]">
-            <Text className="text-xl text-on-surface text-center mb-5" style={{ fontFamily: 'PlayfairDisplay_600SemiBold' }}>Jump to Date</Text>
+      {/* Date Picker Bottom Sheet */}
+      <BottomSheet
+        visible={showDatePicker}
+        onClose={() => setShowDatePicker(false)}
+      >
+        <Text className="text-xl text-on-surface text-center mb-5" style={typography.serif}>Jump to Date</Text>
 
-            <View className="flex-row flex-wrap gap-2 justify-center px-4 mb-6">
-              {MONTHS.map((m, i) => {
-                const isActive = selectedMonth === i + 1;
-                return (
-                  <TouchableOpacity
-                    key={m}
-                    onPress={() => setSelectedMonth(i + 1)}
-                    className={`px-4 py-2 rounded-full border ${isActive ? 'bg-primary border-primary' : 'bg-surface-container border-[var(--color-button-border)]'}`}
-                  >
-                    <Text className={`text-sm ${isActive ? 'text-on-primary' : 'text-on-surface'}`} style={{ fontFamily: isActive ? 'PlusJakartaSans_600SemiBold' : 'PlusJakartaSans_500Medium' }}>{m}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <ScrollView contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', paddingHorizontal: 16 }}>
-              {DAYS.map(d => (
-                <TouchableOpacity
-                  key={d}
-                  onPress={() => handleDateSelect(d)}
-                  className="w-10 h-10 rounded-full bg-surface-container justify-center items-center border border-[var(--color-button-border)]"
+        <View className="flex-row flex-wrap gap-2 justify-center mb-6">
+          {MONTHS.map((m, i) => {
+            const isActive = selectedMonth === i + 1;
+            return (
+              <TouchableOpacity
+                key={m}
+                onPress={() => setSelectedMonth(i + 1)}
+                className={`px-4 py-2 rounded-full border ${isActive ? 'bg-primary border-primary' : 'bg-surface-container border-[var(--color-button-border)]'}`}
+              >
+                <Text
+                  className={`text-sm ${isActive ? 'text-on-primary' : 'text-on-surface'}`}
+                  style={isActive ? typography.semiBold : typography.medium}
                 >
-                  <Text className="text-sm text-on-surface" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>{d}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-
-            <TouchableOpacity
-              onPress={() => setShowDatePicker(false)}
-              className="mt-6 mx-4 py-3 rounded-3xl bg-surface-container-high items-center border border-[var(--color-surface-container-low-border)]"
-            >
-              <Text className="text-sm text-on-surface" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Cancel</Text>
-            </TouchableOpacity>
-          </View>
+                  {m}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
-      </Modal>
+
+        <ScrollView contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+          {DAYS.map(d => (
+            <TouchableOpacity
+              key={d}
+              onPress={() => { setShowDatePicker(false); setCurrentDate({ month: selectedMonth, day: d }); }}
+              className="w-10 h-10 rounded-full bg-surface-container justify-center items-center border border-[var(--color-button-border)]"
+            >
+              <Text className="text-sm text-on-surface" style={typography.medium}>{d}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </BottomSheet>
 
       {/* Scroll to Top FAB */}
       {showScrollTop && (
@@ -269,17 +263,6 @@ export default function Index() {
           <MaterialIcons name="arrow-upward" size={24} color="var(--color-background)" />
         </TouchableOpacity>
       )}
-
-      <BottomNavBar 
-        activeTab={activeTab} 
-        onTabPress={(t) => {
-          if (t === 'wiki') {
-            router.push('/wiki/search');
-          } else {
-            setActiveTab(t as any);
-          }
-        }} 
-      />
     </View>
   );
 }

@@ -55,3 +55,19 @@
   --color-bottombar-bg: var(--color-surface-container-low);
   --color-bottombar-border: var(--color-outline-variant);
 }
+
+/* Custom Webkit Scrollbars for the App */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-container-high);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-on-surface-variant);
+}

@@ -1,46 +1,70 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { ArchiveIcon, ExhibitsIcon, HistoryIcon, SavedIcon, WikiIcon } from './Icons';
+import { typography } from '../constants/typography';
 
-type Tab = 'today' | 'archive' | 'exhibits' | 'wiki' | 'saved';
+type Tab = 'index' | 'archive' | 'exhibits' | 'wiki' | 'saved';
 
 interface BottomNavBarProps {
   activeTab: Tab;
   onTabPress: (tab: Tab) => void;
 }
 
-export function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProps) {
-  const tabs: { id: Tab; label: string; IconComponent: React.ElementType }[] = [
-    { id: 'today', label: 'Today', IconComponent: HistoryIcon },
-    { id: 'archive', label: 'Archive', IconComponent: ArchiveIcon },
-    { id: 'exhibits', label: 'Exhibits', IconComponent: ExhibitsIcon },
-    { id: 'wiki', label: 'Wiki', IconComponent: WikiIcon },
-    { id: 'saved', label: 'Saved', IconComponent: SavedIcon },
-  ];
+const tabs: { id: Tab; label: string; IconComponent: React.ElementType }[] = [
+  { id: 'index',   label: 'Today',   IconComponent: HistoryIcon },
+  { id: 'archive', label: 'Archive', IconComponent: ArchiveIcon },
+  { id: 'exhibits',label: 'Exhibits',IconComponent: ExhibitsIcon },
+  { id: 'wiki',    label: 'Wiki',    IconComponent: WikiIcon },
+  { id: 'saved',   label: 'Saved',   IconComponent: SavedIcon },
+];
+
+const NavTab = React.memo(function NavTab({
+  tab,
+  isActive,
+  onPress,
+}: {
+  tab: typeof tabs[0];
+  isActive: boolean;
+  onPress: () => void;
+}) {
+  const color = isActive ? 'var(--color-primary)' : 'var(--color-on-surface-variant)';
+  const { IconComponent } = tab;
 
   return (
-    <View className="flex-row bg-bottombar-bg border-t border-bottombar-border justify-around items-center absolute bottom-0 left-0 right-0 p-2">
-      {tabs.map((tab) => {
-        const isActive = activeTab === tab.id;
-        const color = isActive ? 'var(--color-primary)' : 'var(--color-on-surface-variant)';
-        const IconComponent = tab.IconComponent;
+    <TouchableOpacity
+      className="items-center justify-center py-2 min-w-[64px] relative"
+      onPress={onPress}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isActive }}
+    >
+      <IconComponent size={24} color={color} />
+      <Text
+        className={`text-[10px] mt-1 tracking-wider ${isActive ? 'text-primary' : 'text-on-surface-variant'}`}
+        style={isActive ? typography.semiBold : typography.medium}
+      >
+        {tab.label}
+      </Text>
+      {/* Active indicator dot */}
+      {isActive && (
+        <View className="absolute top-0 left-1/2 w-1 h-1 rounded-full bg-primary"
+          style={{ transform: [{ translateX: -2 }] }}
+        />
+      )}
+    </TouchableOpacity>
+  );
+});
 
-        return (
-          <TouchableOpacity
-            key={tab.id}
-            className="items-center justify-center py-2 min-w-[64px]"
-            onPress={() => onTabPress(tab.id)}
-          >
-            <IconComponent size={24} color={color} />
-            <Text
-              className={`text-[10px] mt-1 tracking-wider ${isActive ? 'text-primary' : 'text-on-surface-variant'}`}
-              style={{ fontFamily: isActive ? 'PlusJakartaSans_600SemiBold' : 'PlusJakartaSans_500Medium' }}
-            >
-              {tab.label}
-            </Text>
-          </TouchableOpacity>
-        );
-      })}
+export function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProps) {
+  return (
+    <View className="flex-row bg-bottombar-bg border-t border-bottombar-border justify-around items-center absolute bottom-0 left-0 right-0 pb-2 pt-1">
+      {tabs.map((tab) => (
+        <NavTab
+          key={tab.id}
+          tab={tab}
+          isActive={activeTab === tab.id}
+          onPress={() => onTabPress(tab.id)}
+        />
+      ))}
     </View>
   );
 }

@@ -1,17 +1,24 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import Animated, { SlideInRight, SlideOutRight } from 'react-native-reanimated';
-import RenderHtml, { RenderHTMLProps } from 'react-native-render-html';
-import { BottomNavBar } from '../../components/BottomNavBar';
+import { useEffect, useState, useRef } from 'react';
+import { ScrollView, Text, TouchableOpacity, useWindowDimensions, View, Platform } from 'react-native';
+import Animated, { FadeIn, SlideInRight, SlideOutRight } from 'react-native-reanimated';
+import { WebView } from 'react-native-webview';
+import { BottomSheet } from '../../components/BottomSheet';
+import { ImageViewer } from '../../components/ImageViewer';
 import { TopAppBar } from '../../components/TopAppBar';
+import { typography } from '../../constants/typography';
+import { usePulseAnimation } from '../../hooks/usePulseAnimation';
 import { useWikiStore } from '../../store/useWikiStore';
+import { sanitizeWikiHtml } from '../../utils/wikiHtmlParser';
+import { useWikiRouting } from '../../hooks/useWikiRouting';
 
 export default function WikiArticle() {
   const { title } = useLocalSearchParams<{ title: string }>();
   const router = useRouter();
+  const { openWikiArticle } = useWikiRouting();
   const { width } = useWindowDimensions();
 
   const addArticleToCache = useWikiStore((state) => state.addArticleToCache);
@@ -21,6 +28,16 @@ export default function WikiArticle() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [toc, setToc] = useState<any[]>([]);
+  const [showToc, setShowToc] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  
+  const webViewRef = useRef<WebView>(null);
+  const iframeRef = useRef<any>(null);
+
+  // Shimmer animation for skeleton
+  const shimmerStyle = usePulseAnimation(1, 800);
 
   useEffect(() => {
     if (!title) return;
@@ -75,8 +92,9 @@ export default function WikiArticle() {
           throw new Error(data.error.info || 'Failed to fetch article');
         }
 
-        // Extract HTML from the parsed text
-        const htmlContent = data.parse.text['*'];
+        // Extract HTML, sanitize, and cache
+        const rawHtml = data.parse.text['*'];
+        const htmlContent = sanitizeWikiHtml(rawHtml);
 
         setContent(htmlContent);
         addArticleToCache(title, htmlContent);
@@ -91,50 +109,335 @@ export default function WikiArticle() {
     fetchArticle();
   }, [title]);
 
-  const handleLinkPress: RenderHTMLProps['renderersProps'] = {
-    a: {
-      onPress: async (_, href) => {
-        if (!href) return;
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const listener = (event: MessageEvent) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'WIKI_LINK') {
+          const nextTitle = decodeURIComponent(data.url.replace('https://en.wikipedia.org/wiki/', '').split('#')[0]);
+          const skipPrefixes = ['File:', 'Special:', 'Help:', 'Wikipedia:', 'Talk:', 'Category:', 'Portal:', 'Template:'];
+          if (!skipPrefixes.some(p => nextTitle.startsWith(p))) {
+            openWikiArticle(nextTitle);
+          }
+        } else if (data.type === 'EXTERNAL_LINK') {
+          WebBrowser.openBrowserAsync(data.url);
+        } else if (data.type === 'SCROLL_TOP_VISIBILITY') {
+          setShowScrollTop(data.show);
+        } else if (data.type === 'WIKI_TOC') {
+          setToc(data.data);
+        } else if (data.type === 'IMAGE_CLICK') {
+          setSelectedImage(data.url);
+        }
+      } catch (e) {}
+    };
+    window.addEventListener('message', listener as EventListener);
+    return () => window.removeEventListener('message', listener as EventListener);
+  }, []);
 
-        if (href.startsWith('/wiki/') || href.startsWith('./')) {
-          // Internal link interception
-          const extractedTitle = href.replace('/wiki/', '').replace('./', '').split('#')[0];
-          if (extractedTitle) {
-            router.push({ pathname: '/wiki/[title]', params: { title: extractedTitle } } as any);
+  // HTML Template for mobile view styling (used in both WebView and web iframe)
+  const getHtmlTemplate = () => `
+    <!DOCTYPE html>
+    <html style="background-color: #151515;">
+    <head>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+      <base href="https://en.wikipedia.org/wiki/${title}" />
+      <style>
+        html, body {
+          background-color: #151515;
+          color: #e5e7eb;
+          font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", sans-serif;
+          padding: 16px;
+          line-height: 1.6;
+          font-size: 16px;
+        }
+        a { color: #fccf7c; text-decoration: none; }
+        
+        /* Mobile Layout Rules */
+        .infobox {
+          width: 100% !important;
+          margin: 16px 0;
+          background: #1e1e1e !important;
+          border: 1px solid #333;
+          border-radius: 8px;
+          clear: both;
+        }
+        /* Table Restructuring */
+        .table-wrapper {
+          width: 100%;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          background: #1e1e1e;
+          border: 1px solid #333;
+          border-radius: 8px;
+          margin: 16px 0;
+        }
+        .infobox th { background: rgba(252,207,124,0.12) !important; color: #fccf7c !important; padding: 8px; }
+        .infobox td { padding: 8px; }
+        .wikitable {
+          width: 100% !important;
+          border-collapse: collapse;
+          margin: 0;
+        }
+        .wikitable th, .wikitable td {
+          border: 1px solid #333;
+          padding: 10px 12px;
+          min-width: 120px;
+        }
+        .wikitable th {
+          background: rgba(252,207,124,0.08);
+          color: #fccf7c;
+          font-weight: 600;
+          text-align: left;
+        }
+        .wikitable td {
+          color: #e5e7eb;
+        }
+        
+        /* Hide native TOC and bulky navboxes common on Wikipedia */
+        .navbox, .vertical-navbox, #toc, .toc, .toc-mobile, .mw-parser-output .toc {
+          display: none !important;
+        }
+        
+        /* Enforce Dark Mode: Strip Wikipedia's hardcoded inline light backgrounds */
+        div, table, tr, td, th, tbody, thead, tfoot, span, p, ul, li {
+          background-color: transparent !important;
+          background-image: none !important;
+        }
+        
+        /* Re-apply dark backgrounds to specific container boxes */
+        .infobox, .ambox, .wikitable, .thumbinner, .quotebox, .catlinks, .mbox-small, .ombox, .tmbox, .fmbox, .cmbox, .messagebox, .table-wrapper {
+          background-color: #1e1e1e !important;
+          border-color: #333 !important;
+        }
+        
+        /* Maintain our custom header backgrounds */
+        .infobox th, .wikitable th {
+          background-color: rgba(252,207,124,0.12) !important;
+        }
+        
+        /* Invert math formula images (black text on transparent -> white text) */
+        img.mwe-math-fallback-image-inline, img.mwe-math-fallback-image-display, .mwe-math-element img {
+          filter: invert(1) hue-rotate(180deg) !important;
+        }
+
+        img { max-width: 100%; height: auto; border-radius: 6px; margin: 12px 0; display: block; margin-left: auto; margin-right: auto; }
+        .thumbinner { width: 100% !important; }
+        .thumbcaption { font-size: 14px; color: #a3a3a3; text-align: center; margin-top: 8px; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a3a3a3; }
+        
+        /* Hide unwanted desktop/mobile clutter */
+        .mw-editsection, .sidebar, .metadata, .noprint { display: none !important; }
+        
+        h1, h2, h3, h4 { color: #ffffff; font-family: Georgia, serif; margin-top: 24px; border-bottom: 1px solid #333; padding-bottom: 6px; }
+      </style>
+    </head>
+    <body>
+      ${content}
+      <script>
+        // Extract TOC
+        var tocData = [];
+        document.querySelectorAll('h2, h3').forEach(function(h) {
+          var headline = h.querySelector('.mw-headline');
+          var text = headline ? headline.innerText : h.innerText;
+          var id = headline ? headline.id : h.id;
+          if (id && text && text.trim().length > 0 && id !== 'mw-toc-heading') {
+            tocData.push({ id: id, text: text.trim(), level: h.tagName.toLowerCase() });
           }
-        } else {
-          // External link
-          try {
-            await WebBrowser.openBrowserAsync(
-              href.startsWith('//') ? `https:${href}` : href
-            );
-          } catch (e) {
-            console.error('Failed to open link', e);
+        });
+        window.parent.postMessage(JSON.stringify({ type: 'WIKI_TOC', data: tocData }), '*');
+        if (window.ReactNativeWebView) {
+          window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'WIKI_TOC', data: tocData }));
+        }
+
+        // Restructure big tables to be horizontally scrollable
+        document.querySelectorAll('table.wikitable').forEach(function(table) {
+          var wrapper = document.createElement('div');
+          wrapper.className = 'table-wrapper';
+          table.parentNode.insertBefore(wrapper, table);
+          wrapper.appendChild(table);
+        });
+
+        document.addEventListener('click', function(e) {
+          var a = e.target.closest('a');
+          var img = e.target.closest('img');
+
+          if (img && img.src) {
+            e.preventDefault();
+            window.parent.postMessage(JSON.stringify({ type: 'IMAGE_CLICK', url: img.src }), '*');
+            if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'IMAGE_CLICK', url: img.src }));
+            return;
           }
+
+          if (a && a.href) {
+            // Check if it's purely a fragment link (anchor)
+            var rawHref = a.getAttribute('href');
+            if (rawHref && rawHref.startsWith('#')) {
+              e.preventDefault(); // Stop iframe/webview from navigating away from the HTML source
+              var targetId = rawHref.substring(1);
+              // Wikipedia sometimes escapes IDs, try exact match first
+              var targetElement = document.getElementById(targetId);
+              if (!targetElement) {
+                // Try decoding the ID just in case
+                try {
+                  targetElement = document.getElementById(decodeURIComponent(targetId));
+                } catch(e) {}
+              }
+              if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth' });
+              }
+              return;
+            }
+            
+            if (a.href.startsWith('https://en.wikipedia.org/wiki/')) {
+              e.preventDefault();
+              window.parent.postMessage(JSON.stringify({ type: 'WIKI_LINK', url: a.href }), '*');
+              if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'WIKI_LINK', url: a.href }));
+            } else {
+              e.preventDefault();
+              window.parent.postMessage(JSON.stringify({ type: 'EXTERNAL_LINK', url: a.href }), '*');
+              if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'EXTERNAL_LINK', url: a.href }));
+            }
+          }
+        });
+        
+        // Scroll listener for FAB
+        window.addEventListener('scroll', function() {
+          var show = window.scrollY > 400;
+          if (window.__showScrollTop !== show) {
+            window.__showScrollTop = show;
+            window.parent.postMessage(JSON.stringify({ type: 'SCROLL_TOP_VISIBILITY', show: show }), '*');
+            if (window.ReactNativeWebView) {
+              window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'SCROLL_TOP_VISIBILITY', show: show }));
+            }
+          }
+        });
+
+        // Listen for commands (Web iframe)
+        window.addEventListener('message', function(e) {
+           try {
+             var data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+             if (data.type === 'SCROLL_TO_TOP') {
+               window.scrollTo({ top: 0, behavior: 'smooth' });
+             } else if (data.type === 'SCROLL_TO_ID') {
+               var el = document.getElementById(data.id);
+               if (el) el.scrollIntoView({ behavior: 'smooth' });
+             }
+           } catch(err) {}
+        });
+      </script>
+    </body>
+    </html>
+  `;
+
+  // WebView Link Interception and Messages
+  const handleShouldStartLoadWithRequest = (request: any) => {
+    const { url } = request;
+
+    // Let anchor links (e.g., #History) process internally by the WebView
+    if (url.includes('#') && (url.startsWith('about:blank') || url.includes(encodeURIComponent(title as string)))) {
+      return true;
+    }
+
+    // Intercept internal Wikipedia links
+    if (url.startsWith('https://en.wikipedia.org/wiki/')) {
+      const nextTitle = decodeURIComponent(url.replace('https://en.wikipedia.org/wiki/', '').split('#')[0]);
+      
+      const skipPrefixes = ['File:', 'Special:', 'Help:', 'Wikipedia:', 'Talk:', 'Category:', 'Portal:', 'Template:'];
+      if (!skipPrefixes.some(p => nextTitle.startsWith(p))) {
+        // Only open if it's not the exact same title
+        if (nextTitle !== title) {
+          openWikiArticle(nextTitle);
         }
       }
+      return false; // Stop WebView from navigating
+    }
+
+    // Intercept external links
+    if (url !== 'about:blank' && !url.startsWith('file://')) {
+      WebBrowser.openBrowserAsync(url);
+      return false; // Stop WebView from navigating
+    }
+
+    return true;
+  };
+
+  const onWebViewMessage = (event: any) => {
+    try {
+      const data = JSON.parse(event.nativeEvent.data);
+      if (data.type === 'SCROLL_TOP_VISIBILITY') {
+        setShowScrollTop(data.show);
+      } else if (data.type === 'WIKI_TOC') {
+        setToc(data.data);
+      } else if (data.type === 'IMAGE_CLICK') {
+        setSelectedImage(data.url);
+      } else if (data.type === 'WIKI_LINK') {
+        const nextTitle = decodeURIComponent(data.url.replace('https://en.wikipedia.org/wiki/', '').split('#')[0]);
+        const skipPrefixes = ['File:', 'Special:', 'Help:', 'Wikipedia:', 'Talk:', 'Category:', 'Portal:', 'Template:'];
+        if (!skipPrefixes.some(p => nextTitle.startsWith(p)) && nextTitle !== title) {
+          openWikiArticle(nextTitle);
+        }
+      } else if (data.type === 'EXTERNAL_LINK') {
+        WebBrowser.openBrowserAsync(data.url);
+      }
+    } catch(e) {}
+  };
+
+  const scrollToTop = () => {
+    if (Platform.OS === 'web') {
+      if (iframeRef.current && iframeRef.current.contentWindow) {
+         iframeRef.current.contentWindow.postMessage(JSON.stringify({ type: 'SCROLL_TO_TOP' }), '*');
+      }
+    } else {
+      webViewRef.current?.injectJavaScript('window.scrollTo({top: 0, behavior: "smooth"}); true;');
+    }
+  };
+
+  const scrollToId = (id: string) => {
+    if (Platform.OS === 'web') {
+      if (iframeRef.current && iframeRef.current.contentWindow) {
+         iframeRef.current.contentWindow.postMessage(JSON.stringify({ type: 'SCROLL_TO_ID', id }), '*');
+      }
+    } else {
+      const js = `
+        var el = document.getElementById('${id}');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+        true;
+      `;
+      webViewRef.current?.injectJavaScript(js);
     }
   };
 
   const handleSave = async () => {
     if (!title || !content) return;
     try {
-      // Very basic local storage saving logic for now
       const savedArticlesStr = await AsyncStorage.getItem('savedWikiArticles');
-      let savedArticles = [];
+      let savedArticles: any[] = [];
       if (savedArticlesStr) {
         savedArticles = JSON.parse(savedArticlesStr);
       }
 
-      const exists = savedArticles.find((a: any) => a.title === title);
-      if (!exists) {
-        savedArticles.push({ title, content, savedAt: Date.now() });
+      if (isSaved) {
+        // Unsave logic
+        savedArticles = savedArticles.filter(a => a.title !== title);
         await AsyncStorage.setItem('savedWikiArticles', JSON.stringify(savedArticles));
-        setIsSaved(true);
-        // Optionally show a toast here in the future
+        setIsSaved(false);
+      } else {
+        // Save logic
+        const exists = savedArticles.find(a => a.title === title);
+        if (!exists) {
+          savedArticles.push({ title, content, savedAt: Date.now() });
+          await AsyncStorage.setItem('savedWikiArticles', JSON.stringify(savedArticles));
+          setIsSaved(true);
+        }
       }
     } catch (e) {
-      console.error('Failed to save article', e);
+      console.error('Failed to toggle save article', e);
     }
   };
 
@@ -148,70 +451,121 @@ export default function WikiArticle() {
         title={title?.replace(/_/g, ' ') || 'ARTICLE'}
         rightAction={
           <View className="flex-row items-center">
-            <TouchableOpacity onPress={() => router.back()} className="p-2 mr-2">
-              <Text className="text-primary text-sm" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Back</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleSave} className="p-2" disabled={loading || !content || isSaved}>
-              <Text
-                className={`text-sm ${isSaved ? 'text-primary/50' : 'text-primary'}`}
-                style={{ fontFamily: 'PlusJakartaSans_500Medium' }}
-              >
-                {isSaved ? 'Saved' : 'Save'}
-              </Text>
+            <TouchableOpacity onPress={handleSave} className="p-2 ml-1" disabled={loading || !content}>
+              <MaterialIcons name={isSaved ? "bookmark" : "bookmark-outline"} size={26} color={isSaved ? "rgba(252,207,124,0.5)" : "var(--color-primary)"} />
             </TouchableOpacity>
           </View>
         }
       />
 
       {loading ? (
-        <Text>umm</Text>
+        <Animated.View style={shimmerStyle} className="px-5 pt-4 flex-1">
+          {/* Article title skeleton */}
+          <View className="w-3/4 h-7 bg-surface-container rounded-md mb-2" />
+          <View className="w-1/2 h-5 bg-surface-container rounded-md mb-6" />
+          {/* Paragraph skeletons */}
+          <View className="w-full h-4 bg-surface-container rounded mb-2" />
+          <View className="w-full h-4 bg-surface-container rounded mb-2" />
+          <View className="w-5/6 h-4 bg-surface-container rounded mb-2" />
+          <View className="w-full h-4 bg-surface-container rounded mb-2" />
+          <View className="w-4/5 h-4 bg-surface-container rounded mb-8" />
+          {/* Section heading skeleton */}
+          <View className="w-2/5 h-5 bg-surface-container rounded mb-4" />
+          <View className="w-full h-4 bg-surface-container rounded mb-2" />
+          <View className="w-full h-4 bg-surface-container rounded mb-2" />
+          <View className="w-3/4 h-4 bg-surface-container rounded mb-8" />
+          {/* Image placeholder */}
+          <View className="w-full h-40 bg-surface-container rounded-lg mb-6" />
+          <View className="w-full h-4 bg-surface-container rounded mb-2" />
+          <View className="w-5/6 h-4 bg-surface-container rounded mb-2" />
+        </Animated.View>
       ) : error ? (
         <View className="flex-1 justify-center items-center px-6">
-          <Text className="text-error text-center text-lg mb-4" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>
+          <Text className="text-on-surface-variant text-center text-base mb-4" style={typography.medium}>
             {error}
           </Text>
           <TouchableOpacity
             onPress={() => router.back()}
-            className="bg-surface-container px-6 py-3 rounded border border-button-border"
+            className="bg-surface-container px-6 py-3 rounded-xl border border-outline"
           >
-            <Text className="text-primary" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Go Back</Text>
+            <Text className="text-primary" style={typography.semiBold}>Go Back</Text>
           </TouchableOpacity>
         </View>
       ) : (
-        <ScrollView className="flex-1 px-4" showsVerticalScrollIndicator={false}>
+        <View className="flex-1 bg-[#151515] relative">
           {content && (
-            <RenderHtml
-              contentWidth={width - 32} // 32 is px-4 (16 * 2) padding
-              source={{ html: content }}
-              renderersProps={handleLinkPress}
-              tagsStyles={{
-                body: { color: '#e5e7eb', fontFamily: 'PlusJakartaSans_400Regular', fontSize: 15, lineHeight: 24 },
-                p: { marginBottom: 16 },
-                h2: { color: '#ffffff', fontFamily: 'PlayfairDisplay_600SemiBold', fontSize: 22, marginTop: 24, marginBottom: 12 },
-                h3: { color: '#ffffff', fontFamily: 'PlayfairDisplay_500Medium', fontSize: 18, marginTop: 16, marginBottom: 8 },
-                a: { color: '#FF8C42', textDecorationLine: 'none' }, // Using primary color
-                b: { fontFamily: 'PlusJakartaSans_600SemiBold' },
-                strong: { fontFamily: 'PlusJakartaSans_600SemiBold' },
-                i: { fontStyle: 'italic' },
-                em: { fontStyle: 'italic' },
-                ul: { marginLeft: 16 },
-                ol: { marginLeft: 16 },
-                li: { marginBottom: 8 }
-              }}
-            />
+            <Animated.View entering={FadeIn.duration(400)} className="flex-1 bg-[#151515]">
+              {Platform.OS === 'web' ? (
+                <iframe
+                  ref={iframeRef}
+                  srcDoc={getHtmlTemplate()}
+                  style={{ width: '100%', height: '100%', border: 'none', flex: 1, backgroundColor: '#151515' }}
+                  sandbox="allow-scripts allow-same-origin allow-popups"
+                />
+              ) : (
+                <WebView
+                  ref={webViewRef}
+                  source={{ html: getHtmlTemplate(), baseUrl: `https://en.wikipedia.org/wiki/${title}` }}
+                  style={{ backgroundColor: '#151515', flex: 1 }}
+                  containerStyle={{ backgroundColor: '#151515' }}
+                  onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
+                  onMessage={onWebViewMessage}
+                  allowsLinkPreview={false}
+                />
+              )}
+            </Animated.View>
           )}
-          <View className="h-[100px]" />
-        </ScrollView>
+
+          {/* Floating TOC Icon */}
+          {toc.length > 0 && !loading && !error && (
+            <Animated.View entering={FadeIn.delay(300)} className="absolute top-4 left-4 z-20">
+              <TouchableOpacity
+                className="w-11 h-11 rounded-full bg-surface-container-high justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.5)] elevation-5 border border-outline"
+                onPress={() => setShowToc(true)}
+              >
+                <MaterialIcons name="menu" size={24} color="var(--color-on-surface)" />
+              </TouchableOpacity>
+            </Animated.View>
+          )}
+        </View>
       )}
 
-      <BottomNavBar
-        activeTab="wiki"
-        onTabPress={(t) => {
-          if (t !== 'wiki') {
-            router.push('/');
-          }
-        }}
-      />
+      {/* TOC Bottom Sheet */}
+      <BottomSheet visible={showToc} onClose={() => setShowToc(false)}>
+        <Text className="text-xl text-on-surface text-center mb-5" style={typography.serif}>Contents</Text>
+        <ScrollView className="max-h-[60vh] pb-6" showsVerticalScrollIndicator={false}>
+          {toc.map((item, index) => (
+            <TouchableOpacity
+              key={`toc-${index}`}
+              className={`py-3 ${item.level === 'h3' ? 'pl-8' : 'pl-2'} border-b border-surface-variant`}
+              onPress={() => {
+                setShowToc(false);
+                setTimeout(() => scrollToId(item.id), 300); // Wait for sheet to close
+              }}
+            >
+              <Text 
+                className={`text-base ${item.level === 'h3' ? 'text-on-surface-variant' : 'text-on-surface'}`} 
+                style={item.level === 'h3' ? typography.regular : typography.medium}
+              >
+                {item.text}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </BottomSheet>
+
+      {/* Fullscreen Image Viewer */}
+      <ImageViewer url={selectedImage} onClose={() => setSelectedImage(null)} />
+
+      {/* Scroll to Top FAB */}
+      {showScrollTop && (
+        <TouchableOpacity
+          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10"
+          onPress={scrollToTop}
+        >
+          <MaterialIcons name="arrow-upward" size={24} color="var(--color-background)" />
+        </TouchableOpacity>
+      )}
     </Animated.View>
   );
 }

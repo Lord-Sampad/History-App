@@ -4,6 +4,7 @@ export interface WikiPage {
   titles: { normalized: string; canonical: string };
   extract: string;
   thumbnail?: { source: string; width: number; height: number };
+  originalimage?: { source: string; width: number; height: number };
 }
 
 export interface WikiEventRaw {
@@ -40,7 +41,7 @@ const getEra = (year: number): Era => {
 export async function getOnThisDay(month: number, day: number): Promise<OnThisDayData> {
   const mm = String(month).padStart(2, '0');
   const dd = String(day).padStart(2, '0');
-  const cacheKey = `@onthisday_v2_${mm}_${dd}`; // v2 to bust cache for era property
+  const cacheKey = `@onthisday_v3_${mm}_${dd}`; // v3 to fetch high-resolution original images
 
   try {
     const cachedData = await AsyncStorage.getItem(cacheKey);
@@ -67,12 +68,12 @@ export async function getOnThisDay(month: number, day: number): Promise<OnThisDa
   const data = await res.json();
 
   const mapToEventItem = (raw: WikiEventRaw, type: 'event' | 'birth' | 'death'): EventItem => {
-    const primaryPageWithImage = raw.pages?.find(p => p.thumbnail?.source);
+    const primaryPageWithImage = raw.pages?.find(p => p.originalimage?.source || p.thumbnail?.source);
     return {
       id: `${type}-${raw.year}-${Math.random().toString(36).substring(7)}`,
       year: raw.year,
       text: raw.text,
-      image: primaryPageWithImage?.thumbnail?.source || null,
+      image: primaryPageWithImage?.originalimage?.source || primaryPageWithImage?.thumbnail?.source || null,
       title: raw.pages?.[0]?.titles?.normalized || null,
       extract: raw.pages?.[0]?.extract || null,
       type,
