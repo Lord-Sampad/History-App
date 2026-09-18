@@ -15,3 +15,6 @@ Always cache external API responses locally (e.g. using AsyncStorage or FileSyst
 
 # Styling Preference
 Always use Tailwind CSS (e.g., via NativeWind for Expo/React Native projects) for styling. This overrides the default behavior of avoiding Tailwind CSS.
+
+# Generation Preference
+Dont generate unimportant output text for the user.
