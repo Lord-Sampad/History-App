@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { AnimatedEmptyState } from '../../components/AnimatedEmptyState';
-import { BottomSheet } from '../../components/BottomSheet';
+import { PopupDialog } from '../../components/PopupDialog';
 import { CompactCard } from '../../components/CompactCard';
 import { TopAppBar } from '../../components/TopAppBar';
 import { typography } from '../../constants/typography';
@@ -162,21 +162,18 @@ export default function WikiSearch() {
         )}
       </View>
 
-      {/* History bottom sheet */}
-      <BottomSheet
+      {/* History popup dialog */}
+      <PopupDialog
         visible={showHistoryModal}
         onClose={() => setShowHistoryModal(false)}
       >
-        <View className="flex-row justify-between items-center mb-5">
+        <View className="flex-row justify-center items-center mb-5">
           <Text className="text-xl text-on-surface" style={typography.serif}>
             Recent Pages
           </Text>
-          <TouchableOpacity onPress={() => setShowHistoryModal(false)}>
-            <MaterialIcons name="close" size={22} color="var(--color-on-surface-variant)" />
-          </TouchableOpacity>
         </View>
 
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView showsVerticalScrollIndicator={false} className="max-h-[60vh]">
           {recentPages.length === 0 ? (
             <Text
               className="text-on-surface-variant text-center mt-10"
@@ -207,7 +204,7 @@ export default function WikiSearch() {
             ))
           )}
         </ScrollView>
-      </BottomSheet>
+      </PopupDialog>
     </View>
   );
 }

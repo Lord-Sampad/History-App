@@ -6,7 +6,7 @@ import { useEffect, useState, useRef } from 'react';
 import { ScrollView, Text, TouchableOpacity, useWindowDimensions, View, Platform } from 'react-native';
 import Animated, { FadeIn, SlideInRight, SlideOutRight } from 'react-native-reanimated';
 import { WebView } from 'react-native-webview';
-import { BottomSheet } from '../../components/BottomSheet';
+import { PopupDialog } from '../../components/PopupDialog';
 import { ImageViewer } from '../../components/ImageViewer';
 import { TopAppBar } from '../../components/TopAppBar';
 import { typography } from '../../constants/typography';
@@ -534,8 +534,8 @@ export default function WikiArticle() {
         </View>
       )}
 
-      {/* TOC Bottom Sheet */}
-      <BottomSheet visible={showToc} onClose={() => setShowToc(false)}>
+      {/* TOC Popup Dialog */}
+      <PopupDialog visible={showToc} onClose={() => setShowToc(false)}>
         <Text className="text-xl text-on-surface text-center mb-5" style={typography.serif}>Contents</Text>
         <ScrollView className="max-h-[60vh] pb-6" showsVerticalScrollIndicator={false}>
           {toc.map((item, index) => (
@@ -544,7 +544,7 @@ export default function WikiArticle() {
               className={`py-3 ${item.level === 'h3' ? 'pl-8' : 'pl-2'} border-b border-surface-variant`}
               onPress={() => {
                 setShowToc(false);
-                setTimeout(() => scrollToId(item.id), 300); // Wait for sheet to close
+                setTimeout(() => scrollToId(item.id), 300); // Wait for dialog to close
               }}
             >
               <Text 
@@ -556,7 +556,7 @@ export default function WikiArticle() {
             </TouchableOpacity>
           ))}
         </ScrollView>
-      </BottomSheet>
+      </PopupDialog>
 
       {/* Fullscreen Image Viewer */}
       <ImageViewer url={selectedImage} onClose={() => setSelectedImage(null)} />

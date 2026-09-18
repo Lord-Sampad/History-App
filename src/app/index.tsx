@@ -2,7 +2,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { BottomSheet } from '../components/BottomSheet';
+import { PopupDialog } from '../components/PopupDialog';
 import { CompactCard } from '../components/CompactCard';
 import { EventCard } from '../components/EventCard';
 import { ExhibitsIcon, UndoIcon } from '../components/Icons';
@@ -214,8 +214,8 @@ export default function Index() {
         </ScrollView>
       )}
 
-      {/* Date Picker Bottom Sheet */}
-      <BottomSheet
+      {/* Date Picker Popup Dialog */}
+      <PopupDialog
         visible={showDatePicker}
         onClose={() => setShowDatePicker(false)}
       >
@@ -252,7 +252,7 @@ export default function Index() {
             </TouchableOpacity>
           ))}
         </ScrollView>
-      </BottomSheet>
+      </PopupDialog>
 
       {/* Scroll to Top FAB */}
       {showScrollTop && (
