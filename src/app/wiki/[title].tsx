@@ -13,6 +13,7 @@ import { typography } from '../../constants/typography';
 import { usePulseAnimation } from '../../hooks/usePulseAnimation';
 import { useWikiStore } from '../../store/useWikiStore';
 import { sanitizeWikiHtml } from '../../utils/wikiHtmlParser';
+import { AnimatedSaveButton } from '../../components/AnimatedSaveButton';
 import { useWikiRouting } from '../../hooks/useWikiRouting';
 
 export default function WikiArticle() {
@@ -451,9 +452,12 @@ export default function WikiArticle() {
         title={title?.replace(/_/g, ' ') || 'ARTICLE'}
         rightAction={
           <View className="flex-row items-center">
-            <TouchableOpacity onPress={handleSave} className="p-2 ml-1" disabled={loading || !content}>
-              <MaterialIcons name={isSaved ? "bookmark" : "bookmark-outline"} size={26} color={isSaved ? "rgba(252,207,124,0.5)" : "var(--color-primary)"} />
-            </TouchableOpacity>
+            <AnimatedSaveButton 
+              isSaved={isSaved} 
+              onPress={handleSave} 
+              disabled={loading || !content} 
+              className="ml-1"
+            />
           </View>
         }
       />
