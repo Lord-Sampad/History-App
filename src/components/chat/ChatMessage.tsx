@@ -1,9 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, Share } from 'react-native';
+import { View, Text, TouchableOpacity, Share } from 'react-native';
+import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { ChatMessage as IChatMessage } from '../../store/useChatStore';
 import { AnimatedSaveButton } from '../AnimatedSaveButton';
+import { SectionLabel } from '../SectionLabel';
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { SelectableAIText } from '../AIconn/SelectableAIText';
@@ -63,6 +65,15 @@ export function ChatMessage({ message, onFollowUp, onWikiPress, isCollapsed, onT
   };
 
   if (isUser) {
+    let userText = message.content;
+    let referenceContext = null;
+
+    const refMatch = message.content.match(/^\[Referencing: "([\s\S]*?)"\]\n\n([\s\S]*)$/);
+    if (refMatch) {
+      referenceContext = refMatch[1];
+      userText = refMatch[2];
+    }
+
     return (
       <View className="flex-col items-end gap-1.5 max-w-[88%] self-end mb-4 w-full">
         <View className="flex-row items-start justify-end gap-2 w-full">
@@ -78,9 +89,25 @@ export function ChatMessage({ message, onFollowUp, onWikiPress, isCollapsed, onT
             <View className="absolute top-0 right-0 w-8 h-8 pointer-events-none rounded-tr-lg overflow-hidden">
               <View className="w-12 h-12 bg-primary/10 -rotate-45 transform origin-top-right translate-x-4 -translate-y-4" />
             </View>
-            <Text className="text-on-surface leading-relaxed" style={typography.regular}>
-              {renderFormattedText(message.content)}
-            </Text>
+            
+            {referenceContext && (
+              <View className="flex-row items-center justify-between bg-surface-container rounded-lg p-2.5 mb-2 border border-outline/30">
+                <View className="flex-1">
+                  <Text className="text-[10px] text-primary uppercase mb-0.5 tracking-wider font-semibold">
+                    Referencing Archive
+                  </Text>
+                  <Text className="text-on-surface-variant text-xs" numberOfLines={2}>
+                    {referenceContext}
+                  </Text>
+                </View>
+              </View>
+            )}
+
+            {userText.trim().length > 0 && (
+              <Text className="text-on-surface leading-relaxed" style={typography.regular}>
+                {renderFormattedText(userText)}
+              </Text>
+            )}
           </View>
         </View>
         <View className="flex-row items-center gap-1.5 pr-1">
@@ -124,12 +151,16 @@ export function ChatMessage({ message, onFollowUp, onWikiPress, isCollapsed, onT
             {renderFormattedText(message.content)}
           </SelectableAIText>
 
+
+
           {message.artifact && (
             <View className="bg-surface-container rounded-lg border border-outline overflow-hidden mt-2">
-              <Image 
-                source={{ uri: message.artifact.primaryImageSmall }} 
+              <Image
+                source={{ uri: message.artifact.primaryImageSmall }}
                 className="w-full h-48"
-                resizeMode="cover"
+                contentFit="cover"
+                transition={250}
+                cachePolicy="memory-disk"
               />
               <View className="p-3 bg-surface-container-high border-t border-outline">
                 <Text className="text-on-surface font-semibold" style={typography.semiBold}>{message.artifact.title}</Text>
@@ -140,12 +171,7 @@ export function ChatMessage({ message, onFollowUp, onWikiPress, isCollapsed, onT
 
           {message.wiki_references && message.wiki_references.length > 0 && (
             <View className="flex-col gap-2 pt-2">
-              <View className="flex-row items-center gap-1.5">
-                <MaterialIcons name="account-balance" size={13} color="#9a8f80" />
-                <Text className="text-[10px] text-on-surface-variant uppercase tracking-widest" style={typography.medium}>
-                  Institutional Archives & Citations
-                </Text>
-              </View>
+              <SectionLabel icon="account-balance" label="Institutional Archives & Citations" color="#9a8f80" />
               <View className="flex-row flex-wrap gap-2 pt-1">
                 {message.wiki_references.map((wiki, idx) => (
                   <TouchableOpacity 

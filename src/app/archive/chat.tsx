@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View, ScrollView } from 'react-native';
 import { ChatInputBar } from '../../components/chat/ChatInputBar';
 import { ChatMessage } from '../../components/chat/ChatMessage';
+import { ThinkingIndicator } from '../../components/chat/ThinkingIndicator';
+import { IconButton } from '../../components/IconButton';
 import { MessageBox } from '../../components/MessageBox';
 import { SettingsModal } from '../../components/SettingsModal';
 import { TopAppBar } from '../../components/TopAppBar';
 import { PopupDialog } from '../../components/PopupDialog';
-import { typography } from '../../constants/typography';
 import { useWikiRouting } from '../../hooks/useWikiRouting';
+import { typography } from '../../constants/typography';
 import { generateHistoricalResponse } from '../../services/geminiService';
 import { fetchArtifact } from '../../services/metMuseumService';
 import { useChatStore } from '../../store/useChatStore';
@@ -54,7 +56,7 @@ export default function ArchiveChat() {
         content: m.content
       }));
 
-      const response = await generateHistoricalResponse(text, historyPayload, settings);
+      const response = await generateHistoricalResponse(finalContent, historyPayload, settings);
 
       const aiMsgId = addMessage({
         role: 'model',
@@ -114,25 +116,15 @@ export default function ArchiveChat() {
         rightAction={
           <View className="flex-row items-center gap-2">
             {currentSessionId && (
-              <TouchableOpacity
+              <IconButton
+                icon="push-pin"
                 onPress={() => togglePinSession(currentSessionId)}
-                className={`w-9 h-9 rounded-lg flex items-center justify-center border ${isPinned ? 'bg-primary/20 border-primary/50' : 'bg-surface-container border-outline'}`}
-              >
-                <MaterialIcons name="push-pin" size={18} color={isPinned ? "#e9c176" : "#d1c5b4"} style={isPinned ? {} : { transform: [{ rotate: '45deg' }] }} />
-              </TouchableOpacity>
+                active={isPinned}
+                size={18}
+              />
             )}
-            <TouchableOpacity
-              onPress={() => setIsSettingsVisible(true)}
-              className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
-            >
-              <MaterialIcons name="tune" size={20} color="#d1c5b4" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setIsDeleteConfirmVisible(true)}
-              className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
-            >
-              <MaterialIcons name="delete-outline" size={20} color="#d1c5b4" />
-            </TouchableOpacity>
+            <IconButton icon="tune" onPress={() => setIsSettingsVisible(true)} />
+            <IconButton icon="delete-outline" onPress={() => setIsDeleteConfirmVisible(true)} />
           </View>
         }
       />
@@ -166,16 +158,7 @@ export default function ArchiveChat() {
               />
             );
           }}
-          ListFooterComponent={isThinking ? (
-            <View className="flex-row items-center gap-2 pl-1 mb-6">
-              <View className="w-6 h-6 rounded-md bg-surface-container-high flex items-center justify-center border border-outline">
-                <MaterialIcons name="auto-stories" size={15} color="#e9c176" />
-              </View>
-              <Text className="text-[11px] text-primary tracking-wider uppercase" style={typography.semiBold}>
-                Consulting Archives...
-              </Text>
-            </View>
-          ) : null}
+          ListFooterComponent={isThinking ? <ThinkingIndicator /> : null}
         />
 
         <View className="absolute bottom-0 left-0 right-0" pointerEvents="box-none">

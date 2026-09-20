@@ -3,11 +3,15 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { ChatInputBar } from '../../components/chat/ChatInputBar';
+import { IconButton } from '../../components/IconButton';
 import { PopupDialog } from '../../components/PopupDialog';
+import { SectionLabel } from '../../components/SectionLabel';
 import { SettingsModal } from '../../components/SettingsModal';
 import { AnimatedEmptyState as EmptyState } from '../../components/states/AnimatedEmptyState';
 import { TopAppBar } from '../../components/TopAppBar';
+import { ArticleViewer } from '../../components/wiki/ArticleViewer';
 import { typography } from '../../constants/typography';
+import { useSavedMessages } from '../../hooks/useSavedMessages';
 import { useChatStore } from '../../store/useChatStore';
 
 import { CompactCard } from '../../components/CompactCard';
@@ -20,20 +24,14 @@ export default function ArchiveEmptyState() {
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
   const { startNewSession, loadSession, sessions, togglePinSession } = useChatStore();
   const pinnedSessions = sessions.filter(s => s.isPinned);
-  const savedMessages = sessions.flatMap(session =>
-    session.messages
-      .filter(msg => msg.isSaved)
-      .map(msg => ({ session, msg }))
-  );
+  const savedMessages = useSavedMessages();
+  const [selectedArticle, setSelectedArticle] = useState<{ title: string, content: string } | null>(null);
 
   const startChat = (prompt: string) => {
     if (!prompt.trim()) return;
-    startNewSession();
+    startNewSession(prompt);
     setInputText('');
-    router.push({
-      pathname: '/archive/chat',
-      params: { prompt },
-    });
+    router.push('/archive/chat');
   };
 
   return (
@@ -42,18 +40,8 @@ export default function ArchiveEmptyState() {
         title="THE NOCTURNE ARCHIVES"
         rightAction={
           <View className="flex-row items-center gap-2">
-            <TouchableOpacity
-              onPress={() => setIsHistoryVisible(true)}
-              className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
-            >
-              <MaterialIcons name="history" size={20} color="#d1c5b4" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => setIsSettingsVisible(true)}
-              className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
-            >
-              <MaterialIcons name="tune" size={20} color="#d1c5b4" />
-            </TouchableOpacity>
+            <IconButton icon="history" onPress={() => setIsHistoryVisible(true)} />
+            <IconButton icon="tune" onPress={() => setIsSettingsVisible(true)} />
           </View>
         }
       />
@@ -83,16 +71,22 @@ export default function ArchiveEmptyState() {
           </View>
         </View>
 
+        {/* Quick Actions */}
+        <View className="flex-row items-center gap-3 px-1 mb-8">
+          <TouchableOpacity
+            onPress={() => router.push('/archive/images')}
+            className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline/30"
+          >
+            <MaterialIcons name="image" size={20} color="#e9c176" />
+            <Text className="text-on-surface text-[13px]" style={typography.semiBold}>Images</Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Pinned Archives */}
         {pinnedSessions.length > 0 ? (
           <View className="flex flex-col gap-2.5 mb-6">
             <View className="flex-row items-center justify-between px-1 mb-2">
-              <View className="flex-row items-center gap-1.5">
-                <MaterialIcons name="push-pin" size={15} color="#e9c176" />
-                <Text className="text-[11px] text-[#e9c176] uppercase tracking-wider font-semibold" style={typography.semiBold}>
-                  Pinned Archives
-                </Text>
-              </View>
+              <SectionLabel icon="push-pin" label="Pinned Archives" />
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row pb-2">
@@ -124,12 +118,7 @@ export default function ArchiveEmptyState() {
         {savedMessages.length > 0 && (
           <View className="flex flex-col gap-2.5 mb-6 mt-4">
             <View className="flex-row items-center justify-between px-1 mb-2">
-              <View className="flex-row items-center gap-1.5">
-                <MaterialIcons name="bookmark" size={15} color="#e9c176" />
-                <Text className="text-[11px] text-[#e9c176] uppercase tracking-wider font-semibold" style={typography.semiBold}>
-                  Saved Responses
-                </Text>
-              </View>
+              <SectionLabel icon="bookmark" label="Saved Responses" />
             </View>
 
             {savedMessages.map(({ session, msg }) => (
@@ -140,10 +129,12 @@ export default function ArchiveEmptyState() {
                   title: msg.era_keyword || 'Archival Synthesis',
                   year: msg.artifact ? parseInt(msg.artifact.objectDate) || undefined : undefined
                 } as any}
-                buttonText="View in Chat"
+                buttonText="Show"
                 onReadMore={() => {
-                  loadSession(session.id);
-                  router.push('/archive/chat');
+                  setSelectedArticle({
+                    title: msg.era_keyword || 'Archival Synthesis',
+                    content: msg.content
+                  });
                 }}
               />
             ))}
@@ -197,6 +188,14 @@ export default function ArchiveEmptyState() {
 
       {/* Settings Modal */}
       <SettingsModal visible={isSettingsVisible} onClose={() => setIsSettingsVisible(false)} />
+
+      {/* Article Viewer */}
+      <ArticleViewer
+        visible={!!selectedArticle}
+        title={selectedArticle?.title}
+        content={selectedArticle?.content || ''}
+        onClose={() => setSelectedArticle(null)}
+      />
     </View>
   );
 }

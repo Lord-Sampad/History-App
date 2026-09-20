@@ -9,6 +9,8 @@ import { WebView } from 'react-native-webview';
 import { PopupDialog } from '../../components/PopupDialog';
 import { ImageViewer } from '../../components/ImageViewer';
 import { TopAppBar } from '../../components/TopAppBar';
+import { SkeletonArticle } from '../../components/SkeletonView';
+import { WikiFABs } from '../../components/wiki/WikiFABs';
 import { typography } from '../../constants/typography';
 import { usePulseAnimation } from '../../hooks/usePulseAnimation';
 import { useWikiStore } from '../../store/useWikiStore';
@@ -472,21 +474,19 @@ export default function WikiArticle() {
         title={title?.replace(/_/g, ' ') || 'ARTICLE'}
         rightAction={
           <View className="flex-row items-center gap-1">
+            {/* Send wiki content and link as reference to AI */}
             <TouchableOpacity
               onPress={() => {
+                const wikiLink = `https://en.wikipedia.org/wiki/${title}`;
                 const plainText = content?.replace(/<[^>]*>?/gm, '').substring(0, 15000) || '';
-                startNewSession(
-                  `Please provide a bulleted summary of this Wikipedia article.`,
-                  plainText
-                );
-                router.push({
-                  pathname: '/archive/chat',
-                });
+                const referenceContent = `Source: ${wikiLink}\n\n${plainText}`;
+                startNewSession(undefined, referenceContent);
+                router.push({ pathname: '/archive/chat' });
               }}
               className="p-2"
               disabled={loading || !content}
             >
-              <MaterialIcons name="summarize" size={24} color={(!loading && content) ? "var(--color-primary)" : "var(--color-outline)"} />
+              <MaterialIcons name="chat-bubble-outline" size={24} color={(!loading && content) ? "var(--color-primary)" : "var(--color-outline)"} />
             </TouchableOpacity>
             <AnimatedSaveButton 
               isSaved={isSaved} 
@@ -499,24 +499,7 @@ export default function WikiArticle() {
 
       {loading ? (
         <Animated.View style={shimmerStyle} className="px-5 pt-4 flex-1">
-          {/* Article title skeleton */}
-          <View className="w-3/4 h-7 bg-surface-container rounded-md mb-2" />
-          <View className="w-1/2 h-5 bg-surface-container rounded-md mb-6" />
-          {/* Paragraph skeletons */}
-          <View className="w-full h-4 bg-surface-container rounded mb-2" />
-          <View className="w-full h-4 bg-surface-container rounded mb-2" />
-          <View className="w-5/6 h-4 bg-surface-container rounded mb-2" />
-          <View className="w-full h-4 bg-surface-container rounded mb-2" />
-          <View className="w-4/5 h-4 bg-surface-container rounded mb-8" />
-          {/* Section heading skeleton */}
-          <View className="w-2/5 h-5 bg-surface-container rounded mb-4" />
-          <View className="w-full h-4 bg-surface-container rounded mb-2" />
-          <View className="w-full h-4 bg-surface-container rounded mb-2" />
-          <View className="w-3/4 h-4 bg-surface-container rounded mb-8" />
-          {/* Image placeholder */}
-          <View className="w-full h-40 bg-surface-container rounded-lg mb-6" />
-          <View className="w-full h-4 bg-surface-container rounded mb-2" />
-          <View className="w-5/6 h-4 bg-surface-container rounded mb-2" />
+          <SkeletonArticle />
         </Animated.View>
       ) : error ? (
         <View className="flex-1 justify-center items-center px-6">
@@ -554,20 +537,15 @@ export default function WikiArticle() {
               )}
             </Animated.View>
           )}
-
-          {/* Floating TOC Icon */}
-          {toc.length > 0 && !loading && !error && (
-            <Animated.View entering={FadeIn.delay(300)} className="absolute top-4 left-4 z-20">
-              <TouchableOpacity
-                className="w-11 h-11 rounded-full bg-surface-container-high justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.5)] elevation-5 border border-outline"
-                onPress={() => setShowToc(true)}
-              >
-                <MaterialIcons name="menu" size={24} color="var(--color-on-surface)" />
-              </TouchableOpacity>
-            </Animated.View>
-          )}
         </View>
       )}
+
+      <WikiFABs
+        showScrollTop={showScrollTop}
+        hasToc={toc.length > 0 && !loading && !error}
+        onScrollTop={scrollToTop}
+        onOpenToc={() => setShowToc(true)}
+      />
 
       {/* TOC Popup Dialog */}
       <PopupDialog visible={showToc} onClose={() => setShowToc(false)}>
@@ -596,15 +574,6 @@ export default function WikiArticle() {
       {/* Fullscreen Image Viewer */}
       <ImageViewer url={selectedImage} onClose={() => setSelectedImage(null)} />
 
-      {/* Scroll to Top FAB */}
-      {showScrollTop && (
-        <TouchableOpacity
-          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10"
-          onPress={scrollToTop}
-        >
-          <MaterialIcons name="arrow-upward" size={24} color="var(--color-background)" />
-        </TouchableOpacity>
-      )}
     </Animated.View>
   );
 }

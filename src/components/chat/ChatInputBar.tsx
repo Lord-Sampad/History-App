@@ -1,8 +1,10 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
+import { ActionChipRow } from './ActionChipRow';
+import { ReferenceContextBadge } from './ReferenceContextBadge';
 
 interface ChatInputBarProps {
   value: string;
@@ -43,30 +45,10 @@ export const ChatInputBar = ({
       style={{ paddingBottom: bottomInset }}
     >
       <View className="flex-col gap-2.5">
-        {actionChips.length > 0 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row">
-            {actionChips.map((chip, idx) => (
-              <TouchableOpacity
-                key={idx}
-                onPress={() => onChipPress && onChipPress(chip)}
-                className="mr-2 rounded-full border border-primary/40 bg-surface-container-high px-3.5 py-1.5 flex-row items-center justify-center shadow-sm"
-              >
-                <Text className="text-primary text-[11px] tracking-wide" style={typography.semiBold}>{chip}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        )}
+        <ActionChipRow chips={actionChips} onChipPress={onChipPress ?? (() => {})} />
 
         {referenceContext && (
-          <View className="flex-row items-center justify-between bg-surface-container rounded-lg p-2.5 mx-1 border border-outline/30 mb-1">
-            <View className="flex-1 mr-2">
-              <Text className="text-[10px] text-primary uppercase mb-0.5 tracking-wider font-semibold">Referencing Archive</Text>
-              <Text className="text-on-surface-variant text-xs" numberOfLines={2}>{referenceContext}</Text>
-            </View>
-            <TouchableOpacity onPress={onClearReference} className="p-1.5 rounded-full bg-surface-container-high border border-outline/20">
-              <MaterialIcons name="close" size={14} color="#d1c5b4" />
-            </TouchableOpacity>
-          </View>
+          <ReferenceContextBadge text={referenceContext} onClear={onClearReference ?? (() => {})} />
         )}
 
         <View

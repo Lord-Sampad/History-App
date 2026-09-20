@@ -12,6 +12,7 @@ import { ErrorPopup } from '../components/states/ErrorPopup';
 import { TopAppBar } from '../components/TopAppBar';
 import { typography } from '../constants/typography';
 import { EventItem, getOnThisDay, OnThisDayData } from '../services/wikipedia';
+import { deduplicate } from '../utils/deduplicate';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -68,14 +69,8 @@ export default function Index() {
   };
 
 
-  const deduplicate = useCallback((events: EventItem[] = []) => {
-    const seen = new Set();
-    return events.filter(e => {
-      const key = `${e.title}-${e.year}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
+  const handleSearchVideo = useCallback((_item: EventItem) => {
+    // future: deep-link to youtube or a video search
   }, []);
 
   const modernEvents = deduplicate(data?.events?.filter(e => e.era === 'modern') ?? []);

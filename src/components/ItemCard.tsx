@@ -13,7 +13,7 @@ interface ItemCardProps {
   className?: string;
 }
 
-export const ItemCard = ({ 
+export const ItemCard = React.memo(function ItemCard({ 
   title, 
   subtitle, 
   icon = "history-edu", 
@@ -21,7 +21,7 @@ export const ItemCard = ({
   onPress, 
   onRightIconPress,
   className = "" 
-}: ItemCardProps) => {
+}: ItemCardProps) {
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -59,4 +59,4 @@ export const ItemCard = ({
       </View>
     </TouchableOpacity>
   );
-};
+});

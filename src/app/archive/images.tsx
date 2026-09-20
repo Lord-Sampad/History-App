@@ -1,0 +1,177 @@
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Linking } from 'react-native';
+import { useRouter } from 'expo-router';
+import { MaterialIcons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import { TopAppBar } from '../../components/TopAppBar';
+import { typography } from '../../constants/typography';
+
+import { searchGoogleImages } from '../../services/googleImageSearch';
+import { AnimatedEmptyState as EmptyState } from '../../components/states/AnimatedEmptyState';
+import { ImageViewer } from '../../components/ImageViewer';
+
+export default function ImagesSearch() {
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [results, setResults] = useState<any[]>([]);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+
+  const generateAIImage = () => {
+    if (!query.trim()) return;
+    setLoading(true);
+    setHasSearched(true);
+    
+    // Using a free open AI image generation API
+    const aiImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(query + ' historically accurate realistic')}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random() * 10000)}`;
+    
+    // Simulate loading for better UX
+    setTimeout(() => {
+      setResults([{ isAI: true, url: aiImageUrl, title: query }]);
+      setLoading(false);
+    }, 1000);
+  };
+
+  const fetchGoogleImages = async () => {
+    if (!query.trim()) return;
+    setLoading(true);
+    setHasSearched(true);
+    const items = await searchGoogleImages(query + ' history painting');
+    setResults(items);
+    setLoading(false);
+  };
+
+  return (
+    <View className="flex-1 bg-surface-container-low">
+      <TopAppBar
+        title="PICTURE ARCHIVES"
+        leftIcon={
+          <TouchableOpacity onPress={() => router.back()} className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline">
+            <MaterialIcons name="arrow-back" size={20} color="#e9c176" />
+          </TouchableOpacity>
+        }
+      />
+
+      <View className="px-4 pt-6 pb-2">
+        <Text className="text-xl text-primary mb-4" style={typography.serif}>
+          Search Images
+        </Text>
+        
+        <View className="flex-row items-center gap-2 bg-surface-container rounded-xl p-2 border border-outline/30 mb-4">
+          <MaterialIcons name="search" size={20} color="#9a8f80" className="ml-2" />
+          <TextInput
+            className="flex-1 text-on-surface text-base outline-none h-10"
+            placeholder="Search for historical paintings, artifacts..."
+            placeholderTextColor="#9a8f80"
+            value={query}
+            onChangeText={setQuery}
+            onSubmitEditing={generateAIImage}
+            style={typography.regular as any}
+          />
+          {query.length > 0 && (
+            <TouchableOpacity onPress={() => setQuery('')} className="p-2">
+              <MaterialIcons name="close" size={16} color="#d1c5b4" />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <View className="flex-row items-center gap-3">
+          <TouchableOpacity 
+            onPress={generateAIImage}
+            disabled={loading || !query.trim()}
+            className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl ${loading || !query.trim() ? 'bg-surface-container border border-outline' : 'bg-primary'}`}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="var(--color-on-primary)" />
+            ) : (
+              <>
+                <MaterialIcons name="auto-fix-high" size={18} color={!query.trim() ? '#9a8f80' : 'var(--color-on-primary)'} />
+                <Text className={!query.trim() ? 'text-on-surface-variant' : 'text-on-primary'} style={typography.semiBold}>
+                  AI Image
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+          
+          <TouchableOpacity 
+            onPress={fetchGoogleImages}
+            disabled={loading || !query.trim()}
+            className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl border border-outline/30 ${loading || !query.trim() ? 'bg-surface-container-low opacity-50' : 'bg-surface-container-high'}`}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="#e9c176" />
+            ) : (
+              <>
+                <MaterialIcons name="travel-explore" size={18} color="#e9c176" />
+                <Text className="text-primary" style={typography.semiBold}>
+                  Google Images
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <ScrollView className="flex-1 px-4 mt-2" contentContainerStyle={{ paddingBottom: 40 }}>
+        {!hasSearched ? (
+          <EmptyState
+            title="Visual Archives"
+            description="Generate historical AI images or search Google Images for historical paintings, artifacts, and photographs."
+            source={require('../../../assets/images/archive_empty.jpg')}
+          />
+        ) : loading ? (
+           <View className="flex-1 items-center justify-center mt-20">
+             <Text className="text-on-surface-variant mt-4" style={typography.regular}>Consulting the visual archives...</Text>
+           </View>
+        ) : results.length > 0 ? (
+          <View className="flex-row flex-wrap justify-between mt-4">
+            {results.map((item, index) => {
+              const isAI = item.isAI;
+              const isGoogleImage = typeof item === 'string';
+              const imageUrl = isAI ? item.url : (isGoogleImage ? item : item.primaryImageSmall);
+              const title = isAI ? 'AI Generated: ' + item.title : (isGoogleImage ? 'Historical Context Image' : item.title);
+              const subtitle = isAI ? 'AI Vision' : (isGoogleImage ? 'Google Images' : (item.objectDate || 'Unknown Date'));
+
+              return (
+                <TouchableOpacity 
+                  key={index} 
+                  activeOpacity={0.8}
+                  onPress={() => setSelectedImage(imageUrl)}
+                  className={`${isAI ? 'w-full' : 'w-[48%]'} mb-4 bg-surface-container rounded-xl border border-outline overflow-hidden`}
+                >
+                  <Image
+                    source={{ uri: imageUrl }}
+                    className={`w-full ${isAI ? 'h-64' : 'h-40'} bg-surface-container-high`}
+                    contentFit="cover"
+                    transition={300}
+                    cachePolicy="memory-disk"
+                  />
+                  <View className="p-3">
+                    <Text className="text-on-surface text-xs leading-tight mb-1" style={typography.semiBold} numberOfLines={2}>
+                      {title}
+                    </Text>
+                    <Text className="text-on-surface-variant text-[10px]" style={typography.regular} numberOfLines={1}>
+                      {subtitle}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ) : (
+          <View className="flex-1 items-center justify-center mt-12">
+            <Text className="text-on-surface-variant text-center" style={typography.medium}>
+              No results found. Try adjusting your search query.
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+
+      <ImageViewer 
+        url={selectedImage} 
+        onClose={() => setSelectedImage(null)} 
+      />
+    </View>
+  );
+}
