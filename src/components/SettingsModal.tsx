@@ -12,6 +12,18 @@ interface SettingsModalProps {
 
 export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
   const { settings, updateSettings } = useChatStore();
+  const [localSettings, setLocalSettings] = React.useState(settings);
+
+  React.useEffect(() => {
+    if (visible) {
+      setLocalSettings(settings);
+    }
+  }, [visible, settings]);
+
+  const handleSave = () => {
+    updateSettings(localSettings);
+    onClose();
+  };
 
   const renderSegment = (
     label: string, 
@@ -55,20 +67,20 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
       </View>
       
       <ScrollView className="max-h-[400px] w-full" showsVerticalScrollIndicator={false}>
-        {renderSegment('Depth & Format', settings.responseDepth, [
+        {renderSegment('Depth & Format', localSettings.responseDepth, [
           { label: 'Standard', value: 'standard' },
           { label: 'TL;DR', value: 'tldr' },
           { label: 'ELI5', value: 'eli5' },
           { label: 'Deep Dive', value: 'deep_dive' },
-        ], (val) => updateSettings({ responseDepth: val }))}
+        ], (val) => setLocalSettings(prev => ({ ...prev, responseDepth: val })))}
 
-        {renderSegment('Historical Tone', settings.responseTone, [
+        {renderSegment('Historical Tone', localSettings.responseTone, [
           { label: 'Neutral', value: 'neutral' },
           { label: 'Academic', value: 'academic' },
           { label: 'Storyteller', value: 'storyteller' },
-        ], (val) => updateSettings({ responseTone: val }))}
+        ], (val) => setLocalSettings(prev => ({ ...prev, responseTone: val })))}
 
-        <View className="flex-row items-center justify-between mt-2 mb-2 bg-surface-container p-3 rounded-lg border border-outline">
+        <View className="flex-row items-center justify-between mt-2 mb-4 bg-surface-container p-3 rounded-lg border border-outline">
           <View className="flex-1 pr-4">
             <Text className="text-on-surface text-sm mb-1" style={typography.medium}>
               Fetch Visual Artifacts
@@ -78,11 +90,20 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
             </Text>
           </View>
           <Switch 
-            value={settings.fetchArtifacts} 
-            onValueChange={(val) => updateSettings({ fetchArtifacts: val })}
+            value={localSettings.fetchArtifacts} 
+            onValueChange={(val) => setLocalSettings(prev => ({ ...prev, fetchArtifacts: val }))}
             trackColor={{ false: '#3f3f3f', true: '#e9c176' }}
-            thumbColor={settings.fetchArtifacts ? '#4e3700' : '#d1c5b4'}
+            thumbColor={localSettings.fetchArtifacts ? '#4e3700' : '#d1c5b4'}
           />
+        </View>
+
+        <View className="mt-2 mb-2">
+          <TouchableOpacity 
+            onPress={handleSave}
+            className="w-full py-3 rounded-lg bg-primary border border-primary"
+          >
+            <Text className="text-[#0a0a0a] text-center uppercase tracking-widest text-[11px]" style={typography.semiBold}>Save Changes</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </PopupDialog>

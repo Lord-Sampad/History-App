@@ -4,6 +4,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { MaterialIcons } from '@expo/vector-icons';
 import { EventItem } from '../services/wikipedia';
 import { typography } from '../constants/typography';
+import { SelectableAIText } from './AIconn/SelectableAIText';
 
 interface CompactCardProps {
   item: EventItem;
@@ -46,13 +47,14 @@ export const CompactCard = React.memo(function CompactCard({
           >
             {item.title || item.text.split(',')[0]}
           </Text>
-          <Text
+          <SelectableAIText
+            content={description}
             className="text-[13px] text-on-surface-variant leading-[19px]"
             style={typography.regular}
             numberOfLines={isExpanded ? undefined : 2}
           >
             {description}
-          </Text>
+          </SelectableAIText>
           {description.length > 80 && (
             <TouchableOpacity onPress={() => setIsExpanded(!isExpanded)}>
               <Text

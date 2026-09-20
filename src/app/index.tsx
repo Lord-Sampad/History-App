@@ -2,11 +2,13 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, View } from 'react-native';
-import { PopupDialog } from '../components/PopupDialog';
 import { CompactCard } from '../components/CompactCard';
 import { EventCard } from '../components/EventCard';
 import { ExhibitsIcon, UndoIcon } from '../components/Icons';
+import { PopupDialog } from '../components/PopupDialog';
 import { SectionHeader } from '../components/SectionHeader';
+import { AnimatedEmptyState } from '../components/states/AnimatedEmptyState';
+import { ErrorPopup } from '../components/states/ErrorPopup';
 import { TopAppBar } from '../components/TopAppBar';
 import { typography } from '../constants/typography';
 import { EventItem, getOnThisDay, OnThisDayData } from '../services/wikipedia';
@@ -32,6 +34,8 @@ export default function Index() {
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(currentDate.month);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
 
   const fetchData = async (month: number, day: number) => {
     setLoading(true);
@@ -40,6 +44,8 @@ export default function Index() {
       setData(events);
     } catch (e) {
       console.error(e);
+      setErrorMessage('Failed to retrieve today\'s historical events. The timeline is currently obscured.');
+      setErrorVisible(true);
     } finally {
       setLoading(false);
     }
@@ -210,6 +216,17 @@ export default function Index() {
             </View>
           )}
 
+          {(!data || (!data.events?.length && !data.births?.length && !data.deaths?.length)) && !loading && (
+            <AnimatedEmptyState
+              title="The Chronicles are Silent"
+              description="We could not retrieve today's historical records. The archives may be temporarily inaccessible."
+              source={require('../../assets/images/wiki_idle.jpg')}
+              actionLabel="Retry Connection"
+              onAction={() => fetchData(currentDate.month, currentDate.day)}
+              icon="refresh"
+            />
+          )}
+
           <View className="h-[100px]" />
         </ScrollView>
       )}
@@ -263,6 +280,13 @@ export default function Index() {
           <MaterialIcons name="arrow-upward" size={24} color="var(--color-background)" />
         </TouchableOpacity>
       )}
+
+      <ErrorPopup
+        visible={errorVisible}
+        message={errorMessage}
+        onClose={() => setErrorVisible(false)}
+        onRetry={() => fetchData(currentDate.month, currentDate.day)}
+      />
     </View>
   );
 }

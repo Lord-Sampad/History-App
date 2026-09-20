@@ -1,10 +1,12 @@
 import React from 'react';
 import { Modal, Text, TouchableOpacity, View } from 'react-native';
+import { typography } from '../constants/typography';
 
 interface PopupDialogProps {
   visible: boolean;
   onClose: () => void;
   children: React.ReactNode;
+  title?: string;
 }
 
 /**
@@ -19,6 +21,7 @@ export const PopupDialog = React.memo(function PopupDialog({
   visible,
   onClose,
   children,
+  title,
 }: PopupDialogProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -35,6 +38,12 @@ export const PopupDialog = React.memo(function PopupDialog({
           className="bg-surface-container rounded-2xl w-full max-w-sm p-6 border border-[rgba(255,255,255,0.08)]"
           style={{ boxShadow: '0px 8px 32px rgba(0,0,0,0.7)' } as any}
         >
+          {title && (
+            <Text className="text-xl text-primary mb-4 text-center" style={typography.serif}>
+              {title}
+            </Text>
+          )}
+          
           {children}
 
           {/* Action Row */}

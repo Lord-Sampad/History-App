@@ -6,6 +6,7 @@ import Animated, { FadeInUp } from 'react-native-reanimated';
 import { EventItem } from '../services/wikipedia';
 import { ExhibitsIcon, MuseumIcon, PlayIcon } from './Icons';
 import { typography } from '../constants/typography';
+import { SelectableAIText } from './AIconn/SelectableAIText';
 
 interface EventCardProps {
   item: EventItem;
@@ -84,13 +85,14 @@ export const EventCard = React.memo(function EventCard({
           {item.title || 'Historical Event'}
         </Text>
 
-        <Text
+        <SelectableAIText
+          content={description}
           className="text-base leading-6 text-[#d1c5b4]"
           style={typography.regular}
           numberOfLines={isExpanded ? undefined : 3}
         >
           {description}
-        </Text>
+        </SelectableAIText>
         {description.length > 100 && (
           <TouchableOpacity onPress={() => setIsExpanded(!isExpanded)}>
             <Text

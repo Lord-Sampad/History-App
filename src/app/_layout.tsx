@@ -10,6 +10,7 @@ import { cssInterop } from 'nativewind';
 import Animated from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BottomNavBar } from '../components/BottomNavBar';
+import { FloatingAIAction } from '../components/AIconn/FloatingAIAction';
 
 cssInterop(Animated.View, { className: 'style' });
 cssInterop(LinearGradient, { className: 'style' });
@@ -37,6 +38,7 @@ export default function TabLayout() {
   return (
     <>
       <StatusBar style="light" />
+      <FloatingAIAction />
       <Tabs 
         screenOptions={{ headerShown: false }}
         tabBar={(props) => (

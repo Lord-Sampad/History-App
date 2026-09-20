@@ -17,6 +17,7 @@ export interface ChatMessage {
   action_chips?: string[];
   era_keyword?: string;
   artifact?: Artifact | null;
+  isSaved?: boolean;
 }
 
 export interface ChatSession {
@@ -24,6 +25,7 @@ export interface ChatSession {
   title: string;
   timestamp: number;
   messages: ChatMessage[];
+  isPinned?: boolean;
 }
 
 export interface ChatSettings {
@@ -38,10 +40,16 @@ interface ChatState {
   settings: ChatSettings;
   messages: ChatMessage[];
   isThinking: boolean;
+  pendingPrompt: string | null;
+  pendingReference: string | null;
   addMessage: (message: Omit<ChatMessage, 'id'>) => string;
   updateMessageArtifact: (id: string, artifact: Artifact) => void;
   setThinking: (thinking: boolean) => void;
-  startNewSession: () => void;
+  startNewSession: (prompt?: string, reference?: string) => void;
+  clearPending: () => void;
+  deleteSession: (sessionId: string) => void;
+  togglePinSession: (sessionId: string) => void;
+  toggleSaveMessage: (sessionId: string, messageId: string) => void;
   loadSession: (sessionId: string) => void;
   updateSettings: (newSettings: Partial<ChatSettings>) => void;
 }
@@ -58,6 +66,8 @@ export const useChatStore = create<ChatState>()(
       },
       messages: [],
       isThinking: false,
+      pendingPrompt: null,
+      pendingReference: null,
       
       addMessage: (message) => {
         const id = Date.now().toString() + Math.random().toString(36).substring(2, 9);
@@ -119,7 +129,52 @@ export const useChatStore = create<ChatState>()(
       
       setThinking: (thinking) => set({ isThinking: thinking }),
       
-      startNewSession: () => set({ messages: [], currentSessionId: null }),
+      startNewSession: (prompt?: string, reference?: string) => set({ 
+        messages: [], 
+        currentSessionId: null,
+        pendingPrompt: prompt || null,
+        pendingReference: reference || null
+      }),
+      
+      clearPending: () => set({ pendingPrompt: null, pendingReference: null }),
+      
+      deleteSession: (sessionId) => set((state) => {
+        const newSessions = state.sessions.filter(s => s.id !== sessionId);
+        if (state.currentSessionId === sessionId) {
+          return { sessions: newSessions, currentSessionId: null, messages: [] };
+        }
+        return { sessions: newSessions };
+      }),
+      
+      togglePinSession: (sessionId) => set((state) => {
+        const newSessions = state.sessions.map(s => 
+          s.id === sessionId ? { ...s, isPinned: !s.isPinned } : s
+        );
+        return { sessions: newSessions };
+      }),
+      
+      toggleSaveMessage: (sessionId, messageId) => set((state) => {
+        let updatedMessages = [...state.messages];
+        if (state.currentSessionId === sessionId) {
+          updatedMessages = state.messages.map(msg => 
+            msg.id === messageId ? { ...msg, isSaved: !msg.isSaved } : msg
+          );
+        }
+
+        const newSessions = state.sessions.map(session => {
+          if (session.id === sessionId) {
+            return {
+              ...session,
+              messages: session.messages.map(msg => 
+                msg.id === messageId ? { ...msg, isSaved: !msg.isSaved } : msg
+              )
+            };
+          }
+          return session;
+        });
+
+        return { sessions: newSessions, messages: updatedMessages };
+      }),
       
       loadSession: (sessionId) => set((state) => {
         const session = state.sessions.find(s => s.id === sessionId);

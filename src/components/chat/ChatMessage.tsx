@@ -1,31 +1,90 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, Linking } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Share } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { ChatMessage as IChatMessage } from '../../store/useChatStore';
+import { AnimatedSaveButton } from '../AnimatedSaveButton';
+import * as Clipboard from 'expo-clipboard';
+import { useState } from 'react';
+import { SelectableAIText } from '../AIconn/SelectableAIText';
 
 interface Props {
   message: IChatMessage;
-  onFollowUp: (prompt: string) => void;
+  onFollowUp: (prompt: string, contextPreview?: string) => void;
   onWikiPress: (title: string) => void;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
+  isHidden?: boolean;
+  onToggleSave?: () => void;
 }
 
-export function ChatMessage({ message, onFollowUp, onWikiPress }: Props) {
+export function ChatMessage({ message, onFollowUp, onWikiPress, isCollapsed, onToggleCollapse, isHidden, onToggleSave }: Props) {
   const isUser = message.role === 'user';
+  const [copied, setCopied] = useState(false);
+
+  if (isHidden) return null;
+
+  const handleCopy = async () => {
+    await Clipboard.setStringAsync(message.content);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleShare = async () => {
+    try {
+      const shareText = `Historical Archival Record\n\n${message.content}` + 
+        (message.wiki_references?.length ? `\n\nReferences:\n${message.wiki_references.map(w => `• ${w}`).join('\n')}` : '');
+        
+      await Share.share({
+        message: shareText,
+        title: "Historical Record"
+      });
+    } catch (error) {
+      console.error('Error sharing', error);
+    }
+  };
+
+  const handleElaborate = () => {
+    const preview = message.content.length > 80 ? message.content.substring(0, 80) + '...' : message.content;
+    onFollowUp("Could you please elaborate on the details of this specific topic in a bit more depth?", preview);
+  };
+
+  const renderFormattedText = (text: string) => {
+    return text.split('\n').map((line, index) => {
+      if (line.startsWith('### ')) {
+        return (
+          <Text key={index} style={typography.semiBold} className="text-primary text-[14px]">
+            {line.replace('### ', '')}{'\n'}
+          </Text>
+        );
+      }
+      return <Text key={index}>{line}{'\n'}</Text>;
+    });
+  };
 
   if (isUser) {
     return (
-      <View className="flex-col items-end gap-1.5 max-w-[88%] self-end mb-4">
-        <View className="bg-surface-container-low rounded-lg p-4 border border-outline/40 shadow-md relative overflow-hidden group">
-          <View className="absolute top-0 right-0 w-8 h-8 pointer-events-none rounded-tr-lg overflow-hidden">
-            <View className="w-12 h-12 bg-primary/10 -rotate-45 transform origin-top-right translate-x-4 -translate-y-4" />
+      <View className="flex-col items-end gap-1.5 max-w-[88%] self-end mb-4 w-full">
+        <View className="flex-row items-start justify-end gap-2 w-full">
+          {onToggleCollapse && (
+            <TouchableOpacity 
+              onPress={onToggleCollapse} 
+              className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border border-outline/30 mt-1"
+            >
+              <MaterialIcons name={isCollapsed ? "expand-more" : "expand-less"} size={18} color="#d1c5b4" />
+            </TouchableOpacity>
+          )}
+          <View className="bg-surface-container-low rounded-lg p-4 border border-outline/40 shadow-md relative overflow-hidden group shrink">
+            <View className="absolute top-0 right-0 w-8 h-8 pointer-events-none rounded-tr-lg overflow-hidden">
+              <View className="w-12 h-12 bg-primary/10 -rotate-45 transform origin-top-right translate-x-4 -translate-y-4" />
+            </View>
+            <Text className="text-on-surface leading-relaxed" style={typography.regular}>
+              {renderFormattedText(message.content)}
+            </Text>
           </View>
-          <Text className="text-on-surface leading-relaxed" style={typography.regular}>
-            {message.content}
-          </Text>
         </View>
         <View className="flex-row items-center gap-1.5 pr-1">
-          <Text className="text-outline text-[11px]" style={typography.medium}>You</Text>
+          <Text className="text-on-surface-variant text-[11px]" style={typography.medium}>You</Text>
         </View>
       </View>
     );
@@ -50,15 +109,20 @@ export function ChatMessage({ message, onFollowUp, onWikiPress }: Props) {
               Historical Synthesis • Peer Accredited
             </Text>
           </View>
-          <TouchableOpacity className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center border border-outline/40 shadow-sm">
-            <MaterialIcons name="bookmark-outline" size={18} color="#d1c5b4" />
-          </TouchableOpacity>
+          <AnimatedSaveButton 
+            isSaved={!!message.isSaved}
+            onPress={() => onToggleSave && onToggleSave()}
+          />
         </View>
 
         <View className="p-4 flex-col gap-4">
-          <Text className="text-on-surface-variant leading-relaxed text-justify" style={typography.regular}>
-            {message.content}
-          </Text>
+          <SelectableAIText 
+            content={message.content}
+            className="text-on-surface leading-relaxed text-justify opacity-90" 
+            style={typography.regular}
+          >
+            {renderFormattedText(message.content)}
+          </SelectableAIText>
 
           {message.artifact && (
             <View className="bg-surface-container rounded-lg border border-outline overflow-hidden mt-2">
@@ -69,7 +133,7 @@ export function ChatMessage({ message, onFollowUp, onWikiPress }: Props) {
               />
               <View className="p-3 bg-surface-container-high border-t border-outline">
                 <Text className="text-on-surface font-semibold" style={typography.semiBold}>{message.artifact.title}</Text>
-                <Text className="text-outline text-xs mt-1" style={typography.regular}>{message.artifact.objectDate}</Text>
+                <Text className="text-on-surface-variant text-xs mt-1" style={typography.regular}>{message.artifact.objectDate}</Text>
               </View>
             </View>
           )}
@@ -78,7 +142,7 @@ export function ChatMessage({ message, onFollowUp, onWikiPress }: Props) {
             <View className="flex-col gap-2 pt-2">
               <View className="flex-row items-center gap-1.5">
                 <MaterialIcons name="account-balance" size={13} color="#9a8f80" />
-                <Text className="text-[10px] text-outline uppercase tracking-widest" style={typography.medium}>
+                <Text className="text-[10px] text-on-surface-variant uppercase tracking-widest" style={typography.medium}>
                   Institutional Archives & Citations
                 </Text>
               </View>
@@ -99,17 +163,28 @@ export function ChatMessage({ message, onFollowUp, onWikiPress }: Props) {
         </View>
 
         <View className="pt-3 pb-3 px-4 border-t border-outline/30 flex-row items-center justify-between">
-          <TouchableOpacity className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-surface-container border border-outline/30 mr-2">
-            <MaterialIcons name="content-copy" size={15} color="#d1c5b4" />
-            <Text className="text-on-surface-variant text-xs" style={typography.medium}>Copy</Text>
+          <TouchableOpacity 
+            onPress={handleCopy}
+            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-surface-container border border-outline/30 mr-2"
+          >
+            <MaterialIcons name={copied ? "check" : "content-copy"} size={15} color="#e9c176" />
+            <Text className="text-on-surface text-xs opacity-90" style={typography.medium}>
+              {copied ? 'Copied!' : 'Copy'}
+            </Text>
           </TouchableOpacity>
-          <TouchableOpacity className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-surface-container border border-outline/30 mr-2">
-            <MaterialIcons name="map" size={15} color="#d1c5b4" />
-            <Text className="text-on-surface-variant text-xs" style={typography.medium}>Timeline</Text>
+          <TouchableOpacity 
+            onPress={handleElaborate}
+            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-surface-container border border-outline/30 mr-2"
+          >
+            <MaterialIcons name="auto-fix-high" size={15} color="#e9c176" />
+            <Text className="text-on-surface text-xs opacity-90" style={typography.medium}>Elaborate</Text>
           </TouchableOpacity>
-          <TouchableOpacity className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-surface-container border border-outline/30">
-            <MaterialIcons name="format-quote" size={15} color="#d1c5b4" />
-            <Text className="text-on-surface-variant text-xs" style={typography.medium}>BibTeX</Text>
+          <TouchableOpacity 
+            onPress={handleShare}
+            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-surface-container border border-outline/30"
+          >
+            <MaterialIcons name="ios-share" size={15} color="#e9c176" />
+            <Text className="text-on-surface text-xs opacity-90" style={typography.medium}>Share</Text>
           </TouchableOpacity>
         </View>
       </View>

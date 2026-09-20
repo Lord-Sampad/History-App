@@ -2,11 +2,12 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { GoogleGenAI, Schema, Type } from '@google/genai';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { AnimatedEmptyState } from '../../components/AnimatedEmptyState';
-import { PopupDialog } from '../../components/PopupDialog';
 import { CompactCard } from '../../components/CompactCard';
+import { PopupDialog } from '../../components/PopupDialog';
+import { AnimatedEmptyState } from '../../components/states/AnimatedEmptyState';
+import { ErrorPopup } from '../../components/states/ErrorPopup';
 import { TopAppBar } from '../../components/TopAppBar';
 import { typography } from '../../constants/typography';
 import { EventItem } from '../../services/wikipedia';
@@ -20,6 +21,8 @@ export default function WikiSearch() {
   const [results, setResults] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const router = useRouter();
   const recentPages = useWikiStore((state) => state.recentPages);
 
@@ -71,6 +74,8 @@ export default function WikiSearch() {
       setResults(mappedResults);
     } catch (error) {
       console.error('Gemini Search Error:', error);
+      setErrorMessage('Failed to query the archival network. Please check your temporal connection and try again.');
+      setErrorVisible(true);
     } finally {
       setLoading(false);
     }
@@ -82,8 +87,8 @@ export default function WikiSearch() {
     }
   };
 
-  const showEmptyIdle   = !loading && results.length === 0 && query.trim() === '';
-  const showNoResults   = !loading && results.length === 0 && query.trim() !== '';
+  const showEmptyIdle = !loading && results.length === 0 && query.trim() === '';
+  const showNoResults = !loading && results.length === 0 && query.trim() !== '';
 
   return (
     <View className="flex-1 bg-surface-container-low">
@@ -129,13 +134,11 @@ export default function WikiSearch() {
 
         {/* Content area */}
         {loading ? (
-          <AnimatedEmptyState
-            source={require('../../components/animations/searching.svg')}
-            label="SEARCHING..."
-            size={220}
-          />
+          <View className="flex-1 justify-center items-center">
+            <Text className="text-primary" style={typography.medium}>Consulting the Archives...</Text>
+          </View>
         ) : (
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
             {results.map((item, index) => (
               <CompactCard
                 key={`${item.id}-${index}`}
@@ -146,16 +149,22 @@ export default function WikiSearch() {
             ))}
             {showNoResults && (
               <AnimatedEmptyState
-                source={require('../../components/animations/no-wiki.svg')}
-                label="NO RESULTS FOUND"
-                size={200}
+                title="No Matching Records"
+                description={`The archival index contains no scrolls matching "${query}". Try a different keyword or explore our suggested topics.`}
+                source={require('../../../assets/images/wiki_idle.jpg')}
+                actionLabel="Clear Search"
+                onAction={() => {
+                  setQuery('');
+                  setResults([]);
+                }}
+                icon="clear"
               />
             )}
             {showEmptyIdle && (
               <AnimatedEmptyState
-                source={require('../../components/animations/no-wiki.svg')}
-                label="DISCOVER WIKIPEDIA"
-                size={200}
+                title="Awaiting Inquiry"
+                description="Enter a historical subject, figure, or era into the search field to retrieve detailed records from the archives."
+                source={require('../../../assets/images/wiki_idle.jpg')}
               />
             )}
           </ScrollView>
@@ -205,6 +214,13 @@ export default function WikiSearch() {
           )}
         </ScrollView>
       </PopupDialog>
+
+      <ErrorPopup
+        visible={errorVisible}
+        message={errorMessage}
+        onClose={() => setErrorVisible(false)}
+        onRetry={handleSearch}
+      />
     </View>
   );
 }

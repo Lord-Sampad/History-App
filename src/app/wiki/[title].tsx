@@ -12,9 +12,11 @@ import { TopAppBar } from '../../components/TopAppBar';
 import { typography } from '../../constants/typography';
 import { usePulseAnimation } from '../../hooks/usePulseAnimation';
 import { useWikiStore } from '../../store/useWikiStore';
+import { useChatStore } from '../../store/useChatStore';
 import { sanitizeWikiHtml } from '../../utils/wikiHtmlParser';
 import { AnimatedSaveButton } from '../../components/AnimatedSaveButton';
 import { useWikiRouting } from '../../hooks/useWikiRouting';
+import { useUIStore } from '../../store/useUIStore';
 
 export default function WikiArticle() {
   const { title } = useLocalSearchParams<{ title: string }>();
@@ -24,6 +26,8 @@ export default function WikiArticle() {
 
   const addArticleToCache = useWikiStore((state) => state.addArticleToCache);
   const getArticleFromCache = useWikiStore((state) => state.getArticleFromCache);
+  const setSelectedTextForAI = useUIStore((state) => state.setSelectedTextForAI);
+  const startNewSession = useChatStore((state) => state.startNewSession);
 
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -129,6 +133,8 @@ export default function WikiArticle() {
           setToc(data.data);
         } else if (data.type === 'IMAGE_CLICK') {
           setSelectedImage(data.url);
+        } else if (data.type === 'TEXT_SELECTED') {
+          setSelectedTextForAI(data.text);
         }
       } catch (e) {}
     };
@@ -306,6 +312,18 @@ export default function WikiArticle() {
             }
           }
         });
+
+        document.addEventListener('dblclick', function(e) {
+          // Exclude links and images from text selection action
+          if (!e.target.closest('a') && !e.target.closest('img')) {
+            var target = e.target;
+            if (target && target.innerText && target.innerText.trim().length > 10) {
+              var selectedText = target.innerText.trim();
+              window.parent.postMessage(JSON.stringify({ type: 'TEXT_SELECTED', text: selectedText }), '*');
+              if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'TEXT_SELECTED', text: selectedText }));
+            }
+          }
+        });
         
         // Scroll listener for FAB
         window.addEventListener('scroll', function() {
@@ -385,6 +403,8 @@ export default function WikiArticle() {
         }
       } else if (data.type === 'EXTERNAL_LINK') {
         WebBrowser.openBrowserAsync(data.url);
+      } else if (data.type === 'TEXT_SELECTED') {
+        setSelectedTextForAI(data.text);
       }
     } catch(e) {}
   };
@@ -451,12 +471,27 @@ export default function WikiArticle() {
       <TopAppBar
         title={title?.replace(/_/g, ' ') || 'ARTICLE'}
         rightAction={
-          <View className="flex-row items-center">
+          <View className="flex-row items-center gap-1">
+            <TouchableOpacity
+              onPress={() => {
+                const plainText = content?.replace(/<[^>]*>?/gm, '').substring(0, 15000) || '';
+                startNewSession(
+                  `Please provide a bulleted summary of this Wikipedia article.`,
+                  plainText
+                );
+                router.push({
+                  pathname: '/archive/chat',
+                });
+              }}
+              className="p-2"
+              disabled={loading || !content}
+            >
+              <MaterialIcons name="summarize" size={24} color={(!loading && content) ? "var(--color-primary)" : "var(--color-outline)"} />
+            </TouchableOpacity>
             <AnimatedSaveButton 
               isSaved={isSaved} 
               onPress={handleSave} 
               disabled={loading || !content} 
-              className="ml-1"
             />
           </View>
         }

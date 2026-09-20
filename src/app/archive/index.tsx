@@ -1,28 +1,30 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { TopAppBar } from '../../components/TopAppBar';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ChatInputBar } from '../../components/chat/ChatInputBar';
 import { PopupDialog } from '../../components/PopupDialog';
 import { SettingsModal } from '../../components/SettingsModal';
-import { ChatInputBar } from '../../components/chat/ChatInputBar';
+import { AnimatedEmptyState as EmptyState } from '../../components/states/AnimatedEmptyState';
+import { TopAppBar } from '../../components/TopAppBar';
 import { typography } from '../../constants/typography';
 import { useChatStore } from '../../store/useChatStore';
 
-const INQUIRIES = [
-  { icon: 'account-balance', title: 'Antiquity & Classical', query: 'What institutional fractures precipitated the Crisis of the Third Century?' },
-  { icon: 'history-edu', title: 'Archival Synthesis', query: 'Compare military logistics in Hannibal\'s Alpine crossing vs. Caesar\'s Gallic campaigns.' },
-  { icon: 'security', title: 'Medieval & Renaissance', query: 'Examine Venetian naval hegemony during the Fourth Crusade.' },
-  { icon: 'museum', title: 'Material Culture', query: 'Deconstruct the metallurgical trade routes of the Mediterranean Bronze Age.' },
-];
+import { CompactCard } from '../../components/CompactCard';
+import { ItemCard } from '../../components/ItemCard';
 
 export default function ArchiveEmptyState() {
   const router = useRouter();
   const [inputText, setInputText] = useState('');
   const [isHistoryVisible, setIsHistoryVisible] = useState(false);
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
-  const { startNewSession, loadSession, sessions } = useChatStore();
+  const { startNewSession, loadSession, sessions, togglePinSession } = useChatStore();
+  const pinnedSessions = sessions.filter(s => s.isPinned);
+  const savedMessages = sessions.flatMap(session =>
+    session.messages
+      .filter(msg => msg.isSaved)
+      .map(msg => ({ session, msg }))
+  );
 
   const startChat = (prompt: string) => {
     if (!prompt.trim()) return;
@@ -40,13 +42,13 @@ export default function ArchiveEmptyState() {
         title="THE NOCTURNE ARCHIVES"
         rightAction={
           <View className="flex-row items-center gap-2">
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => setIsHistoryVisible(true)}
               className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
             >
               <MaterialIcons name="history" size={20} color="#d1c5b4" />
             </TouchableOpacity>
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => setIsSettingsVisible(true)}
               className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
             >
@@ -56,72 +58,108 @@ export default function ArchiveEmptyState() {
         }
       />
 
-      <ScrollView className="flex-1 px-4 pt-6">
+      <ScrollView className="flex-1 px-4 pt-6" contentContainerStyle={{ paddingBottom: 150 }}>
         {/* Hero Section */}
-        <View className="flex flex-col items-center text-center pt-2 mb-8">
-          <View className="relative mb-4 flex items-center justify-center">
-            <View className="absolute w-20 h-20 rounded-full bg-primary opacity-10" />
-            <View className="w-16 h-16 rounded-2xl bg-surface-container-low border border-primary flex items-center justify-center" style={{ borderColor: 'rgba(233, 193, 118, 0.4)' }}>
-              <View className="w-12 h-12 rounded-xl bg-surface-container flex items-center justify-center border border-outline">
-                <MaterialIcons name="explore" size={28} color="#e9c176" />
+        <View className="flex-row items-center pt-2 mb-8 gap-4 px-1">
+          <View className="relative flex items-center justify-center">
+            <View className="absolute w-16 h-16 rounded-full bg-primary opacity-10" />
+            <View className="w-12 h-12 rounded-2xl bg-surface-container-low border border-primary flex items-center justify-center" style={{ borderColor: 'rgba(233, 193, 118, 0.4)' }}>
+              <View className="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center border border-outline">
+                <MaterialIcons name="explore" size={20} color="#e9c176" />
               </View>
             </View>
           </View>
 
-          <Text className="text-[10px] uppercase tracking-widest text-primary opacity-80 mb-1" style={typography.medium}>
-            Archival Synthesis Oracle
-          </Text>
-          <Text className="text-[28px] text-primary tracking-tight mb-2 text-center" style={typography.serif}>
-            Inquire of the Archives
-          </Text>
-          <Text className="text-[13px] leading-relaxed text-on-surface-variant text-center max-w-[340px]" style={typography.regular}>
-            Engage with synthesis trained on verified codices, primary papyri, archaeological records, and peer-accredited historiography.
-          </Text>
+          <View className="flex-1 flex-col">
+            <Text className="text-[9px] uppercase tracking-widest text-primary opacity-80 mb-0.5" style={typography.medium}>
+              Archival Synthesis Oracle
+            </Text>
+            <Text className="text-[20px] text-primary tracking-tight mb-1" style={typography.serif}>
+              Inquire of the Archives
+            </Text>
+            <Text className="text-[11px] leading-relaxed text-on-surface-variant" style={typography.regular}>
+              Engage with synthesis trained on verified codices, primary papyri, and peer-accredited historiography.
+            </Text>
+          </View>
         </View>
 
-        {/* Inquiries */}
-        <View className="flex flex-col gap-2.5 mb-6">
-          <View className="flex-row items-center justify-between px-1 mb-2">
-            <View className="flex-row items-center gap-1.5">
-              <MaterialIcons name="lightbulb-outline" size={15} color="#e9c176" />
-              <Text className="text-[11px] text-[#e9c176] uppercase tracking-wider font-semibold" style={typography.semiBold}>
-                Curated Archival Inquiries
-              </Text>
-            </View>
-          </View>
-
-          {INQUIRIES.map((item, index) => (
-            <TouchableOpacity
-              key={index}
-              onPress={() => startChat(item.query)}
-              className="w-full bg-surface-container-low p-3 rounded-lg border border-outline flex-row items-start gap-3 shadow-sm mb-2"
-            >
-              <View className="w-7 h-7 rounded-md bg-surface-container flex items-center justify-center border border-outline mt-0.5">
-                <MaterialIcons name={item.icon as any} size={16} color="#e9c176" />
-              </View>
-              <View className="flex-1">
-                <View className="flex-row items-center justify-between">
-                  <Text className="text-[10px] text-primary uppercase tracking-wider font-medium" style={typography.medium}>{item.title}</Text>
-                  <MaterialIcons name="north-east" size={15} color="#9a8f80" />
-                </View>
-                <Text className="text-[13px] text-on-surface leading-snug mt-1" style={typography.medium}>
-                  "{item.query}"
+        {/* Pinned Archives */}
+        {pinnedSessions.length > 0 ? (
+          <View className="flex flex-col gap-2.5 mb-6">
+            <View className="flex-row items-center justify-between px-1 mb-2">
+              <View className="flex-row items-center gap-1.5">
+                <MaterialIcons name="push-pin" size={15} color="#e9c176" />
+                <Text className="text-[11px] text-[#e9c176] uppercase tracking-wider font-semibold" style={typography.semiBold}>
+                  Pinned Archives
                 </Text>
               </View>
-            </TouchableOpacity>
-          ))}
-        </View>
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row pb-2">
+              {pinnedSessions.map((session) => (
+                <ItemCard
+                  key={session.id}
+                  title={session.title}
+                  subtitle={new Date(session.timestamp).toLocaleDateString()}
+                  icon="history-edu"
+                  rightIcon="close"
+                  onRightIconPress={() => togglePinSession(session.id)}
+                  onPress={() => {
+                    loadSession(session.id);
+                    router.push('/archive/chat');
+                  }}
+                />
+              ))}
+            </ScrollView>
+          </View>
+        ) : (
+          <EmptyState
+            title="The Vault is Empty"
+            description="You haven't pinned any archival records yet. Inquire of the archives and tap the pin icon to save them here."
+            source={require('../../../assets/images/archive_empty.jpg')}
+          />
+        )}
+
+        {/* Saved Messages */}
+        {savedMessages.length > 0 && (
+          <View className="flex flex-col gap-2.5 mb-6 mt-4">
+            <View className="flex-row items-center justify-between px-1 mb-2">
+              <View className="flex-row items-center gap-1.5">
+                <MaterialIcons name="bookmark" size={15} color="#e9c176" />
+                <Text className="text-[11px] text-[#e9c176] uppercase tracking-wider font-semibold" style={typography.semiBold}>
+                  Saved Responses
+                </Text>
+              </View>
+            </View>
+
+            {savedMessages.map(({ session, msg }) => (
+              <CompactCard
+                key={msg.id}
+                item={{
+                  text: msg.content.replace(/### /g, ''),
+                  title: msg.era_keyword || 'Archival Synthesis',
+                  year: msg.artifact ? parseInt(msg.artifact.objectDate) || undefined : undefined
+                } as any}
+                buttonText="View in Chat"
+                onReadMore={() => {
+                  loadSession(session.id);
+                  router.push('/archive/chat');
+                }}
+              />
+            ))}
+          </View>
+        )}
       </ScrollView>
 
-      <ChatInputBar
-        value={inputText}
-        onChangeText={setInputText}
-        onSubmit={() => startChat(inputText)}
-        gradientColors={['transparent', 'rgba(21, 21, 21, 0.9)', '#151515']}
-      />
-
-      {/* Spacer for Absolute Bottom Nav */}
-      <View style={{ height: 72 }} />
+      <View className="absolute bottom-0 left-0 right-0" pointerEvents="box-none">
+        <ChatInputBar
+          value={inputText}
+          onChangeText={setInputText}
+          onSubmit={() => startChat(inputText)}
+          gradientColors={['rgba(21, 21, 21, 0)', 'rgba(21, 21, 21, 0.95)', '#151515']}
+          bottomInset={88}
+        />
+      </View>
 
       {/* History Modal */}
       <PopupDialog visible={isHistoryVisible} onClose={() => setIsHistoryVisible(false)}>
