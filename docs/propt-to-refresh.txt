@@ -1,0 +1,29 @@
+Act as an expert software architect, product manager, and UI/UX designer. I am starting a new project and have initialized five foundational markdown files to govern the development process. 
+
+Based on the project details below, please generate the complete, production-ready markdown content for each file. 
+
+### Project Details
+* **Project Idea:** [Insert a brief description of what you are building, e.g., a 3D isometric multiplayer pen fight game / an event management platform]
+* **Tech Stack:** [e.g., Next.js, React, Tailwind CSS, Supabase, Three.js]
+* **Target Audience/Vibe:** [e.g., Nostalgic Indian school days, modern clean aesthetic, dark mode by default]
+
+### Required Output per File
+
+Please provide the exact markdown content for each of the following files in separate code blocks:
+
+1. **`prd.md` (Product Requirements):** 
+Include the product vision, target audience, core objectives, MVP feature scope, and 3-5 critical user stories.
+
+2. **`architecture.md` (Project Architecture):** 
+Define the technical architecture. Include the complete tech stack, a detailed and scalable folder structure tailored to the framework, data flow overview, and core database schema concepts.
+
+3. **`rules.md` (Coding Rules):** 
+Establish strict coding guidelines. Include naming conventions (folders, components, variables), component structure rules, state management rules, error handling practices, and Git commit standards. 
+
+4. **`design.md` (UI/UX Direction):** 
+Define the visual identity. Provide a cohesive color palette (including exact hex codes for primary, secondary, background, text, and accents), typography scale, spacing guidelines, and component styling rules (e.g., standard Tailwind classes to use for buttons, cards, and inputs).
+
+5. **`memory.md` (Project Context):** 
+Set up the "brain" of the project. Include sections for the current development phase, active tasks roadmap, completed milestones, and a log for critical architectural decisions. Populate the initial state based on starting this project from scratch.
+
+Ensure all files reference each other cohesively so the project acts as a unified system.

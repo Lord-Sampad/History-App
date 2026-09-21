@@ -3,12 +3,15 @@ import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator,
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { TopAppBar } from '../../components/TopAppBar';
+import { TopAppBar } from '../../components/layout/TopAppBar';
 import { typography } from '../../constants/typography';
 
 import { searchGoogleImages } from '../../services/googleImageSearch';
+import { fetchMuseumPaintings, MuseumPainting } from '../../services/museumApis';
+import { scrapeGoogleImages } from '../../services/googleImageService';
 import { AnimatedEmptyState as EmptyState } from '../../components/states/AnimatedEmptyState';
-import { ImageViewer } from '../../components/ImageViewer';
+import { ImageViewer } from '../../components/media/ImageViewer';
+import { ImageCard } from '../../components/cards/ImageCard';
 
 export default function ImagesSearch() {
   const router = useRouter();
@@ -18,19 +21,14 @@ export default function ImagesSearch() {
   const [hasSearched, setHasSearched] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  const generateAIImage = () => {
+  const performGoogleImageSearch = async () => {
     if (!query.trim()) return;
     setLoading(true);
     setHasSearched(true);
     
-    // Using a free open AI image generation API
-    const aiImageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(query + ' historically accurate realistic')}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random() * 10000)}`;
-    
-    // Simulate loading for better UX
-    setTimeout(() => {
-      setResults([{ isAI: true, url: aiImageUrl, title: query }]);
-      setLoading(false);
-    }, 1000);
+    const googleImages = await scrapeGoogleImages(query);
+    setResults(googleImages);
+    setLoading(false);
   };
 
   const fetchGoogleImages = async () => {
@@ -38,6 +36,15 @@ export default function ImagesSearch() {
     setLoading(true);
     setHasSearched(true);
     const items = await searchGoogleImages(query + ' history painting');
+    setResults(items);
+    setLoading(false);
+  };
+
+  const fetchMuseums = async () => {
+    if (!query.trim()) return;
+    setLoading(true);
+    setHasSearched(true);
+    const items = await fetchMuseumPaintings(query);
     setResults(items);
     setLoading(false);
   };
@@ -66,7 +73,7 @@ export default function ImagesSearch() {
             placeholderTextColor="#9a8f80"
             value={query}
             onChangeText={setQuery}
-            onSubmitEditing={generateAIImage}
+            onSubmitEditing={performGoogleImageSearch}
             style={typography.regular as any}
           />
           {query.length > 0 && (
@@ -78,7 +85,7 @@ export default function ImagesSearch() {
 
         <View className="flex-row items-center gap-3">
           <TouchableOpacity 
-            onPress={generateAIImage}
+            onPress={performGoogleImageSearch}
             disabled={loading || !query.trim()}
             className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl ${loading || !query.trim() ? 'bg-surface-container border border-outline' : 'bg-primary'}`}
           >
@@ -86,9 +93,9 @@ export default function ImagesSearch() {
               <ActivityIndicator size="small" color="var(--color-on-primary)" />
             ) : (
               <>
-                <MaterialIcons name="auto-fix-high" size={18} color={!query.trim() ? '#9a8f80' : 'var(--color-on-primary)'} />
+                <MaterialIcons name="image-search" size={18} color={!query.trim() ? '#9a8f80' : 'var(--color-on-primary)'} />
                 <Text className={!query.trim() ? 'text-on-surface-variant' : 'text-on-primary'} style={typography.semiBold}>
-                  AI Image
+                  Google Images
                 </Text>
               </>
             )}
@@ -105,7 +112,24 @@ export default function ImagesSearch() {
               <>
                 <MaterialIcons name="travel-explore" size={18} color="#e9c176" />
                 <Text className="text-primary" style={typography.semiBold}>
-                  Google Images
+                  Wikipedia
+                </Text>
+              </>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            onPress={fetchMuseums}
+            disabled={loading || !query.trim()}
+            className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl border border-outline/30 ${loading || !query.trim() ? 'bg-surface-container-low opacity-50' : 'bg-surface-container-high'}`}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="#e9c176" />
+            ) : (
+              <>
+                <MaterialIcons name="museum" size={18} color="#e9c176" />
+                <Text className="text-primary" style={typography.semiBold}>
+                  Museums
                 </Text>
               </>
             )}
@@ -127,11 +151,23 @@ export default function ImagesSearch() {
         ) : results.length > 0 ? (
           <View className="flex-row flex-wrap justify-between mt-4">
             {results.map((item, index) => {
+              if (item.source) {
+                // It's a MuseumPainting
+                return (
+                  <View key={index} className="w-[48%]">
+                    <ImageCard
+                      painting={item}
+                      onPress={setSelectedImage}
+                    />
+                  </View>
+                );
+              }
+
               const isAI = item.isAI;
               const isGoogleImage = typeof item === 'string';
               const imageUrl = isAI ? item.url : (isGoogleImage ? item : item.primaryImageSmall);
               const title = isAI ? 'AI Generated: ' + item.title : (isGoogleImage ? 'Historical Context Image' : item.title);
-              const subtitle = isAI ? 'AI Vision' : (isGoogleImage ? 'Google Images' : (item.objectDate || 'Unknown Date'));
+              const subtitle = isAI ? 'AI Vision' : (isGoogleImage ? 'Wikipedia Commons' : (item.objectDate || 'Unknown Date'));
 
               return (
                 <TouchableOpacity 

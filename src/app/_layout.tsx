@@ -9,7 +9,7 @@ import '../global.css';
 import { cssInterop } from 'nativewind';
 import Animated from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BottomNavBar } from '../components/BottomNavBar';
+import { BottomNavBar } from '../components/layout/BottomNavBar';
 import { FloatingAIAction } from '../components/AIconn/FloatingAIAction';
 
 cssInterop(Animated.View, { className: 'style' });

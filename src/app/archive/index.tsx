@@ -3,19 +3,19 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { ChatInputBar } from '../../components/chat/ChatInputBar';
-import { IconButton } from '../../components/IconButton';
-import { PopupDialog } from '../../components/PopupDialog';
-import { SectionLabel } from '../../components/SectionLabel';
-import { SettingsModal } from '../../components/SettingsModal';
+import { IconButton } from '../../components/ui/IconButton';
+import { PopupDialog } from '../../components/ui/PopupDialog';
+import { SectionLabel } from '../../components/layout/SectionLabel';
+import { SettingsModal } from '../../components/ui/SettingsModal';
 import { AnimatedEmptyState as EmptyState } from '../../components/states/AnimatedEmptyState';
-import { TopAppBar } from '../../components/TopAppBar';
+import { TopAppBar } from '../../components/layout/TopAppBar';
 import { ArticleViewer } from '../../components/wiki/ArticleViewer';
 import { typography } from '../../constants/typography';
 import { useSavedMessages } from '../../hooks/useSavedMessages';
 import { useChatStore } from '../../store/useChatStore';
 
-import { CompactCard } from '../../components/CompactCard';
-import { ItemCard } from '../../components/ItemCard';
+import { CompactCard } from '../../components/cards/CompactCard';
+import { ItemCard } from '../../components/cards/ItemCard';
 
 export default function ArchiveEmptyState() {
   const router = useRouter();

@@ -148,3 +148,39 @@ export const generateHistoricalResponse = async (
     }
   }
 };
+
+const imageSearchSchema = {
+  type: Type.ARRAY,
+  items: {
+    type: Type.OBJECT,
+    properties: {
+      title: { type: Type.STRING, description: 'Title of the historical painting or artifact' },
+      artist: { type: Type.STRING, description: 'Artist or creator (if known)' },
+      date: { type: Type.STRING, description: 'Year or era of the painting' },
+      imageUrl: { type: Type.STRING, description: 'A direct, valid, high-resolution URL to the image (e.g. Wikimedia Commons). Must end in .jpg or .png.' }
+    },
+    required: ['title', 'imageUrl']
+  }
+};
+
+export const generateAICuratedImages = async (query: string) => {
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: [{ role: 'user', parts: [{ text: `Find exactly 4 historical paintings, artifacts, or photographs related to: "${query}". Provide real, valid, direct image URLs (preferably from Wikimedia Commons).` }] }],
+      config: {
+        systemInstruction: "You are an expert art historian. Return a JSON array of historical images with their details.",
+        responseMimeType: 'application/json',
+        responseSchema: imageSearchSchema,
+      }
+    });
+
+    if (response.text) {
+      return JSON.parse(response.text);
+    }
+    return [];
+  } catch (error) {
+    console.warn('Gemini Image Search API failed:', error);
+    return [];
+  }
+};

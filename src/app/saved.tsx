@@ -1,6 +1,6 @@
 import { View, Text } from 'react-native';
 import { typography } from '../constants/typography';
-import { TopAppBar } from '../components/TopAppBar';
+import { TopAppBar } from '../components/layout/TopAppBar';
 
 export default function Saved() {
   return (

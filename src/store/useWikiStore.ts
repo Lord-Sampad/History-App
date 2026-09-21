@@ -31,14 +31,13 @@ export const useWikiStore = create<WikiStoreState>()(
             [title]: { title, content, timestamp: Date.now() } 
           };
           
-          // Cap the raw HTML cache to the 5 most recently viewed articles to avoid QuotaExceeded errors
-          // Wikipedia HTML can be massive; storing infinitely inside a single JSON string breaks localStorage.
+          // Cap the raw HTML in-memory cache to 20 articles
           const cacheKeys = Object.keys(newCache);
-          if (cacheKeys.length > 5) {
+          if (cacheKeys.length > 20) {
             // Sort keys by timestamp (oldest first)
             cacheKeys.sort((a, b) => newCache[a].timestamp - newCache[b].timestamp);
             // Delete the oldest keys until we are at the limit
-            while (cacheKeys.length > 5) {
+            while (cacheKeys.length > 20) {
               const oldestKey = cacheKeys.shift();
               if (oldestKey) delete newCache[oldestKey];
             }
@@ -57,6 +56,9 @@ export const useWikiStore = create<WikiStoreState>()(
     {
       name: 'wiki-store',
       storage: createJSONStorage(() => AsyncStorage),
+      // Only persist recentPages to AsyncStorage/localStorage to prevent QuotaExceededError
+      // The massive HTML cache remains in-memory only.
+      partialize: (state) => ({ recentPages: state.recentPages }),
     }
   )
 );

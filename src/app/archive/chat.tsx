@@ -5,11 +5,11 @@ import { FlatList, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View,
 import { ChatInputBar } from '../../components/chat/ChatInputBar';
 import { ChatMessage } from '../../components/chat/ChatMessage';
 import { ThinkingIndicator } from '../../components/chat/ThinkingIndicator';
-import { IconButton } from '../../components/IconButton';
-import { MessageBox } from '../../components/MessageBox';
-import { SettingsModal } from '../../components/SettingsModal';
-import { TopAppBar } from '../../components/TopAppBar';
-import { PopupDialog } from '../../components/PopupDialog';
+import { IconButton } from '../../components/ui/IconButton';
+import { MessageBox } from '../../components/ui/MessageBox';
+import { SettingsModal } from '../../components/ui/SettingsModal';
+import { TopAppBar } from '../../components/layout/TopAppBar';
+import { PopupDialog } from '../../components/ui/PopupDialog';
 import { useWikiRouting } from '../../hooks/useWikiRouting';
 import { typography } from '../../constants/typography';
 import { generateHistoricalResponse } from '../../services/geminiService';
