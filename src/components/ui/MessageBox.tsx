@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, Text, TouchableOpacity, View } from 'react-native';
-import { typography } from '../constants/typography';
+import { typography } from '../../constants/typography';
 import { MaterialIcons } from '@expo/vector-icons';
 
 export interface MessageBoxAction {

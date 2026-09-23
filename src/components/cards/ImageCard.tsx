@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
-import { typography } from '../constants/typography';
-import { MuseumPainting } from '../services/museumApis';
+import { typography } from '../../constants/typography';
+import { MuseumPainting } from '../../services/museumApis';
 
 interface ImageCardProps {
   painting: MuseumPainting;

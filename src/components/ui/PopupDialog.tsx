@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, Text, TouchableOpacity, View } from 'react-native';
-import { typography } from '../constants/typography';
+import { typography } from '../../constants/typography';
 
 interface PopupDialogProps {
   visible: boolean;

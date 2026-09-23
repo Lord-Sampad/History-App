@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { typography } from '../constants/typography';
+import { typography } from '../../constants/typography';
 
 interface SectionHeaderProps {
   label: string;

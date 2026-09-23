@@ -1,51 +1,55 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import React, { useState, useEffect } from 'react';
-import { Modal, ScrollView, Image, TouchableOpacity, View, Dimensions, Platform, ActivityIndicator } from 'react-native';
+import React, { useState, useMemo } from 'react';
+import { Modal, ScrollView, TouchableOpacity, View, useWindowDimensions, ActivityIndicator } from 'react-native';
+import { Image } from 'expo-image';
 
 interface ImageViewerProps {
   url: string | null;
   onClose: () => void;
 }
 
-export function ImageViewer({ url, onClose }: ImageViewerProps) {
-  const [imgSource, setImgSource] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  // Convert Wikipedia thumbnails to high resolution or original URLs
-  const getHighResUrl = (imgUrl: string) => {
-    let fullUrl = imgUrl.startsWith('//') ? `https:${imgUrl}` : imgUrl;
-    
-    if (fullUrl.includes('/thumb/')) {
-      const parts = fullUrl.split('/thumb/');
-      if (parts.length === 2) {
-        const rightPart = parts[1];
-        const lastSlash = rightPart.lastIndexOf('/');
-        
-        if (lastSlash !== -1) {
-          const originalPath = rightPart.substring(0, lastSlash);
-          // React Native Image doesn't support SVGs out of the box. 
-          // If the original is an SVG, request a large 1024px PNG thumbnail instead.
-          if (originalPath.toLowerCase().endsWith('.svg')) {
-            const filename = rightPart.substring(lastSlash + 1);
-            const newFilename = filename.replace(/^\d+px-/, '1024px-');
-            return `${parts[0]}/thumb/${originalPath}/${newFilename}`;
-          }
-          // Otherwise, return the true original image URL for max quality
-          return `${parts[0]}/${originalPath}`;
+// Convert Wikipedia thumbnails to high-resolution (capped at 1920px to prevent OOM)
+const getHighResUrl = (imgUrl: string) => {
+  let fullUrl = imgUrl.startsWith('//') ? `https:${imgUrl}` : imgUrl;
+  
+  if (fullUrl.includes('/thumb/')) {
+    const parts = fullUrl.split('/thumb/');
+    if (parts.length === 2) {
+      const rightPart = parts[1];
+      const lastSlash = rightPart.lastIndexOf('/');
+      
+      if (lastSlash !== -1) {
+        const originalPath = rightPart.substring(0, lastSlash);
+        // If the original is an SVG, request a large 1024px PNG thumbnail
+        if (originalPath.toLowerCase().endsWith('.svg')) {
+          const filename = rightPart.substring(lastSlash + 1);
+          const newFilename = filename.replace(/^\d+px-/, '1024px-');
+          return `${parts[0]}/thumb/${originalPath}/${newFilename}`;
         }
+        // Request safe 1920px max resolution rather than raw 50MB original master
+        const filename = rightPart.substring(lastSlash + 1);
+        const newFilename = filename.replace(/^\d+px-/, '1920px-');
+        return `${parts[0]}/thumb/${originalPath}/${newFilename}`;
       }
     }
-    return fullUrl;
-  };
+  }
+  return fullUrl;
+};
 
-  useEffect(() => {
-    if (url) {
-      setImgSource(getHighResUrl(url));
-      setLoading(true);
-    } else {
-      setImgSource(null);
-    }
-  }, [url]);
+export function ImageViewer({ url, onClose }: ImageViewerProps) {
+  const { width, height } = useWindowDimensions();
+  const [loading, setLoading] = useState(true);
+  const [useFallback, setUseFallback] = useState(false);
+  const [prevUrl, setPrevUrl] = useState<string | null>(null);
+
+  if (url !== prevUrl) {
+    setPrevUrl(url);
+    setUseFallback(false);
+    setLoading(true);
+  }
+
+  const highResUrl = useMemo(() => (url ? getHighResUrl(url) : null), [url]);
+  const imgSource = useFallback ? url : highResUrl;
 
   if (!url) return null;
 
@@ -66,20 +70,19 @@ export function ImageViewer({ url, onClose }: ImageViewerProps) {
           {imgSource && (
             <Image
               source={{ uri: imgSource }}
-              resizeMode="contain"
+              contentFit="contain"
+              transition={200}
+              cachePolicy="memory-disk"
               onLoadEnd={() => setLoading(false)}
               onError={() => {
                 // If high res image 404s or fails to load, fallback to the safe low-res thumbnail
-                if (imgSource !== url) {
-                  setImgSource(url);
+                if (!useFallback && url && imgSource !== url) {
+                  setUseFallback(true);
                 } else {
                   setLoading(false);
                 }
               }}
-              style={{ 
-                width: Dimensions.get('window').width, 
-                height: Dimensions.get('window').height 
-              }}
+              style={{ width, height }}
             />
           )}
         </ScrollView>

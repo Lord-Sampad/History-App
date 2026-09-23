@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Easing } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
@@ -8,14 +9,16 @@ import { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming 
 export function usePulseAnimation(maxScale = 1.08, duration = 1200) {
   const scale = useSharedValue(1);
 
-  scale.value = withRepeat(
-    withSequence(
-      withTiming(maxScale, { duration, easing: Easing.inOut(Easing.ease) }),
-      withTiming(1, { duration, easing: Easing.inOut(Easing.ease) })
-    ),
-    -1,
-    true
-  );
+  useEffect(() => {
+    scale.value = withRepeat(
+      withSequence(
+        withTiming(maxScale, { duration, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1,
+      true
+    );
+  }, [maxScale, duration, scale]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],

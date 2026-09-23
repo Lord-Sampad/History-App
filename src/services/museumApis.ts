@@ -9,69 +9,90 @@ export interface MuseumPainting {
   source: 'Met Museum' | 'Chicago' | 'Rijksmuseum' | 'Wikipedia' | 'AI' | 'Google Images';
 }
 
-export const fetchRijksmuseumPaintings = async (query: string): Promise<MuseumPainting[]> => {
+// In-memory query cache: 10-minute TTL
+const museumCache = new Map<string, { timestamp: number; data: MuseumPainting[] }>();
+const CACHE_TTL_MS = 10 * 60 * 1000;
+
+async function processSingleRijksmuseumItem(item: { id: string }): Promise<MuseumPainting | null> {
   try {
-    // 1. Search for objects with images
-    const searchRes = await fetch(`https://data.rijksmuseum.nl/search/collection?q=${encodeURIComponent(query)}&imageAvailable=true`);
-    const searchData = await searchRes.json();
+    const objRes = await fetch(item.id, { headers: { Accept: 'application/json' } });
+    if (!objRes.ok) return null;
+    const objData = await objRes.json();
 
-    if (!searchData.orderedItems) return [];
+    if (!objData.shows || objData.shows.length === 0) return null;
 
-    // Process up to 4 items to avoid long wait times
-    const itemsToProcess = searchData.orderedItems.slice(0, 4);
-    const results: MuseumPainting[] = [];
-
-    for (const item of itemsToProcess) {
-      try {
-        // 2. Fetch the HumanMadeObject definition
-        const objRes = await fetch(item.id, { headers: { 'Accept': 'application/json' } });
-        const objData = await objRes.json();
-        
-        if (!objData.shows || objData.shows.length === 0) continue;
-        
-        // Extract title (usually classified as http://vocab.getty.edu/aat/300404670)
-        let title = 'Unknown Title';
-        if (objData.identified_by) {
-          const titleObj = objData.identified_by.find((i: any) => 
-            i.classified_as && i.classified_as.some((c: any) => c.id === 'http://vocab.getty.edu/aat/300404670')
-          );
-          if (titleObj && titleObj.content) {
-            title = titleObj.content;
-          }
-        }
-
-        // Extract date if available
-        let date = 'Unknown Date';
-        if (objData.produced_by && objData.produced_by.timespan && objData.produced_by.timespan.identified_by) {
-           date = objData.produced_by.timespan.identified_by[0]?.content || date;
-        }
-
-        // 3. Fetch VisualItem
-        const visRes = await fetch(objData.shows[0].id, { headers: { 'Accept': 'application/json' } });
-        const visData = await visRes.json();
-        if (!visData.digitally_shown_by || visData.digitally_shown_by.length === 0) continue;
-
-        // 4. Fetch DigitalObject
-        const digRes = await fetch(visData.digitally_shown_by[0].id, { headers: { 'Accept': 'application/json' } });
-        const digData = await digRes.json();
-        if (!digData.access_point || digData.access_point.length === 0) continue;
-
-        // Extract IIIF image URL
-        const imageUrl = digData.access_point[0].id;
-
-        results.push({
-          id: item.id,
-          title,
-          date,
-          imageUrl,
-          source: 'Rijksmuseum'
-        });
-      } catch (e) {
-        console.warn(`Failed to process Rijksmuseum item ${item.id}:`, e);
+    let title = 'Unknown Title';
+    if (objData.identified_by) {
+      const titleObj = objData.identified_by.find((i: any) =>
+        i.classified_as && i.classified_as.some((c: any) => c.id === 'http://vocab.getty.edu/aat/300404670')
+      );
+      if (titleObj?.content) {
+        title = titleObj.content;
       }
     }
 
-    return results;
+    let date = 'Unknown Date';
+    if (objData.produced_by?.timespan?.identified_by?.[0]?.content) {
+      date = objData.produced_by.timespan.identified_by[0].content;
+    }
+
+    const visRes = await fetch(objData.shows[0].id, { headers: { Accept: 'application/json' } });
+    if (!visRes.ok) return null;
+    const visData = await visRes.json();
+    if (!visData.digitally_shown_by || visData.digitally_shown_by.length === 0) return null;
+
+    const digRes = await fetch(visData.digitally_shown_by[0].id, { headers: { Accept: 'application/json' } });
+    if (!digRes.ok) return null;
+    const digData = await digRes.json();
+    if (!digData.access_point || digData.access_point.length === 0) return null;
+
+    const rawImageUrl = digData.access_point[0].id;
+    // Optimize IIIF image URL by requesting 800px width thumbnail instead of multi-megabyte 'max' full master
+    const imageUrl = typeof rawImageUrl === 'string'
+      ? rawImageUrl.replace('/full/max/', '/full/800,/')
+      : rawImageUrl;
+
+    return {
+      id: item.id,
+      title,
+      date,
+      imageUrl,
+      source: 'Rijksmuseum',
+    };
+  } catch (e) {
+    console.warn(`Failed to process Rijksmuseum item ${item.id}:`, e);
+    return null;
+  }
+}
+
+export const fetchRijksmuseumPaintings = async (query: string): Promise<MuseumPainting[]> => {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+
+  try {
+    // data.rijksmuseum.nl uses Linked Open Data parameters: 'description' for content keywords/topics/artists,
+    // and 'creator' for artist attribution. 'q' is unsupported and triggers HTTP 400.
+    let searchRes = await fetch(
+      `https://data.rijksmuseum.nl/search/collection?description=${encodeURIComponent(trimmed)}&imageAvailable=true`
+    );
+    let searchData = searchRes.ok ? await searchRes.json() : null;
+
+    // Fallback: If description yielded no results, attempt search by creator
+    if (!searchData?.orderedItems || searchData.orderedItems.length === 0) {
+      searchRes = await fetch(
+        `https://data.rijksmuseum.nl/search/collection?creator=${encodeURIComponent(trimmed)}&imageAvailable=true`
+      );
+      if (searchRes.ok) {
+        searchData = await searchRes.json();
+      }
+    }
+
+    if (!searchData?.orderedItems || searchData.orderedItems.length === 0) return [];
+
+    // Process up to 4 items concurrently with Promise.all
+    const itemsToProcess = searchData.orderedItems.slice(0, 4);
+    const results = await Promise.all(itemsToProcess.map(processSingleRijksmuseumItem));
+    return results.filter((p): p is MuseumPainting => p !== null);
   } catch (error) {
     console.warn('Rijksmuseum API error:', error);
     return [];
@@ -79,6 +100,12 @@ export const fetchRijksmuseumPaintings = async (query: string): Promise<MuseumPa
 };
 
 export const fetchMuseumPaintings = async (query: string): Promise<MuseumPainting[]> => {
+  const normalizedKey = query.trim().toLowerCase();
+  const cached = museumCache.get(normalizedKey);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+    return cached.data;
+  }
+
   try {
     const [metResultsRaw, rijksResults] = await Promise.all([
       searchArtifacts(query, 6),
@@ -101,6 +128,7 @@ export const fetchMuseumPaintings = async (query: string): Promise<MuseumPaintin
       if (i < rijksResults.length) results.push(rijksResults[i]);
     }
     
+    museumCache.set(normalizedKey, { timestamp: Date.now(), data: results });
     return results;
   } catch (error) {
     console.warn('Museum APIs error:', error);

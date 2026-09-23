@@ -29,14 +29,20 @@ export const ArticleViewer = ({ visible, content, title = "Archival Record", onC
       <View className="flex-1 bg-surface-container-low">
         {/* Header */}
         <View className="h-16 flex-row items-center justify-between px-4 border-b border-outline/30 bg-surface-container">
-          <View className="flex-row items-center gap-2">
-            <MaterialIcons name="auto-stories" size={24} color="#e9c176" />
+          <View className="flex-row items-center gap-2.5">
+            <View className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/35 items-center justify-center shadow-sm">
+              <MaterialIcons name="auto-stories" size={18} color="#f59e0b" />
+            </View>
             <Text className="text-lg text-primary tracking-wide" style={typography.serif}>
               {title}
             </Text>
           </View>
-          <TouchableOpacity onPress={onClose} className="p-2 rounded-full bg-surface-container-high border border-outline/20">
-            <MaterialIcons name="close" size={20} color="#d1c5b4" />
+          <TouchableOpacity 
+            onPress={onClose} 
+            className="w-8 h-8 rounded-xl bg-rose-500/15 border border-rose-500/35 items-center justify-center shadow-sm"
+            activeOpacity={0.7}
+          >
+            <MaterialIcons name="close" size={18} color="#fb7185" />
           </TouchableOpacity>
         </View>
 

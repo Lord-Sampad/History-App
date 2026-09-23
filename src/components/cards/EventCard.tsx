@@ -2,11 +2,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
+import { MaterialIcons } from '@expo/vector-icons';
 import Animated, { FadeInUp } from 'react-native-reanimated';
-import { EventItem } from '../services/wikipedia';
-import { ExhibitsIcon, MuseumIcon, PlayIcon } from './Icons';
-import { typography } from '../constants/typography';
-import { SelectableAIText } from './AIconn/SelectableAIText';
+import { EventItem } from '../../services/wikipedia';
+import { ExhibitsIcon, MuseumIcon, PlayIcon } from '../ui/Icons';
+import { typography } from '../../constants/typography';
+import { SelectableAIText } from '../AIconn/SelectableAIText';
 
 interface EventCardProps {
   item: EventItem;
@@ -32,9 +33,10 @@ export const EventCard = React.memo(function EventCard({
     >
       {/* Category badge */}
       <View className="px-4 pt-4 pb-3 border-b border-[rgba(255,255,255,0.06)] bg-badge-container-bg flex-row">
-        <View className="px-2.5 py-1 rounded bg-surface-container-high border border-primary">
+        <View className="px-2.5 py-1 rounded-full bg-amber-500/12 border border-amber-500/30 flex-row items-center gap-1.5">
+          <MaterialIcons name="bookmark" size={12} color="#f59e0b" />
           <Text
-            className="text-primary text-[10px] tracking-widest"
+            className="text-amber-300 text-[10px] tracking-widest"
             style={typography.semiBold}
           >
             {categoryName.toUpperCase()}
@@ -53,8 +55,13 @@ export const EventCard = React.memo(function EventCard({
             cachePolicy="memory-disk"
           />
         ) : (
-          <View className="w-full h-full bg-surface-container justify-center items-center">
-            <MuseumIcon size={48} color="var(--color-outline)" />
+          <View className="w-full h-full bg-surface-container justify-center items-center relative overflow-hidden">
+            <View className="w-20 h-20 rounded-2xl bg-amber-500/12 border border-amber-500/25 items-center justify-center shadow-lg">
+              <MuseumIcon size={44} color="#f59e0b" secondaryColor="#fbbf24" />
+            </View>
+            <Text className="text-[10px] text-amber-300/70 uppercase tracking-widest mt-2" style={typography.medium}>
+              Archival Chronicle
+            </Text>
           </View>
         )}
         <LinearGradient
@@ -63,12 +70,11 @@ export const EventCard = React.memo(function EventCard({
           className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
         />
         <View
-          className="absolute bottom-3 left-4 flex-row items-center bg-surface-container-high px-3.5 py-2 rounded-full border border-surface-container-low-border gap-2"
-          style={{ boxShadow: '0px 4px 12px rgba(0,0,0,0.6)' }}
+          className="absolute bottom-3 left-4 flex-row items-center bg-surface-container-high/95 px-3.5 py-1.5 rounded-full border border-amber-500/40 gap-2 shadow-lg"
         >
-          <ExhibitsIcon size={16} color="var(--color-primary)" />
+          <ExhibitsIcon size={16} color="#f59e0b" secondaryColor="#fbbf24" />
           <Text
-            className="text-base text-primary tracking-wide"
+            className="text-base text-amber-300 tracking-wide"
             style={typography.semiBold}
           >
             {item.year}
@@ -108,12 +114,13 @@ export const EventCard = React.memo(function EventCard({
       {/* Actions */}
       <View className="border-t border-[rgba(255,255,255,0.07)] flex-row p-[16px] gap-[12px]">
         <TouchableOpacity
-          className="flex-1 flex-row justify-center items-center bg-primary px-[16px] py-[10px] rounded-[8px] gap-[6px]"
+          className="flex-1 flex-row justify-center items-center bg-amber-500 px-[16px] py-[10px] rounded-[10px] gap-[6px] shadow-sm"
           onPress={() => onSearchVideo && onSearchVideo(item)}
+          activeOpacity={0.8}
         >
-          <PlayIcon size={20} color="var(--color-on-primary)" />
+          <PlayIcon size={20} color="#151515" secondaryColor="#3d2800" />
           <Text
-            className="text-on-primary text-[14px]"
+            className="text-[#151515] text-[14px]"
             style={typography.semiBold}
           >
             Search Video
@@ -121,8 +128,9 @@ export const EventCard = React.memo(function EventCard({
         </TouchableOpacity>
 
         <TouchableOpacity
-          className="flex-1 justify-center items-center px-[16px] py-[10px] rounded-[8px] border border-outline"
+          className="flex-1 flex-row justify-center items-center px-[16px] py-[10px] rounded-[10px] border border-outline/50 bg-surface-container-high/60 gap-1.5"
           onPress={() => onReadMore && onReadMore(item)}
+          activeOpacity={0.8}
         >
           <Text
             className="text-on-surface text-[14px]"
@@ -130,6 +138,7 @@ export const EventCard = React.memo(function EventCard({
           >
             Read More
           </Text>
+          <MaterialIcons name="arrow-forward" size={16} color="#e9c176" />
         </TouchableOpacity>
       </View>
     </Animated.View>

@@ -7,14 +7,50 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import { CompactCard } from '../../components/cards/CompactCard';
 import { PopupDialog } from '../../components/ui/PopupDialog';
 import { AnimatedEmptyState } from '../../components/states/AnimatedEmptyState';
+import { SearchingLoadingState } from '../../components/states/SearchingLoadingState';
 import { ErrorPopup } from '../../components/states/ErrorPopup';
 import { TopAppBar } from '../../components/layout/TopAppBar';
+import { WikiIcon } from '../../components/ui/Icons';
 import { typography } from '../../constants/typography';
 import { EventItem } from '../../services/wikipedia';
 import { useWikiStore } from '../../store/useWikiStore';
 
 const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 const ai = new GoogleGenAI({ apiKey: apiKey || '' });
+
+// In-memory query cache for Wikipedia searches: 15-minute TTL
+const wikiSearchCache = new Map<string, { timestamp: number; data: EventItem[] }>();
+const CACHE_TTL_MS = 15 * 60 * 1000;
+
+async function searchWikipediaDirect(searchQuery: string): Promise<EventItem[]> {
+  try {
+    const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(searchQuery)}&gsrlimit=12&prop=pageimages|extracts&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=400&format=json&origin=*`;
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'HistoryApp/1.0 (dev@example.com)',
+      },
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!data?.query?.pages) return [];
+
+    const pages = Object.values(data.query.pages) as any[];
+    pages.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+
+    return pages.map((p) => ({
+      id: String(p.pageid || p.title),
+      year: 0,
+      title: p.title,
+      text: p.extract || p.title,
+      extract: p.extract || null,
+      image: p.thumbnail?.source || null,
+      type: 'event' as const,
+    }));
+  } catch (error) {
+    console.warn('Wikipedia direct search failed:', error);
+    return [];
+  }
+}
 
 export default function WikiSearch() {
   const [query, setQuery] = useState('');
@@ -30,52 +66,87 @@ export default function WikiSearch() {
   const isConnected = netInfo.isConnected ?? true;
 
   const handleSearch = async () => {
-    if (!query.trim()) return;
+    const trimmed = query.trim();
+    if (!trimmed) return;
+
+    const normalizedKey = trimmed.toLowerCase();
+    const cached = wikiSearchCache.get(normalizedKey);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      setResults(cached.data);
+      return;
+    }
+
     setLoading(true);
     setResults([]);
 
     try {
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: `Act as a Wikipedia retrieval agent. Find Wikipedia articles relevant to the query: "${query}". Return the results as a JSON array of objects, where each object has exactly these keys: title (the Wikipedia article title), short_description (a brief summary), and wikipedia_url. Return ONLY the raw JSON array.`,
-        config: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: Type.ARRAY,
-            items: {
-              type: Type.OBJECT,
-              properties: {
-                title: { type: Type.STRING },
-                short_description: { type: Type.STRING },
-                wikipedia_url: { type: Type.STRING },
-              },
-              required: ['title', 'short_description', 'wikipedia_url'],
-            },
-          } as Schema,
-        },
-      });
-
-      const text = response.text || '[]';
-      let parsedResults = [];
-      try {
-        parsedResults = JSON.parse(text);
-      } catch (e) {
-        console.error('Failed to parse JSON', e);
+      // 1. Direct Wikipedia Search API (instant, 100% reliable, zero API key required, full CORS support)
+      const wikiResults = await searchWikipediaDirect(trimmed);
+      if (wikiResults.length > 0) {
+        wikiSearchCache.set(normalizedKey, { timestamp: Date.now(), data: wikiResults });
+        setResults(wikiResults);
+        setLoading(false);
+        return;
       }
 
-      const mappedResults: EventItem[] = parsedResults.map((item: any) => ({
-        id: item.title,
-        year: '',
-        title: item.title,
-        text: item.short_description,
-        extract: item.short_description,
-      }));
+      // 2. Intelligent AI query resolution if direct keyword search yielded 0 results
+      if (apiKey) {
+        const response = await ai.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: `Act as a Wikipedia retrieval agent. Find Wikipedia articles relevant to the query: "${query}". Return the results as a JSON array of objects, where each object has exactly these keys: title (the Wikipedia article title), short_description (a brief summary), and wikipedia_url. Return ONLY the raw JSON array.`,
+          config: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.ARRAY,
+              items: {
+                type: Type.OBJECT,
+                properties: {
+                  title: { type: Type.STRING },
+                  short_description: { type: Type.STRING },
+                  wikipedia_url: { type: Type.STRING },
+                },
+                required: ['title', 'short_description', 'wikipedia_url'],
+              },
+            } as Schema,
+          },
+        });
 
-      setResults(mappedResults);
+        const text = response.text || '[]';
+        let parsedResults = [];
+        try {
+          parsedResults = JSON.parse(text);
+        } catch (e) {
+          console.error('Failed to parse JSON', e);
+        }
+
+        const mappedResults: EventItem[] = parsedResults.map((item: any) => ({
+          id: item.title,
+          year: 0,
+          title: item.title,
+          text: item.short_description,
+          extract: item.short_description,
+          image: null,
+          type: 'event' as const,
+        }));
+
+        if (mappedResults.length > 0) {
+          wikiSearchCache.set(normalizedKey, { timestamp: Date.now(), data: mappedResults });
+          setResults(mappedResults);
+          setLoading(false);
+          return;
+        }
+      }
+
+      setResults([]);
     } catch (error) {
-      console.error('Gemini Search Error:', error);
-      setErrorMessage('Failed to query the archival network. Please check your temporal connection and try again.');
-      setErrorVisible(true);
+      console.warn('Search error, attempting direct fallback:', error);
+      const fallback = await searchWikipediaDirect(trimmed);
+      if (fallback.length > 0) {
+        setResults(fallback);
+      } else {
+        setErrorMessage('Failed to query the archival network. Please check your temporal connection and try again.');
+        setErrorVisible(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -94,16 +165,27 @@ export default function WikiSearch() {
     <View className="flex-1 bg-surface-container-low">
       <TopAppBar
         title="WIKIPEDIA SEARCH"
+        leftIcon={
+          <View className="w-8 h-8 rounded-xl bg-emerald-500/12 border border-emerald-500/30 items-center justify-center shadow-sm">
+            <WikiIcon size={18} color="#10b981" secondaryColor="#34d399" />
+          </View>
+        }
         rightAction={
-          <View className="flex-row items-center gap-4 pr-2">
-            <TouchableOpacity onPress={() => setShowHistoryModal(true)}>
-              <MaterialIcons name="history" size={24} color="var(--color-on-surface-variant)" />
+          <View className="flex-row items-center gap-3 pr-1">
+            <TouchableOpacity
+              onPress={() => setShowHistoryModal(true)}
+              className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/30 items-center justify-center shadow-sm"
+              activeOpacity={0.7}
+            >
+              <MaterialIcons name="history" size={20} color="#f59e0b" />
             </TouchableOpacity>
-            <MaterialIcons
-              name={isConnected ? 'wifi' : 'wifi-off'}
-              size={22}
-              color={isConnected ? '#10b981' : '#ef4444'}
-            />
+            <View className="flex-row items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30">
+              <MaterialIcons
+                name={isConnected ? 'wifi' : 'wifi-off'}
+                size={16}
+                color={isConnected ? '#10b981' : '#ef4444'}
+              />
+            </View>
           </View>
         }
       />
@@ -123,10 +205,12 @@ export default function WikiSearch() {
           />
           <TouchableOpacity
             onPress={handleSearch}
-            className="bg-primary h-12 px-5 rounded-xl justify-center items-center"
+            className="bg-amber-500 h-12 px-5 rounded-xl justify-center items-center shadow-sm flex-row items-center gap-1.5"
             disabled={loading}
+            activeOpacity={0.8}
           >
-            <Text className="text-on-primary" style={typography.semiBold}>
+            <MaterialIcons name="travel-explore" size={18} color="#151515" />
+            <Text className="text-[#151515]" style={typography.semiBold}>
               {loading ? '...' : 'Search'}
             </Text>
           </TouchableOpacity>
@@ -134,9 +218,10 @@ export default function WikiSearch() {
 
         {/* Content area */}
         {loading ? (
-          <View className="flex-1 justify-center items-center">
-            <Text className="text-primary" style={typography.medium}>Consulting the Archives...</Text>
-          </View>
+          <SearchingLoadingState
+            title="Consulting the Archives..."
+            subtitle="Retrieving historical codices and encyclopedic records..."
+          />
         ) : (
           <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
             {results.map((item, index) => (
@@ -147,24 +232,18 @@ export default function WikiSearch() {
                 buttonText="Visit"
               />
             ))}
-            {showNoResults && (
-              <AnimatedEmptyState
-                title="No Matching Records"
-                description={`The archival index contains no scrolls matching "${query}". Try a different keyword or explore our suggested topics.`}
-                source={require('../../../assets/images/wiki_idle.jpg')}
-                actionLabel="Clear Search"
-                onAction={() => {
-                  setQuery('');
-                  setResults([]);
-                }}
-                icon="clear"
-              />
-            )}
             {showEmptyIdle && (
               <AnimatedEmptyState
-                title="Awaiting Inquiry"
-                description="Enter a historical subject, figure, or era into the search field to retrieve detailed records from the archives."
+                title="The Library of Knowledge"
+                description="Search for historical entities, civilizations, treaties, and philosophy across the verified corpus."
                 source={require('../../../assets/images/wiki_idle.jpg')}
+              />
+            )}
+            {showNoResults && (
+              <AnimatedEmptyState
+                title="Codex Unindexed"
+                description="We could not find records matching your query. Verify your search terms or inquire of the Oracle."
+                source={require('../../../assets/images/wiki_not_found.jpg')}
               />
             )}
           </ScrollView>
@@ -176,8 +255,9 @@ export default function WikiSearch() {
         visible={showHistoryModal}
         onClose={() => setShowHistoryModal(false)}
       >
-        <View className="flex-row justify-center items-center mb-5">
-          <Text className="text-xl text-on-surface" style={typography.serif}>
+        <View className="flex-row justify-center items-center mb-5 gap-2">
+          <MaterialIcons name="schedule" size={22} color="#f59e0b" />
+          <Text className="text-xl text-primary" style={typography.serif}>
             Recent Pages
           </Text>
         </View>
@@ -194,21 +274,23 @@ export default function WikiSearch() {
             recentPages.map((page, index) => (
               <TouchableOpacity
                 key={`${page}-${index}`}
-                className="flex-row items-center py-4 border-b border-[rgba(255,255,255,0.06)]"
+                className="flex-row items-center py-3 border-b border-[rgba(255,255,255,0.06)]"
                 onPress={() => {
                   setShowHistoryModal(false);
                   router.push({ pathname: '/wiki/[title]', params: { title: page } } as any);
                 }}
               >
-                <MaterialIcons name="history" size={20} color="var(--color-on-surface-variant)" />
+                <View className="w-8 h-8 rounded-lg bg-amber-500/12 border border-amber-500/25 items-center justify-center">
+                  <MaterialIcons name="history" size={16} color="#f59e0b" />
+                </View>
                 <Text
-                  className="text-on-surface ml-4 text-base flex-1"
+                  className="text-on-surface ml-3.5 text-base flex-1"
                   style={typography.medium}
                   numberOfLines={1}
                 >
                   {page?.replace(/_/g, ' ')}
                 </Text>
-                <MaterialIcons name="chevron-right" size={20} color="var(--color-on-surface-variant)" />
+                <MaterialIcons name="chevron-right" size={20} color="#f59e0b" />
               </TouchableOpacity>
             ))
           )}

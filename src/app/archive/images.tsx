@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -7,9 +7,10 @@ import { TopAppBar } from '../../components/layout/TopAppBar';
 import { typography } from '../../constants/typography';
 
 import { searchGoogleImages } from '../../services/googleImageSearch';
-import { fetchMuseumPaintings, MuseumPainting } from '../../services/museumApis';
+import { fetchMuseumPaintings } from '../../services/museumApis';
 import { scrapeGoogleImages } from '../../services/googleImageService';
 import { AnimatedEmptyState as EmptyState } from '../../components/states/AnimatedEmptyState';
+import { SearchingLoadingState } from '../../components/states/SearchingLoadingState';
 import { ImageViewer } from '../../components/media/ImageViewer';
 import { ImageCard } from '../../components/cards/ImageCard';
 
@@ -54,8 +55,8 @@ export default function ImagesSearch() {
       <TopAppBar
         title="PICTURE ARCHIVES"
         leftIcon={
-          <TouchableOpacity onPress={() => router.back()} className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline">
-            <MaterialIcons name="arrow-back" size={20} color="#e9c176" />
+          <TouchableOpacity onPress={() => router.back()} className="w-9 h-9 rounded-xl bg-amber-500/12 flex items-center justify-center border border-amber-500/30 shadow-sm" activeOpacity={0.7}>
+            <MaterialIcons name="arrow-back" size={20} color="#f59e0b" />
           </TouchableOpacity>
         }
       />
@@ -66,7 +67,7 @@ export default function ImagesSearch() {
         </Text>
         
         <View className="flex-row items-center gap-2 bg-surface-container rounded-xl p-2 border border-outline/30 mb-4">
-          <MaterialIcons name="search" size={20} color="#9a8f80" className="ml-2" />
+          <MaterialIcons name="search" size={20} color="#f59e0b" className="ml-2" />
           <TextInput
             className="flex-1 text-on-surface text-base outline-none h-10"
             placeholder="Search for historical paintings, artifacts..."
@@ -78,7 +79,7 @@ export default function ImagesSearch() {
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery('')} className="p-2">
-              <MaterialIcons name="close" size={16} color="#d1c5b4" />
+              <MaterialIcons name="close" size={16} color="#fb7185" />
             </TouchableOpacity>
           )}
         </View>
@@ -87,15 +88,16 @@ export default function ImagesSearch() {
           <TouchableOpacity 
             onPress={performGoogleImageSearch}
             disabled={loading || !query.trim()}
-            className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl ${loading || !query.trim() ? 'bg-surface-container border border-outline' : 'bg-primary'}`}
+            className={`flex-1 flex-row items-center justify-center gap-1.5 py-3 rounded-xl ${loading || !query.trim() ? 'bg-surface-container border border-outline/30 opacity-60' : 'bg-blue-600 shadow-sm'}`}
+            activeOpacity={0.8}
           >
             {loading ? (
-              <ActivityIndicator size="small" color="var(--color-on-primary)" />
+              <ActivityIndicator size="small" color="#ffffff" />
             ) : (
               <>
-                <MaterialIcons name="image-search" size={18} color={!query.trim() ? '#9a8f80' : 'var(--color-on-primary)'} />
-                <Text className={!query.trim() ? 'text-on-surface-variant' : 'text-on-primary'} style={typography.semiBold}>
-                  Google Images
+                <MaterialIcons name="image-search" size={18} color={!query.trim() ? 'rgba(147, 197, 253, 0.7)' : '#ffffff'} />
+                <Text className={!query.trim() ? 'text-blue-200/70 text-xs' : 'text-white text-xs'} style={typography.semiBold}>
+                  Google
                 </Text>
               </>
             )}
@@ -104,15 +106,16 @@ export default function ImagesSearch() {
           <TouchableOpacity 
             onPress={fetchGoogleImages}
             disabled={loading || !query.trim()}
-            className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl border border-outline/30 ${loading || !query.trim() ? 'bg-surface-container-low opacity-50' : 'bg-surface-container-high'}`}
+            className={`flex-1 flex-row items-center justify-center gap-1.5 py-3 rounded-xl border border-emerald-500/30 ${loading || !query.trim() ? 'bg-surface-container-low opacity-60' : 'bg-emerald-500/15 shadow-sm'}`}
+            activeOpacity={0.8}
           >
             {loading ? (
-              <ActivityIndicator size="small" color="#e9c176" />
+              <ActivityIndicator size="small" color="#34d399" />
             ) : (
               <>
-                <MaterialIcons name="travel-explore" size={18} color="#e9c176" />
-                <Text className="text-primary" style={typography.semiBold}>
-                  Wikipedia
+                <MaterialIcons name="travel-explore" size={18} color={!query.trim() ? 'rgba(110, 231, 183, 0.7)' : '#34d399'} />
+                <Text className={!query.trim() ? 'text-emerald-300/70 text-xs' : 'text-emerald-300 text-xs'} style={typography.semiBold}>
+                  Wiki
                 </Text>
               </>
             )}
@@ -121,14 +124,15 @@ export default function ImagesSearch() {
           <TouchableOpacity 
             onPress={fetchMuseums}
             disabled={loading || !query.trim()}
-            className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl border border-outline/30 ${loading || !query.trim() ? 'bg-surface-container-low opacity-50' : 'bg-surface-container-high'}`}
+            className={`flex-1 flex-row items-center justify-center gap-1.5 py-3 rounded-xl border border-amber-500/30 ${loading || !query.trim() ? 'bg-surface-container-low opacity-60' : 'bg-amber-500/15 shadow-sm'}`}
+            activeOpacity={0.8}
           >
             {loading ? (
-              <ActivityIndicator size="small" color="#e9c176" />
+              <ActivityIndicator size="small" color="#fbbf24" />
             ) : (
               <>
-                <MaterialIcons name="museum" size={18} color="#e9c176" />
-                <Text className="text-primary" style={typography.semiBold}>
+                <MaterialIcons name="museum" size={18} color={!query.trim() ? 'rgba(253, 224, 71, 0.7)' : '#fbbf24'} />
+                <Text className={!query.trim() ? 'text-amber-300/70 text-xs' : 'text-amber-300 text-xs'} style={typography.semiBold}>
                   Museums
                 </Text>
               </>
@@ -145,16 +149,18 @@ export default function ImagesSearch() {
             source={require('../../../assets/images/archive_empty.jpg')}
           />
         ) : loading ? (
-           <View className="flex-1 items-center justify-center mt-20">
-             <Text className="text-on-surface-variant mt-4" style={typography.regular}>Consulting the visual archives...</Text>
-           </View>
+          <SearchingLoadingState
+            title="Consulting Visual Archives..."
+            subtitle="Curating historical paintings, museum artifacts, and photographs..."
+            className="mt-6"
+          />
         ) : results.length > 0 ? (
           <View className="flex-row flex-wrap justify-between mt-4">
             {results.map((item, index) => {
               if (item.source) {
                 // It's a MuseumPainting
                 return (
-                  <View key={index} className="w-[48%]">
+                  <View key={item.id || `museum-${index}`} className="w-[48%]">
                     <ImageCard
                       painting={item}
                       onPress={setSelectedImage}
@@ -171,7 +177,7 @@ export default function ImagesSearch() {
 
               return (
                 <TouchableOpacity 
-                  key={index} 
+                  key={item.id || imageUrl || `custom-img-${index}`} 
                   activeOpacity={0.8}
                   onPress={() => setSelectedImage(imageUrl)}
                   className={`${isAI ? 'w-full' : 'w-[48%]'} mb-4 bg-surface-container rounded-xl border border-outline overflow-hidden`}

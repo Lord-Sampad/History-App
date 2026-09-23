@@ -38,20 +38,32 @@ const getEra = (year: number): Era => {
   return 'modern';
 };
 
+// In-memory cache for instant tab transitions
+const memoryCache = new Map<string, OnThisDayData>();
+
 export async function getOnThisDay(month: number, day: number): Promise<OnThisDayData> {
   const mm = String(month).padStart(2, '0');
   const dd = String(day).padStart(2, '0');
   const cacheKey = `@onthisday_v3_${mm}_${dd}`; // v3 to fetch high-resolution original images
 
+  // 1. Instant in-memory check (0ms)
+  if (memoryCache.has(cacheKey)) {
+    return memoryCache.get(cacheKey)!;
+  }
+
+  // 2. Disk storage check
   try {
     const cachedData = await AsyncStorage.getItem(cacheKey);
     if (cachedData) {
-      return JSON.parse(cachedData);
+      const parsed: OnThisDayData = JSON.parse(cachedData);
+      memoryCache.set(cacheKey, parsed);
+      return parsed;
     }
   } catch (error) {
     console.error('Error reading cache:', error);
   }
 
+  // 3. Network fetch
   const res = await fetch(
     `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/all/${mm}/${dd}`,
     {
@@ -67,10 +79,11 @@ export async function getOnThisDay(month: number, day: number): Promise<OnThisDa
 
   const data = await res.json();
 
-  const mapToEventItem = (raw: WikiEventRaw, type: 'event' | 'birth' | 'death'): EventItem => {
+  // Deterministic ID generation: uses type + year + index to prevent reconciliation thrashing
+  const mapToEventItem = (raw: WikiEventRaw, type: 'event' | 'birth' | 'death', index: number): EventItem => {
     const primaryPageWithImage = raw.pages?.find(p => p.originalimage?.source || p.thumbnail?.source);
     return {
-      id: `${type}-${raw.year}-${Math.random().toString(36).substring(7)}`,
+      id: `${type}-${raw.year}-${index}`,
       year: raw.year,
       text: raw.text,
       image: primaryPageWithImage?.originalimage?.source || primaryPageWithImage?.thumbnail?.source || null,
@@ -94,16 +107,18 @@ export async function getOnThisDay(month: number, day: number): Promise<OnThisDa
   const rawDeaths: WikiEventRaw[] = (data.deaths || []).sort((a: WikiEventRaw, b: WikiEventRaw) => b.year - a.year);
 
   const formattedData: OnThisDayData = {
-    events: rawEvents.map(e => mapToEventItem(e, 'event')),
-    births: rawBirths.map(e => mapToEventItem(e, 'birth')),
-    deaths: rawDeaths.map(e => mapToEventItem(e, 'death'))
+    events: rawEvents.map((e, idx) => mapToEventItem(e, 'event', idx)),
+    births: rawBirths.map((e, idx) => mapToEventItem(e, 'birth', idx)),
+    deaths: rawDeaths.map((e, idx) => mapToEventItem(e, 'death', idx))
   };
 
-  try {
-    await AsyncStorage.setItem(cacheKey, JSON.stringify(formattedData));
-  } catch (error) {
-    console.error('Error saving to cache:', error);
-  }
+  // Populate memory cache immediately
+  memoryCache.set(cacheKey, formattedData);
+
+  // Write to disk in background
+  AsyncStorage.setItem(cacheKey, JSON.stringify(formattedData)).catch((err) => {
+    console.error('Error saving to cache:', err);
+  });
 
   return formattedData;
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { typography } from '../constants/typography';
+import { typography } from '../../constants/typography';
 
 interface ItemCardProps {
   title: string;
@@ -29,16 +29,16 @@ export const ItemCard = React.memo(function ItemCard({
       style={{ height: 130 }}
     >
       <View className="flex-row items-start justify-between">
-        <View className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline/40">
-          <MaterialIcons name={icon} size={18} color="#e9c176" />
+        <View className="w-9 h-9 rounded-xl bg-amber-500/15 flex items-center justify-center border border-amber-500/35 shadow-sm">
+          <MaterialIcons name={icon} size={18} color="#f59e0b" />
         </View>
         {rightIcon && (
           onRightIconPress ? (
-            <TouchableOpacity onPress={onRightIconPress} className="p-1.5 -m-1.5 rounded-full bg-surface-container/50 border border-outline/20">
-              <MaterialIcons name={rightIcon} size={14} color="#d1c5b4" />
+            <TouchableOpacity onPress={onRightIconPress} className="p-1.5 -m-1.5 rounded-full bg-rose-500/15 border border-rose-500/30">
+              <MaterialIcons name={rightIcon} size={14} color="#fb7185" />
             </TouchableOpacity>
           ) : (
-            <MaterialIcons name={rightIcon} size={14} color="#e9c176" style={{ opacity: 0.8 }} />
+            <MaterialIcons name={rightIcon} size={14} color="#f59e0b" style={{ opacity: 0.9 }} />
           )
         )}
       </View>

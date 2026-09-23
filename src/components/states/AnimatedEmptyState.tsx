@@ -57,10 +57,11 @@ export const AnimatedEmptyState = React.memo(function AnimatedEmptyState({
         {actionLabel && onAction && (
           <TouchableOpacity
             onPress={onAction}
-            className="flex-row items-center gap-1.5 bg-surface-container-high px-4 py-2.5 rounded-full border border-primary/30 self-start"
+            className="flex-row items-center gap-2 bg-amber-500/15 px-4 py-2.5 rounded-full border border-amber-500/35 self-start shadow-sm"
+            activeOpacity={0.75}
           >
-            {icon && <MaterialIcons name={icon} size={16} color="#e9c176" />}
-            <Text className="text-primary uppercase tracking-widest text-[11px] font-semibold" style={typography.semiBold}>
+            {icon && <MaterialIcons name={icon} size={16} color="#f59e0b" />}
+            <Text className="text-amber-400 uppercase tracking-widest text-[11px] font-semibold" style={typography.semiBold}>
               {actionLabel}
             </Text>
           </TouchableOpacity>

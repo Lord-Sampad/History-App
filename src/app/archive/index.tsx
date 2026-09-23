@@ -50,10 +50,10 @@ export default function ArchiveEmptyState() {
         {/* Hero Section */}
         <View className="flex-row items-center pt-2 mb-8 gap-4 px-1">
           <View className="relative flex items-center justify-center">
-            <View className="absolute w-16 h-16 rounded-full bg-primary opacity-10" />
-            <View className="w-12 h-12 rounded-2xl bg-surface-container-low border border-primary flex items-center justify-center" style={{ borderColor: 'rgba(233, 193, 118, 0.4)' }}>
-              <View className="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center border border-outline">
-                <MaterialIcons name="explore" size={20} color="#e9c176" />
+            <View className="absolute w-16 h-16 rounded-full bg-amber-500/10" />
+            <View className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center shadow-lg">
+              <View className="w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center border border-amber-500/40">
+                <MaterialIcons name="explore" size={20} color="#f59e0b" />
               </View>
             </View>
           </View>
@@ -75,10 +75,11 @@ export default function ArchiveEmptyState() {
         <View className="flex-row items-center gap-3 px-1 mb-8">
           <TouchableOpacity
             onPress={() => router.push('/archive/images')}
-            className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline/30"
+            className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-purple-500/15 rounded-xl border border-purple-500/30 shadow-sm"
+            activeOpacity={0.8}
           >
-            <MaterialIcons name="image" size={20} color="#e9c176" />
-            <Text className="text-on-surface text-[13px]" style={typography.semiBold}>Images</Text>
+            <MaterialIcons name="image" size={20} color="#c084fc" />
+            <Text className="text-purple-200 text-[13px]" style={typography.semiBold}>Picture Archives</Text>
           </TouchableOpacity>
         </View>
 
@@ -86,7 +87,7 @@ export default function ArchiveEmptyState() {
         {pinnedSessions.length > 0 ? (
           <View className="flex flex-col gap-2.5 mb-6">
             <View className="flex-row items-center justify-between px-1 mb-2">
-              <SectionLabel icon="push-pin" label="Pinned Archives" />
+              <SectionLabel icon="push-pin" label="Pinned Archives" color="#60a5fa" />
             </View>
 
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row pb-2">
@@ -118,7 +119,7 @@ export default function ArchiveEmptyState() {
         {savedMessages.length > 0 && (
           <View className="flex flex-col gap-2.5 mb-6 mt-4">
             <View className="flex-row items-center justify-between px-1 mb-2">
-              <SectionLabel icon="bookmark" label="Saved Responses" />
+              <SectionLabel icon="bookmark" label="Saved Responses" color="#3b82f6" />
             </View>
 
             {savedMessages.map(({ session, msg }) => (
@@ -171,15 +172,20 @@ export default function ArchiveEmptyState() {
                 }}
                 className="w-full bg-surface-container-low p-3 rounded-lg border border-outline mb-2 flex-row items-center justify-between"
               >
-                <View className="flex-1 mr-3">
-                  <Text className="text-on-surface text-sm mb-1" style={typography.medium} numberOfLines={1}>
-                    {session.title}
-                  </Text>
-                  <Text className="text-on-surface-variant text-[10px]" style={typography.regular}>
-                    {new Date(session.timestamp).toLocaleDateString()}
-                  </Text>
+                <View className="flex-row items-center flex-1 mr-3 gap-2.5">
+                  <View className="w-7 h-7 rounded-lg bg-amber-500/12 border border-amber-500/25 items-center justify-center">
+                    <MaterialIcons name="history" size={15} color="#f59e0b" />
+                  </View>
+                  <View className="flex-1">
+                    <Text className="text-on-surface text-sm mb-0.5" style={typography.medium} numberOfLines={1}>
+                      {session.title}
+                    </Text>
+                    <Text className="text-on-surface-variant text-[10px]" style={typography.regular}>
+                      {new Date(session.timestamp).toLocaleDateString()}
+                    </Text>
+                  </View>
                 </View>
-                <MaterialIcons name="chevron-right" size={16} color="#9a8f80" />
+                <MaterialIcons name="chevron-right" size={18} color="#f59e0b" />
               </TouchableOpacity>
             ))
           )}

@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { CompactCard } from '../components/cards/CompactCard';
 import { EventCard } from '../components/cards/EventCard';
@@ -25,7 +25,8 @@ export default function Index() {
 
   const scrollViewRef = useRef<ScrollView>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
-  const [sectionY, setSectionY] = useState({ modern: 0, medieval: 0, ancient: 0, births: 0, deaths: 0 });
+  // Stored in ref to eliminate cascading re-renders on layout measurement
+  const sectionYRef = useRef({ modern: 0, medieval: 0, ancient: 0, births: 0, deaths: 0 });
 
   const handleReadMore = useCallback((item: EventItem) => {
     if (item.title) {
@@ -38,28 +39,48 @@ export default function Index() {
   const [errorVisible, setErrorVisible] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const fetchData = async (month: number, day: number) => {
+  const fetchData = (month: number, day: number) => {
     setLoading(true);
-    try {
-      const events = await getOnThisDay(month, day);
-      setData(events);
-    } catch (e) {
-      console.error(e);
-      setErrorMessage('Failed to retrieve today\'s historical events. The timeline is currently obscured.');
-      setErrorVisible(true);
-    } finally {
-      setLoading(false);
-    }
+    getOnThisDay(month, day)
+      .then((events) => {
+        setData(events);
+      })
+      .catch((e) => {
+        console.error(e);
+        setErrorMessage('Failed to retrieve today\'s historical events. The timeline is currently obscured.');
+        setErrorVisible(true);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
-    fetchData(currentDate.month, currentDate.day);
+    let ignore = false;
+    getOnThisDay(currentDate.month, currentDate.day)
+      .then((events) => {
+        if (!ignore) {
+          setData(events);
+          setLoading(false);
+        }
+      })
+      .catch((e) => {
+        if (!ignore) {
+          console.error(e);
+          setErrorMessage('Failed to retrieve today\'s historical events. The timeline is currently obscured.');
+          setErrorVisible(true);
+          setLoading(false);
+        }
+      });
+    return () => {
+      ignore = true;
+    };
   }, [currentDate]);
 
-  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const offsetY = event.nativeEvent.contentOffset.y;
-    setShowScrollTop(offsetY > 400);
-  };
+  const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const isPast = event.nativeEvent.contentOffset.y > 400;
+    setShowScrollTop(prev => (prev !== isPast ? isPast : prev));
+  }, []);
 
   const scrollToSection = (y: number) => {
     scrollViewRef.current?.scrollTo({ y: Math.max(0, y - 80), animated: true });
@@ -68,28 +89,39 @@ export default function Index() {
     scrollViewRef.current?.scrollTo({ y: 0, animated: true });
   };
 
-
-  const handleSearchVideo = useCallback((_item: EventItem) => {
-    // future: deep-link to youtube or a video search
-  }, []);
-
-  const modernEvents = deduplicate(data?.events?.filter(e => e.era === 'modern') ?? []);
-  const medievalEvents = deduplicate(data?.events?.filter(e => e.era === 'medieval') ?? []);
-  const ancientEvents = deduplicate(data?.events?.filter(e => e.era === 'ancient') ?? []);
+  // Memoize deduplication and filtering so it never runs during scroll frames
+  const { modernEvents, medievalEvents, ancientEvents } = useMemo(() => {
+    if (!data?.events) {
+      return { modernEvents: [], medievalEvents: [], ancientEvents: [] };
+    }
+    return {
+      modernEvents: deduplicate(data.events.filter(e => e.era === 'modern')),
+      medievalEvents: deduplicate(data.events.filter(e => e.era === 'medieval')),
+      ancientEvents: deduplicate(data.events.filter(e => e.era === 'ancient')),
+    };
+  }, [data]);
 
   return (
     <View className="flex-1 bg-surface-container-low">
       <TopAppBar
         title="ON THIS DAY"
         rightAction={
-          <>
-            <TouchableOpacity className="p-2" onPress={() => setCurrentDate({ month: new Date().getMonth() + 1, day: new Date().getDate() })}>
-              <UndoIcon size={24} color="var(--color-on-surface-variant)" />
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity
+              className="w-9 h-9 rounded-xl bg-cyan-500/12 border border-cyan-500/30 items-center justify-center shadow-sm"
+              onPress={() => setCurrentDate({ month: new Date().getMonth() + 1, day: new Date().getDate() })}
+              activeOpacity={0.7}
+            >
+              <UndoIcon size={18} color="#38bdf8" secondaryColor="#0284c7" />
             </TouchableOpacity>
-            <TouchableOpacity className="p-2" onPress={() => setShowDatePicker(true)}>
-              <ExhibitsIcon size={24} color="var(--color-on-surface-variant)" />
+            <TouchableOpacity
+              className="w-9 h-9 rounded-xl bg-rose-500/12 border border-rose-500/30 items-center justify-center shadow-sm"
+              onPress={() => setShowDatePicker(true)}
+              activeOpacity={0.7}
+            >
+              <ExhibitsIcon size={18} color="#fb7185" secondaryColor="#e11d48" />
             </TouchableOpacity>
-          </>
+          </View>
         }
       />
 
@@ -129,36 +161,56 @@ export default function Index() {
               Discover the pivotal events, notable births, and deaths that shaped the world on this date.
             </Text>
 
-            {/* Unified Quick Nav */}
+            {/* Unified Quick Nav with Colorful Jewel Badges */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="max-h-10 mb-4" contentContainerStyle={{ gap: 12, justifyContent: 'center', paddingHorizontal: 16 }}>
               {modernEvents.length > 0 && (
-                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.modern)}>
-                  <MaterialIcons name="history" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Modern</Text>
+                <TouchableOpacity
+                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-500/35 shadow-sm"
+                  onPress={() => scrollToSection(sectionYRef.current.modern)}
+                  activeOpacity={0.7}
+                >
+                  <MaterialIcons name="rocket-launch" size={15} color="#38bdf8" />
+                  <Text className="text-xs text-sky-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Modern</Text>
                 </TouchableOpacity>
               )}
               {medievalEvents.length > 0 && (
-                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.medieval)}>
-                  <MaterialIcons name="account-balance" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Medieval</Text>
+                <TouchableOpacity
+                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 shadow-sm"
+                  onPress={() => scrollToSection(sectionYRef.current.medieval)}
+                  activeOpacity={0.7}
+                >
+                  <MaterialIcons name="shield" size={15} color="#f59e0b" />
+                  <Text className="text-xs text-amber-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Medieval</Text>
                 </TouchableOpacity>
               )}
               {ancientEvents.length > 0 && (
-                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.ancient)}>
-                  <MaterialIcons name="museum" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Ancient</Text>
+                <TouchableOpacity
+                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 shadow-sm"
+                  onPress={() => scrollToSection(sectionYRef.current.ancient)}
+                  activeOpacity={0.7}
+                >
+                  <MaterialIcons name="temple-hindu" size={15} color="#10b981" />
+                  <Text className="text-xs text-emerald-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Ancient</Text>
                 </TouchableOpacity>
               )}
               {data?.births && data.births.length > 0 && (
-                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.births)}>
-                  <MaterialIcons name="child-care" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Births</Text>
+                <TouchableOpacity
+                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-500/15 border border-pink-500/35 shadow-sm"
+                  onPress={() => scrollToSection(sectionYRef.current.births)}
+                  activeOpacity={0.7}
+                >
+                  <MaterialIcons name="child-care" size={15} color="#f43f5e" />
+                  <Text className="text-xs text-pink-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Births</Text>
                 </TouchableOpacity>
               )}
               {data?.deaths && data.deaths.length > 0 && (
-                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionY.deaths)}>
-                  <MaterialIcons name="nights-stay" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Deaths</Text>
+                <TouchableOpacity
+                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/35 shadow-sm"
+                  onPress={() => scrollToSection(sectionYRef.current.deaths)}
+                  activeOpacity={0.7}
+                >
+                  <MaterialIcons name="nights-stay" size={15} color="#c084fc" />
+                  <Text className="text-xs text-purple-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Deaths</Text>
                 </TouchableOpacity>
               )}
             </ScrollView>
@@ -166,47 +218,47 @@ export default function Index() {
 
           {/* Modern Events Section */}
           {modernEvents.length > 0 && (
-            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, modern: e.nativeEvent.layout.y }))}>
-              {modernEvents.slice(0, 10).map((item, index) => (
-                <EventCard key={`modern-${index}`} item={item} categoryName="Modern Event" onReadMore={handleReadMore} />
+            <View className="mt-4 mb-6" onLayout={(e) => { sectionYRef.current.modern = e.nativeEvent.layout.y; }}>
+              {modernEvents.slice(0, 10).map((item) => (
+                <EventCard key={item.id} item={item} categoryName="Modern Event" onReadMore={handleReadMore} />
               ))}
             </View>
           )}
 
           {/* Medieval Events Section */}
           {medievalEvents.length > 0 && (
-            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, medieval: e.nativeEvent.layout.y }))}>
-              {medievalEvents.slice(0, 10).map((item, index) => (
-                <EventCard key={`medieval-${index}`} item={item} categoryName="Medieval Event" onReadMore={handleReadMore} />
+            <View className="mt-4 mb-6" onLayout={(e) => { sectionYRef.current.medieval = e.nativeEvent.layout.y; }}>
+              {medievalEvents.slice(0, 10).map((item) => (
+                <EventCard key={item.id} item={item} categoryName="Medieval Event" onReadMore={handleReadMore} />
               ))}
             </View>
           )}
 
           {/* Ancient Events Section */}
           {ancientEvents.length > 0 && (
-            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, ancient: e.nativeEvent.layout.y }))}>
-              {ancientEvents.slice(0, 10).map((item, index) => (
-                <EventCard key={`ancient-${index}`} item={item} categoryName="Ancient Event" onReadMore={handleReadMore} />
+            <View className="mt-4 mb-6" onLayout={(e) => { sectionYRef.current.ancient = e.nativeEvent.layout.y; }}>
+              {ancientEvents.slice(0, 10).map((item) => (
+                <EventCard key={item.id} item={item} categoryName="Ancient Event" onReadMore={handleReadMore} />
               ))}
             </View>
           )}
 
           {/* Notable Births Section */}
           {data?.births && data.births.length > 0 && (
-            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, births: e.nativeEvent.layout.y }))}>
+            <View className="mt-4 mb-6" onLayout={(e) => { sectionYRef.current.births = e.nativeEvent.layout.y; }}>
               <SectionHeader label="NOTABLE BIRTHS" />
-              {data.births.slice(0, 5).map((item, index) => (
-                <CompactCard key={`birth-${index}`} item={item} onReadMore={handleReadMore} />
+              {data.births.slice(0, 5).map((item) => (
+                <CompactCard key={item.id} item={item} onReadMore={handleReadMore} />
               ))}
             </View>
           )}
 
           {/* Notable Deaths Section */}
           {data?.deaths && data.deaths.length > 0 && (
-            <View className="mt-4 mb-6" onLayout={(e) => setSectionY(prev => ({ ...prev, deaths: e.nativeEvent.layout.y }))}>
+            <View className="mt-4 mb-6" onLayout={(e) => { sectionYRef.current.deaths = e.nativeEvent.layout.y; }}>
               <SectionHeader label="NOTABLE DEATHS" />
-              {data.deaths.slice(0, 5).map((item, index) => (
-                <CompactCard key={`death-${index}`} item={item} onReadMore={handleReadMore} />
+              {data.deaths.slice(0, 5).map((item) => (
+                <CompactCard key={item.id} item={item} onReadMore={handleReadMore} />
               ))}
             </View>
           )}
@@ -269,10 +321,11 @@ export default function Index() {
       {/* Scroll to Top FAB */}
       {showScrollTop && (
         <TouchableOpacity
-          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10"
+          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-amber-500 justify-center items-center shadow-[0px_4px_16px_rgba(245,158,11,0.4)] elevation-6 z-10 border border-amber-300/40"
           onPress={scrollToTop}
+          activeOpacity={0.8}
         >
-          <MaterialIcons name="arrow-upward" size={24} color="var(--color-background)" />
+          <MaterialIcons name="arrow-upward" size={22} color="#151515" />
         </TouchableOpacity>
       )}
 

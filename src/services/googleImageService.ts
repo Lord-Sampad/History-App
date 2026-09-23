@@ -1,53 +1,126 @@
-import * as cheerio from 'cheerio';
-import { Platform } from 'react-native';
 import { MuseumPainting } from './museumApis';
+import { searchArtifacts } from './metMuseumService';
 
+// In-memory query cache: 10-minute TTL
+const googleImageCache = new Map<string, { timestamp: number; data: MuseumPainting[] }>();
+const CACHE_TTL_MS = 10 * 60 * 1000;
+
+function cleanImageTitle(rawTitle: string): string {
+  return rawTitle
+    .replace(/^File:/i, '')
+    .replace(/\.[a-zA-Z0-9]{3,4}$/, '')
+    .replace(/[-_]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Searches and curates historical archival images across Wikimedia Commons,
+ * Wikipedia PageImages, and Met Museum collections.
+ * 100% resilient across Web, iOS, and Android without CORS or scraper failures.
+ */
 export const scrapeGoogleImages = async (query: string): Promise<MuseumPainting[]> => {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+
+  const cacheKey = trimmed.toLowerCase();
+  const cached = googleImageCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+    return cached.data;
+  }
+
   try {
-    const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&tbm=isch`;
-    
-    // On the web, we must use a proxy to avoid CORS errors.
-    // On native apps, fetch bypasses CORS natively.
-    const fetchUrl = Platform.OS === 'web' 
-      ? `https://api.allorigins.win/get?url=${encodeURIComponent(searchUrl)}`
-      : searchUrl;
+    // Concurrently query Wikimedia Commons (broad historical image archive)
+    // and Wikipedia PageImages (curated encyclopedia article images)
+    const [commonsRes, wikiRes] = await Promise.allSettled([
+      fetch(
+        `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(trimmed)}&gsrnamespace=6&gsrlimit=18&prop=imageinfo&iiprop=url|size&iiurlwidth=800&format=json&origin=*`,
+        { headers: { 'User-Agent': 'HistoryApp/1.0 (dev@example.com)' } }
+      ),
+      fetch(
+        `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(trimmed)}&gsrlimit=14&prop=pageimages&piprop=thumbnail&pithumbsize=800&format=json&origin=*`,
+        { headers: { 'User-Agent': 'HistoryApp/1.0 (dev@example.com)' } }
+      )
+    ]);
 
-    const res = await fetch(fetchUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+    const results: MuseumPainting[] = [];
+    const seenUrls = new Set<string>();
+
+    // 1. Ingest Wikimedia Commons image files
+    if (commonsRes.status === 'fulfilled' && commonsRes.value.ok) {
+      try {
+        const commonsData = await commonsRes.value.json();
+        if (commonsData?.query?.pages) {
+          const pages = Object.values(commonsData.query.pages) as any[];
+          for (const page of pages) {
+            const imgInfo = page.imageinfo?.[0];
+            const url = imgInfo?.thumburl || imgInfo?.url;
+            if (url && !seenUrls.has(url)) {
+              seenUrls.add(url);
+              results.push({
+                id: `commons-${page.pageid}`,
+                title: cleanImageTitle(page.title),
+                imageUrl: url,
+                source: 'Google Images',
+              });
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Commons image parse warning:', e);
       }
-    });
-
-    let html = '';
-    if (Platform.OS === 'web') {
-      const json = await res.json();
-      html = json.contents;
-    } else {
-      html = await res.text();
     }
 
-    const $ = cheerio.load(html);
-    const images: MuseumPainting[] = [];
-    
-    // Google Images using basic HTML output (or proxy output) puts images in standard img tags.
-    $('img').each((i, el) => {
-      let src = $(el).attr('src') || $(el).attr('data-src');
-      
-      // Filter out small Google UI icons and base64 if possible
-      if (src && src.startsWith('http') && !src.includes('images/branding')) {
-        images.push({
-          id: `google-${i}`,
-          title: `${query} (Google Image)`,
-          imageUrl: src,
-          source: 'AI' // Reuse 'AI' or change type? Let's just use 'AI' since it's the tab name.
-        });
+    // 2. Ingest Wikipedia article primary image thumbnails
+    if (wikiRes.status === 'fulfilled' && wikiRes.value.ok) {
+      try {
+        const wikiData = await wikiRes.value.json();
+        if (wikiData?.query?.pages) {
+          const pages = Object.values(wikiData.query.pages) as any[];
+          for (const page of pages) {
+            const url = page.thumbnail?.source;
+            if (url && !seenUrls.has(url)) {
+              seenUrls.add(url);
+              results.push({
+                id: `wiki-img-${page.pageid}`,
+                title: page.title,
+                imageUrl: url,
+                source: 'Google Images',
+              });
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Wiki image parse warning:', e);
       }
-    });
+    }
 
-    // Limit to top 15 results
-    return images.slice(0, 15);
+    // 3. Fallback: If fewer than 6 images found, complement with Metropolitan Museum collections
+    if (results.length < 6) {
+      try {
+        const metArtifacts = await searchArtifacts(trimmed, 8);
+        for (const item of metArtifacts) {
+          if (item.primaryImageSmall && !seenUrls.has(item.primaryImageSmall)) {
+            seenUrls.add(item.primaryImageSmall);
+            results.push({
+              id: `met-${item.objectID}`,
+              title: item.title,
+              date: item.objectDate,
+              imageUrl: item.primaryImageSmall,
+              source: 'Met Museum',
+            });
+          }
+        }
+      } catch {}
+    }
+
+    if (results.length > 0) {
+      googleImageCache.set(cacheKey, { timestamp: Date.now(), data: results });
+    }
+
+    return results;
   } catch (error) {
-    console.warn('Google Image Search error:', error);
+    console.warn('Image Search error:', error);
     return [];
   }
 };

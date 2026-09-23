@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { Pressable, View } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withSpring, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing, interpolateColor } from 'react-native-reanimated';
 import { MaterialIcons } from '@expo/vector-icons';
 
 interface Props {
@@ -34,19 +34,30 @@ export function AnimatedSaveButton({ isSaved, onPress, disabled, className }: Pr
       borderRadius.value = withTiming(20, { duration: 300, easing: Easing.out(Easing.cubic) });
       borderOpacity.value = withTiming(0, { duration: 250 });
     }
-  }, [isSaved]);
+  }, [isSaved, width, textOpacity, borderRadius, borderOpacity]);
 
   const containerStyle = useAnimatedStyle(() => {
+    const borderColor = interpolateColor(
+      borderOpacity.value,
+      [0, 1],
+      ['rgba(245, 158, 11, 0.25)', 'rgba(59, 130, 246, 0.5)']
+    );
+    const backgroundColor = interpolateColor(
+      borderOpacity.value,
+      [0, 1],
+      ['rgba(245, 158, 11, 0.08)', 'rgba(59, 130, 246, 0.16)']
+    );
+
     return {
       width: width.value,
-      backgroundColor: "transparent",
+      backgroundColor,
       borderRadius: borderRadius.value,
       borderWidth: 1,
-      borderColor: `rgba(180,155,105,${borderOpacity.value})`,
+      borderColor,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      height: 40,
+      height: 38,
       overflow: 'hidden',
     };
   });
@@ -55,9 +66,9 @@ export function AnimatedSaveButton({ isSaved, onPress, disabled, className }: Pr
     return {
       opacity: textOpacity.value,
       marginLeft: 4,
-      color: "rgba(180,155,105,1)",
+      color: '#60a5fa',
       fontWeight: 'bold',
-      fontSize: 14,
+      fontSize: 13,
     };
   });
 
@@ -66,9 +77,9 @@ export function AnimatedSaveButton({ isSaved, onPress, disabled, className }: Pr
       <Pressable onPress={onPress} disabled={disabled} style={{ padding: 4 }} className={className}>
         <Animated.View style={containerStyle}>
           <MaterialIcons 
-            name={isSaved ? "bookmark" : "bookmark-outline"} 
-            size={24} 
-            color={isSaved ? "rgba(180,155,105,1)" : "var(--color-primary)"} 
+            name={isSaved ? "bookmark" : "bookmark-border"} 
+            size={20} 
+            color={isSaved ? "#60a5fa" : "#f59e0b"} 
           />
           <Animated.Text style={textStyle} numberOfLines={1}>
             Saved

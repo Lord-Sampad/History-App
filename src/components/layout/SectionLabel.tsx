@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
-import { typography } from '../constants/typography';
+import { typography } from '../../constants/typography';
 
 interface SectionLabelProps {
   icon: keyof typeof MaterialIcons.glyphMap;

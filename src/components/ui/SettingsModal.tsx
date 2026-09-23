@@ -1,8 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Switch } from 'react-native';
 import { PopupDialog } from './PopupDialog';
-import { useChatStore } from '../store/useChatStore';
-import { typography } from '../constants/typography';
+import { useChatStore } from '../../store/useChatStore';
+import { typography } from '../../constants/typography';
 import { MaterialIcons } from '@expo/vector-icons';
 
 interface SettingsModalProps {
@@ -13,12 +13,14 @@ interface SettingsModalProps {
 export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
   const { settings, updateSettings } = useChatStore();
   const [localSettings, setLocalSettings] = React.useState(settings);
+  const [prevVisible, setPrevVisible] = React.useState(visible);
 
-  React.useEffect(() => {
-    if (visible) {
-      setLocalSettings(settings);
-    }
-  }, [visible, settings]);
+  if (visible && !prevVisible) {
+    setPrevVisible(true);
+    setLocalSettings(settings);
+  } else if (!visible && prevVisible) {
+    setPrevVisible(false);
+  }
 
   const handleSave = () => {
     updateSettings(localSettings);
@@ -59,8 +61,10 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
 
   return (
     <PopupDialog visible={visible} onClose={onClose}>
-      <View className="flex-row items-center justify-center mb-6 gap-2">
-        <MaterialIcons name="tune" size={24} color="#e9c176" />
+      <View className="flex-row items-center justify-center mb-6 gap-2.5">
+        <View className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/35 items-center justify-center shadow-sm">
+          <MaterialIcons name="tune" size={18} color="#c084fc" />
+        </View>
         <Text className="text-xl text-primary text-center" style={typography.serif}>
           Response Tuning
         </Text>
@@ -72,13 +76,13 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
           { label: 'TL;DR', value: 'tldr' },
           { label: 'ELI5', value: 'eli5' },
           { label: 'Deep Dive', value: 'deep_dive' },
-        ], (val) => setLocalSettings(prev => ({ ...prev, responseDepth: val })))}
+        ], (val) => setLocalSettings((prev: typeof localSettings) => ({ ...prev, responseDepth: val })))}
 
         {renderSegment('Historical Tone', localSettings.responseTone, [
           { label: 'Neutral', value: 'neutral' },
           { label: 'Academic', value: 'academic' },
           { label: 'Storyteller', value: 'storyteller' },
-        ], (val) => setLocalSettings(prev => ({ ...prev, responseTone: val })))}
+        ], (val) => setLocalSettings((prev: typeof localSettings) => ({ ...prev, responseTone: val })))}
 
         <View className="flex-row items-center justify-between mt-2 mb-4 bg-surface-container p-3 rounded-lg border border-outline">
           <View className="flex-1 pr-4">
@@ -91,9 +95,9 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
           </View>
           <Switch 
             value={localSettings.fetchArtifacts} 
-            onValueChange={(val) => setLocalSettings(prev => ({ ...prev, fetchArtifacts: val }))}
-            trackColor={{ false: '#3f3f3f', true: '#e9c176' }}
-            thumbColor={localSettings.fetchArtifacts ? '#4e3700' : '#d1c5b4'}
+            onValueChange={(val) => setLocalSettings((prev: typeof localSettings) => ({ ...prev, fetchArtifacts: val }))}
+            trackColor={{ false: '#262626', true: '#f59e0b' }}
+            thumbColor={localSettings.fetchArtifacts ? '#fbbf24' : '#737373'}
           />
         </View>
 
