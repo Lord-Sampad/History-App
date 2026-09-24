@@ -40,24 +40,19 @@ export function AnimatedSaveButton({ isSaved, onPress, disabled, className }: Pr
     const borderColor = interpolateColor(
       borderOpacity.value,
       [0, 1],
-      ['rgba(245, 158, 11, 0.25)', 'rgba(59, 130, 246, 0.5)']
-    );
-    const backgroundColor = interpolateColor(
-      borderOpacity.value,
-      [0, 1],
-      ['rgba(245, 158, 11, 0.08)', 'rgba(59, 130, 246, 0.16)']
+      ['rgba(180,155,105,0)', 'rgba(180,155,105,1)']
     );
 
     return {
       width: width.value,
-      backgroundColor,
+      backgroundColor: "transparent",
       borderRadius: borderRadius.value,
       borderWidth: 1,
       borderColor,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      height: 38,
+      height: 40,
       overflow: 'hidden',
     };
   });
@@ -66,9 +61,9 @@ export function AnimatedSaveButton({ isSaved, onPress, disabled, className }: Pr
     return {
       opacity: textOpacity.value,
       marginLeft: 4,
-      color: '#60a5fa',
+      color: "rgba(180,155,105,1)",
       fontWeight: 'bold',
-      fontSize: 13,
+      fontSize: 14,
     };
   });
 
@@ -77,9 +72,9 @@ export function AnimatedSaveButton({ isSaved, onPress, disabled, className }: Pr
       <Pressable onPress={onPress} disabled={disabled} style={{ padding: 4 }} className={className}>
         <Animated.View style={containerStyle}>
           <MaterialIcons 
-            name={isSaved ? "bookmark" : "bookmark-border"} 
-            size={20} 
-            color={isSaved ? "#60a5fa" : "#f59e0b"} 
+            name={isSaved ? "bookmark" : "bookmark-outline"} 
+            size={24} 
+            color={isSaved ? "rgba(180,155,105,1)" : "var(--color-primary)"} 
           />
           <Animated.Text style={textStyle} numberOfLines={1}>
             Saved

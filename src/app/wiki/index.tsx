@@ -10,7 +10,6 @@ import { AnimatedEmptyState } from '../../components/states/AnimatedEmptyState';
 import { SearchingLoadingState } from '../../components/states/SearchingLoadingState';
 import { ErrorPopup } from '../../components/states/ErrorPopup';
 import { TopAppBar } from '../../components/layout/TopAppBar';
-import { WikiIcon } from '../../components/ui/Icons';
 import { typography } from '../../constants/typography';
 import { EventItem } from '../../services/wikipedia';
 import { useWikiStore } from '../../store/useWikiStore';
@@ -165,27 +164,16 @@ export default function WikiSearch() {
     <View className="flex-1 bg-surface-container-low">
       <TopAppBar
         title="WIKIPEDIA SEARCH"
-        leftIcon={
-          <View className="w-8 h-8 rounded-xl bg-emerald-500/12 border border-emerald-500/30 items-center justify-center shadow-sm">
-            <WikiIcon size={18} color="#10b981" secondaryColor="#34d399" />
-          </View>
-        }
         rightAction={
-          <View className="flex-row items-center gap-3 pr-1">
-            <TouchableOpacity
-              onPress={() => setShowHistoryModal(true)}
-              className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/30 items-center justify-center shadow-sm"
-              activeOpacity={0.7}
-            >
-              <MaterialIcons name="history" size={20} color="#f59e0b" />
+          <View className="flex-row items-center gap-4 pr-2">
+            <TouchableOpacity onPress={() => setShowHistoryModal(true)}>
+              <MaterialIcons name="history" size={24} color="var(--color-on-surface-variant)" />
             </TouchableOpacity>
-            <View className="flex-row items-center gap-1.5 px-2 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30">
-              <MaterialIcons
-                name={isConnected ? 'wifi' : 'wifi-off'}
-                size={16}
-                color={isConnected ? '#10b981' : '#ef4444'}
-              />
-            </View>
+            <MaterialIcons
+              name={isConnected ? 'wifi' : 'wifi-off'}
+              size={22}
+              color={isConnected ? '#10b981' : '#ef4444'}
+            />
           </View>
         }
       />
@@ -205,12 +193,10 @@ export default function WikiSearch() {
           />
           <TouchableOpacity
             onPress={handleSearch}
-            className="bg-amber-500 h-12 px-5 rounded-xl justify-center items-center shadow-sm flex-row items-center gap-1.5"
+            className="bg-primary h-12 px-5 rounded-xl justify-center items-center"
             disabled={loading}
-            activeOpacity={0.8}
           >
-            <MaterialIcons name="travel-explore" size={18} color="#151515" />
-            <Text className="text-[#151515]" style={typography.semiBold}>
+            <Text className="text-on-primary" style={typography.semiBold}>
               {loading ? '...' : 'Search'}
             </Text>
           </TouchableOpacity>
@@ -232,18 +218,24 @@ export default function WikiSearch() {
                 buttonText="Visit"
               />
             ))}
-            {showEmptyIdle && (
-              <AnimatedEmptyState
-                title="The Library of Knowledge"
-                description="Search for historical entities, civilizations, treaties, and philosophy across the verified corpus."
-                source={require('../../../assets/images/wiki_idle.jpg')}
-              />
-            )}
             {showNoResults && (
               <AnimatedEmptyState
-                title="Codex Unindexed"
-                description="We could not find records matching your query. Verify your search terms or inquire of the Oracle."
-                source={require('../../../assets/images/wiki_not_found.jpg')}
+                title="No Matching Records"
+                description={`The archival index contains no scrolls matching "${query}". Try a different keyword or explore our suggested topics.`}
+                source={require('../../../assets/images/wiki_idle.jpg')}
+                actionLabel="Clear Search"
+                onAction={() => {
+                  setQuery('');
+                  setResults([]);
+                }}
+                icon="clear"
+              />
+            )}
+            {showEmptyIdle && (
+              <AnimatedEmptyState
+                title="Awaiting Inquiry"
+                description="Enter a historical subject, figure, or era into the search field to retrieve detailed records from the archives."
+                source={require('../../../assets/images/wiki_idle.jpg')}
               />
             )}
           </ScrollView>
@@ -255,9 +247,8 @@ export default function WikiSearch() {
         visible={showHistoryModal}
         onClose={() => setShowHistoryModal(false)}
       >
-        <View className="flex-row justify-center items-center mb-5 gap-2">
-          <MaterialIcons name="schedule" size={22} color="#f59e0b" />
-          <Text className="text-xl text-primary" style={typography.serif}>
+        <View className="flex-row justify-center items-center mb-5">
+          <Text className="text-xl text-on-surface" style={typography.serif}>
             Recent Pages
           </Text>
         </View>
@@ -274,23 +265,21 @@ export default function WikiSearch() {
             recentPages.map((page, index) => (
               <TouchableOpacity
                 key={`${page}-${index}`}
-                className="flex-row items-center py-3 border-b border-[rgba(255,255,255,0.06)]"
+                className="flex-row items-center py-4 border-b border-[rgba(255,255,255,0.06)]"
                 onPress={() => {
                   setShowHistoryModal(false);
                   router.push({ pathname: '/wiki/[title]', params: { title: page } } as any);
                 }}
               >
-                <View className="w-8 h-8 rounded-lg bg-amber-500/12 border border-amber-500/25 items-center justify-center">
-                  <MaterialIcons name="history" size={16} color="#f59e0b" />
-                </View>
+                <MaterialIcons name="history" size={20} color="var(--color-on-surface-variant)" />
                 <Text
-                  className="text-on-surface ml-3.5 text-base flex-1"
+                  className="text-on-surface ml-4 text-base flex-1"
                   style={typography.medium}
                   numberOfLines={1}
                 >
                   {page?.replace(/_/g, ' ')}
                 </Text>
-                <MaterialIcons name="chevron-right" size={20} color="#f59e0b" />
+                <MaterialIcons name="chevron-right" size={20} color="var(--color-on-surface-variant)" />
               </TouchableOpacity>
             ))
           )}

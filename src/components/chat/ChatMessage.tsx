@@ -80,9 +80,9 @@ export const ChatMessage = memo(function ChatMessage({ message, onFollowUp, onWi
           {onToggleCollapse && (
             <TouchableOpacity 
               onPress={onToggleCollapse} 
-              className="w-8 h-8 rounded-full bg-blue-500/15 flex items-center justify-center border border-blue-500/35 mt-1"
+              className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center border border-outline/30 mt-1"
             >
-              <MaterialIcons name={isCollapsed ? "expand-more" : "expand-less"} size={18} color="#60a5fa" />
+              <MaterialIcons name={isCollapsed ? "expand-more" : "expand-less"} size={18} color="#d1c5b4" />
             </TouchableOpacity>
           )}
           <View className="bg-surface-container-low rounded-lg p-4 border border-outline/40 shadow-md relative overflow-hidden group shrink">
@@ -91,9 +91,9 @@ export const ChatMessage = memo(function ChatMessage({ message, onFollowUp, onWi
             </View>
             
             {referenceContext && (
-              <View className="flex-row items-center justify-between bg-sky-500/10 rounded-lg p-2.5 mb-2 border border-sky-500/25">
+              <View className="flex-row items-center justify-between bg-surface-container rounded-lg p-2.5 mb-2 border border-outline/30">
                 <View className="flex-1">
-                  <Text className="text-[10px] text-sky-400 uppercase mb-0.5 tracking-wider font-semibold">
+                  <Text className="text-[10px] text-primary uppercase mb-0.5 tracking-wider font-semibold">
                     Referencing Archive
                   </Text>
                   <Text className="text-on-surface-variant text-xs" numberOfLines={2}>
@@ -120,19 +120,19 @@ export const ChatMessage = memo(function ChatMessage({ message, onFollowUp, onWi
   return (
     <View className="flex-col gap-2 w-full mb-6">
       <View className="flex-row items-center gap-2 pl-1">
-        <View className="w-6 h-6 rounded-lg bg-amber-500/15 flex items-center justify-center border border-amber-500/30 shadow-sm">
-          <MaterialIcons name="auto-stories" size={14} color="#f59e0b" />
+        <View className="w-6 h-6 rounded-md bg-surface-container-high flex items-center justify-center border border-outline">
+          <MaterialIcons name="auto-stories" size={15} color="#e9c176" />
         </View>
-        <Text className="text-[11px] text-amber-400 tracking-wider uppercase" style={typography.semiBold}>
+        <Text className="text-[11px] text-primary tracking-wider uppercase" style={typography.semiBold}>
           Archival Synthesis Generated
         </Text>
       </View>
 
       <View className="bg-surface-container-low rounded-lg border border-outline/40 overflow-hidden shadow-lg border-t border-t-white/10">
         <View className="px-4 pt-4 pb-3 border-b border-outline/30 flex-row items-center justify-between bg-surface-container/40">
-          <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30">
-            <MaterialIcons name="verified" size={14} color="#10b981" />
-            <Text className="text-[10px] text-emerald-300 tracking-wider uppercase" style={typography.semiBold}>
+          <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded bg-primary-container/15 border border-primary/30">
+            <MaterialIcons name="verified" size={14} color="#e9c176" />
+            <Text className="text-[10px] text-primary tracking-wider uppercase" style={typography.semiBold}>
               Historical Synthesis • Peer Accredited
             </Text>
           </View>
@@ -150,6 +150,8 @@ export const ChatMessage = memo(function ChatMessage({ message, onFollowUp, onWi
           >
             {renderFormattedText(message.content)}
           </SelectableAIText>
+
+
 
           {message.artifact && (
             <View className="bg-surface-container rounded-lg border border-outline overflow-hidden mt-2">
@@ -169,16 +171,16 @@ export const ChatMessage = memo(function ChatMessage({ message, onFollowUp, onWi
 
           {message.wiki_references && message.wiki_references.length > 0 && (
             <View className="flex-col gap-2 pt-2">
-              <SectionLabel icon="account-balance" label="Institutional Archives & Citations" color="#38bdf8" />
+              <SectionLabel icon="account-balance" label="Institutional Archives & Citations" color="#9a8f80" />
               <View className="flex-row flex-wrap gap-2 pt-1">
                 {message.wiki_references.map((wiki, idx) => (
                   <TouchableOpacity 
                     key={idx}
                     onPress={() => onWikiPress(wiki)}
-                    className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/25"
+                    className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container border border-outline"
                   >
-                    <MaterialIcons name="menu-book" size={14} color="#38bdf8" />
-                    <Text className="text-[11px] text-sky-200" style={typography.medium}>{wiki}</Text>
+                    <MaterialIcons name="menu-book" size={14} color="#e9c176" />
+                    <Text className="text-[11px] text-on-surface" style={typography.medium}>{wiki}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -189,26 +191,26 @@ export const ChatMessage = memo(function ChatMessage({ message, onFollowUp, onWi
         <View className="pt-3 pb-3 px-4 border-t border-outline/30 flex-row items-center justify-between">
           <TouchableOpacity 
             onPress={handleCopy}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-emerald-500/12 border border-emerald-500/30 mr-2 active:opacity-75"
+            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-surface-container border border-outline/30 mr-2"
           >
-            <MaterialIcons name={copied ? "check" : "content-copy"} size={15} color={copied ? "#34d399" : "#10b981"} />
-            <Text className="text-emerald-300 text-xs" style={typography.medium}>
+            <MaterialIcons name={copied ? "check" : "content-copy"} size={15} color="#e9c176" />
+            <Text className="text-on-surface text-xs opacity-90" style={typography.medium}>
               {copied ? 'Copied!' : 'Copy'}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity 
             onPress={handleElaborate}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-purple-500/12 border border-purple-500/30 mr-2 active:opacity-75"
+            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-surface-container border border-outline/30 mr-2"
           >
-            <MaterialIcons name="auto-fix-high" size={15} color="#c084fc" />
-            <Text className="text-purple-300 text-xs" style={typography.medium}>Elaborate</Text>
+            <MaterialIcons name="auto-fix-high" size={15} color="#e9c176" />
+            <Text className="text-on-surface text-xs opacity-90" style={typography.medium}>Elaborate</Text>
           </TouchableOpacity>
           <TouchableOpacity 
             onPress={handleShare}
-            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-xl bg-sky-500/12 border border-sky-500/30 active:opacity-75"
+            className="flex-1 flex-row items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-surface-container border border-outline/30"
           >
-            <MaterialIcons name="ios-share" size={15} color="#38bdf8" />
-            <Text className="text-sky-300 text-xs" style={typography.medium}>Share</Text>
+            <MaterialIcons name="ios-share" size={15} color="#e9c176" />
+            <Text className="text-on-surface text-xs opacity-90" style={typography.medium}>Share</Text>
           </TouchableOpacity>
         </View>
       </View>

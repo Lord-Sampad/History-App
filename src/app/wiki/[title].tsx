@@ -508,15 +508,6 @@ export default function WikiArticle() {
     >
       <TopAppBar
         title={title?.replace(/_/g, ' ') || 'ARTICLE'}
-        leftIcon={
-          <TouchableOpacity
-            onPress={() => router.back()}
-            className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/30 items-center justify-center shadow-sm"
-            activeOpacity={0.7}
-          >
-            <MaterialIcons name="arrow-back" size={20} color="#f59e0b" />
-          </TouchableOpacity>
-        }
         rightAction={
           <View className="flex-row items-center gap-1">
             {/* Send wiki content and link as reference to AI */}
@@ -528,11 +519,10 @@ export default function WikiArticle() {
                 startNewSession(undefined, referenceContent);
                 router.push({ pathname: '/archive/chat' });
               }}
-              className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/35 items-center justify-center shadow-sm"
+              className="p-2"
               disabled={loading || !content}
-              activeOpacity={0.7}
             >
-              <MaterialIcons name="auto-awesome" size={18} color={(!loading && content) ? "#c084fc" : "#6b7280"} />
+              <MaterialIcons name="chat-bubble-outline" size={24} color={(!loading && content) ? "var(--color-primary)" : "var(--color-outline)"} />
             </TouchableOpacity>
             <AnimatedSaveButton 
               isSaved={isSaved} 

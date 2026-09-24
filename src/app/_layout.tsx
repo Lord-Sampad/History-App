@@ -55,8 +55,11 @@ export default function TabLayout() {
               if (!event.defaultPrevented) {
                 if (isFocused) {
                   // Reset stack to its root if tapping the active tab
-                  if (tab === 'wiki') router.push('/wiki/');
-                  else if (tab === 'index') router.push('/');
+                  if (tab === 'archive') router.replace('/archive');
+                  else if (tab === 'wiki') router.replace('/wiki');
+                  else if (tab === 'index') router.replace('/');
+                  else if (tab === 'exhibits') router.replace('/exhibits');
+                  else if (tab === 'saved') router.replace('/saved');
                 } else {
                   props.navigation.navigate(tab);
                 }

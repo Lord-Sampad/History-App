@@ -29,9 +29,9 @@ export const CompactCard = React.memo(function CompactCard({
       {/* Body row */}
       <View className="flex-row items-start p-3 gap-3">
         {/* Year badge */}
-        <View className="bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-lg items-center justify-center min-w-[44px] mt-0.5 shadow-sm">
+        <View className="bg-primary-container px-2 py-1 rounded-md items-center justify-center min-w-[44px] mt-0.5">
           <Text
-            className="text-[10px] text-amber-300 tracking-widest"
+            className="text-[10px] text-on-primary-container tracking-widest"
             style={typography.semiBold}
           >
             {item.year || '—'}
@@ -58,7 +58,7 @@ export const CompactCard = React.memo(function CompactCard({
           {description.length > 80 && (
             <TouchableOpacity onPress={() => setIsExpanded(!isExpanded)}>
               <Text
-                className="text-[12px] text-amber-400 mt-1"
+                className="text-[12px] text-primary mt-1"
                 style={typography.medium}
               >
                 {isExpanded ? 'Show Less' : '...Read More'}
@@ -71,17 +71,16 @@ export const CompactCard = React.memo(function CompactCard({
       {/* Footer action */}
       <View className="border-t border-[rgba(255,255,255,0.06)] px-3 py-2 flex-row justify-end">
         <TouchableOpacity
-          className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30"
+          className="flex-row items-center gap-1 px-3 py-1.5 rounded-full bg-primary-container border border-[rgba(255,255,255,0.08)]"
           onPress={() => onReadMore && onReadMore(item)}
-          activeOpacity={0.7}
         >
           <Text
-            className="text-xs text-amber-300"
+            className="text-xs text-on-primary-container"
             style={typography.semiBold}
           >
             {buttonText}
           </Text>
-          <MaterialIcons name="arrow-forward" size={14} color="#f59e0b" />
+          <MaterialIcons name="arrow-forward" size={13} color="var(--color-on-primary-container)" />
         </TouchableOpacity>
       </View>
     </Animated.View>

@@ -61,10 +61,8 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
 
   return (
     <PopupDialog visible={visible} onClose={onClose}>
-      <View className="flex-row items-center justify-center mb-6 gap-2.5">
-        <View className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-500/35 items-center justify-center shadow-sm">
-          <MaterialIcons name="tune" size={18} color="#c084fc" />
-        </View>
+      <View className="flex-row items-center justify-center mb-6 gap-2">
+        <MaterialIcons name="tune" size={24} color="#e9c176" />
         <Text className="text-xl text-primary text-center" style={typography.serif}>
           Response Tuning
         </Text>
@@ -96,8 +94,8 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
           <Switch 
             value={localSettings.fetchArtifacts} 
             onValueChange={(val) => setLocalSettings((prev: typeof localSettings) => ({ ...prev, fetchArtifacts: val }))}
-            trackColor={{ false: '#262626', true: '#f59e0b' }}
-            thumbColor={localSettings.fetchArtifacts ? '#fbbf24' : '#737373'}
+            trackColor={{ false: '#3f3f3f', true: '#e9c176' }}
+            thumbColor={localSettings.fetchArtifacts ? '#4e3700' : '#d1c5b4'}
           />
         </View>
 

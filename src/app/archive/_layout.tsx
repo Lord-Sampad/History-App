@@ -5,6 +5,9 @@ export default function ArchiveLayout() {
     <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="chat" />
+      <Stack.Screen name="images" />
+      <Stack.Screen name="videos" />
+      <Stack.Screen name="map" />
     </Stack>
   );
 }

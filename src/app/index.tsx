@@ -106,22 +106,14 @@ export default function Index() {
       <TopAppBar
         title="ON THIS DAY"
         rightAction={
-          <View className="flex-row items-center gap-2">
-            <TouchableOpacity
-              className="w-9 h-9 rounded-xl bg-cyan-500/12 border border-cyan-500/30 items-center justify-center shadow-sm"
-              onPress={() => setCurrentDate({ month: new Date().getMonth() + 1, day: new Date().getDate() })}
-              activeOpacity={0.7}
-            >
-              <UndoIcon size={18} color="#38bdf8" secondaryColor="#0284c7" />
+          <>
+            <TouchableOpacity className="p-2" onPress={() => setCurrentDate({ month: new Date().getMonth() + 1, day: new Date().getDate() })}>
+              <UndoIcon size={24} color="var(--color-on-surface-variant)" />
             </TouchableOpacity>
-            <TouchableOpacity
-              className="w-9 h-9 rounded-xl bg-rose-500/12 border border-rose-500/30 items-center justify-center shadow-sm"
-              onPress={() => setShowDatePicker(true)}
-              activeOpacity={0.7}
-            >
-              <ExhibitsIcon size={18} color="#fb7185" secondaryColor="#e11d48" />
+            <TouchableOpacity className="p-2" onPress={() => setShowDatePicker(true)}>
+              <ExhibitsIcon size={24} color="var(--color-on-surface-variant)" />
             </TouchableOpacity>
-          </View>
+          </>
         }
       />
 
@@ -161,56 +153,36 @@ export default function Index() {
               Discover the pivotal events, notable births, and deaths that shaped the world on this date.
             </Text>
 
-            {/* Unified Quick Nav with Colorful Jewel Badges */}
+            {/* Unified Quick Nav */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="max-h-10 mb-4" contentContainerStyle={{ gap: 12, justifyContent: 'center', paddingHorizontal: 16 }}>
               {modernEvents.length > 0 && (
-                <TouchableOpacity
-                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sky-500/15 border border-sky-500/35 shadow-sm"
-                  onPress={() => scrollToSection(sectionYRef.current.modern)}
-                  activeOpacity={0.7}
-                >
-                  <MaterialIcons name="rocket-launch" size={15} color="#38bdf8" />
-                  <Text className="text-xs text-sky-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Modern</Text>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.modern)}>
+                  <MaterialIcons name="history" size={16} color="var(--color-primary)" />
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Modern</Text>
                 </TouchableOpacity>
               )}
               {medievalEvents.length > 0 && (
-                <TouchableOpacity
-                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/35 shadow-sm"
-                  onPress={() => scrollToSection(sectionYRef.current.medieval)}
-                  activeOpacity={0.7}
-                >
-                  <MaterialIcons name="shield" size={15} color="#f59e0b" />
-                  <Text className="text-xs text-amber-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Medieval</Text>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.medieval)}>
+                  <MaterialIcons name="account-balance" size={16} color="var(--color-primary)" />
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Medieval</Text>
                 </TouchableOpacity>
               )}
               {ancientEvents.length > 0 && (
-                <TouchableOpacity
-                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 shadow-sm"
-                  onPress={() => scrollToSection(sectionYRef.current.ancient)}
-                  activeOpacity={0.7}
-                >
-                  <MaterialIcons name="temple-hindu" size={15} color="#10b981" />
-                  <Text className="text-xs text-emerald-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Ancient</Text>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.ancient)}>
+                  <MaterialIcons name="museum" size={16} color="var(--color-primary)" />
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Ancient</Text>
                 </TouchableOpacity>
               )}
               {data?.births && data.births.length > 0 && (
-                <TouchableOpacity
-                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-500/15 border border-pink-500/35 shadow-sm"
-                  onPress={() => scrollToSection(sectionYRef.current.births)}
-                  activeOpacity={0.7}
-                >
-                  <MaterialIcons name="child-care" size={15} color="#f43f5e" />
-                  <Text className="text-xs text-pink-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Births</Text>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.births)}>
+                  <MaterialIcons name="child-care" size={16} color="var(--color-primary)" />
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Births</Text>
                 </TouchableOpacity>
               )}
               {data?.deaths && data.deaths.length > 0 && (
-                <TouchableOpacity
-                  className="flex-row items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-500/15 border border-purple-500/35 shadow-sm"
-                  onPress={() => scrollToSection(sectionYRef.current.deaths)}
-                  activeOpacity={0.7}
-                >
-                  <MaterialIcons name="nights-stay" size={15} color="#c084fc" />
-                  <Text className="text-xs text-purple-300 tracking-wide" style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}>Deaths</Text>
+                <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.deaths)}>
+                  <MaterialIcons name="nights-stay" size={16} color="var(--color-primary)" />
+                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Deaths</Text>
                 </TouchableOpacity>
               )}
             </ScrollView>
@@ -321,11 +293,10 @@ export default function Index() {
       {/* Scroll to Top FAB */}
       {showScrollTop && (
         <TouchableOpacity
-          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-amber-500 justify-center items-center shadow-[0px_4px_16px_rgba(245,158,11,0.4)] elevation-6 z-10 border border-amber-300/40"
+          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10"
           onPress={scrollToTop}
-          activeOpacity={0.8}
         >
-          <MaterialIcons name="arrow-upward" size={22} color="#151515" />
+          <MaterialIcons name="arrow-upward" size={24} color="var(--color-background)" />
         </TouchableOpacity>
       )}
 

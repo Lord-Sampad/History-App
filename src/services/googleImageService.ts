@@ -1,5 +1,4 @@
 import { MuseumPainting } from './museumApis';
-import { searchArtifacts } from './metMuseumService';
 
 // In-memory query cache: 10-minute TTL
 const googleImageCache = new Map<string, { timestamp: number; data: MuseumPainting[] }>();
@@ -15,8 +14,8 @@ function cleanImageTitle(rawTitle: string): string {
 }
 
 /**
- * Searches and curates historical archival images across Wikimedia Commons,
- * Wikipedia PageImages, and Met Museum collections.
+ * Searches and curates historical archival images across Wikimedia Commons
+ * and Wikipedia PageImages.
  * 100% resilient across Web, iOS, and Android without CORS or scraper failures.
  */
 export const scrapeGoogleImages = async (query: string): Promise<MuseumPainting[]> => {
@@ -93,25 +92,6 @@ export const scrapeGoogleImages = async (query: string): Promise<MuseumPainting[
       } catch (e) {
         console.warn('Wiki image parse warning:', e);
       }
-    }
-
-    // 3. Fallback: If fewer than 6 images found, complement with Metropolitan Museum collections
-    if (results.length < 6) {
-      try {
-        const metArtifacts = await searchArtifacts(trimmed, 8);
-        for (const item of metArtifacts) {
-          if (item.primaryImageSmall && !seenUrls.has(item.primaryImageSmall)) {
-            seenUrls.add(item.primaryImageSmall);
-            results.push({
-              id: `met-${item.objectID}`,
-              title: item.title,
-              date: item.objectDate,
-              imageUrl: item.primaryImageSmall,
-              source: 'Met Museum',
-            });
-          }
-        }
-      } catch {}
     }
 
     if (results.length > 0) {

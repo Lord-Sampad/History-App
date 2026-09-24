@@ -62,7 +62,7 @@ export const ChatInputBar = ({
           } : {}}
         >
           <View className="pl-2 pb-2.5 flex items-center justify-center">
-            <MaterialIcons name="auto-awesome" size={20} color="#f59e0b" />
+            <MaterialIcons name="auto-awesome" size={20} color="var(--color-primary)" />
           </View>
           <TextInput
             className="flex-1 bg-transparent text-on-surface px-2 py-2 outline-none"
@@ -81,26 +81,22 @@ export const ChatInputBar = ({
           />
           <View className="flex-row items-center gap-1 pb-0.5">
             {onAddContext && (
-              <TouchableOpacity onPress={onAddContext} className="w-9 h-9 rounded-lg flex items-center justify-center bg-sky-500/10 border border-sky-500/20">
-                <MaterialIcons name="add-circle-outline" size={20} color="#38bdf8" />
+              <TouchableOpacity onPress={onAddContext} className="w-9 h-9 rounded-lg flex items-center justify-center">
+                <MaterialIcons name="add-circle-outline" size={22} color="#e9c176" />
               </TouchableOpacity>
             )}
-            <TouchableOpacity className="w-9 h-9 rounded-lg flex items-center justify-center bg-orange-500/10 border border-orange-500/20">
-              <MaterialIcons name="mic" size={20} color="#fb923c" />
+            <TouchableOpacity className="w-9 h-9 rounded-lg flex items-center justify-center">
+              <MaterialIcons name="mic" size={20} color="#d1c5b4" />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onSubmit}
-              disabled={isThinking || !value.trim()}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-sm transition-all ${
-                isThinking || !value.trim()
-                  ? 'bg-surface-container border border-outline/30'
-                  : 'bg-amber-500 border border-amber-300/50 shadow-md'
-              }`}
+              disabled={isThinking}
+              className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-sm transition-all ${isThinking ? 'bg-surface-container border border-outline' : 'bg-surface-container-high border border-primary/30'}`}
             >
               {isThinking ? (
-                <ActivityIndicator size="small" color="#f59e0b" />
+                <ActivityIndicator size="small" color="#e9c176" />
               ) : (
-                <MaterialIcons name="arrow-upward" size={20} color={!value.trim() ? '#8a7f72' : '#151515'} />
+                <MaterialIcons name="arrow-upward" size={20} color="#e9c176" />
               )}
             </TouchableOpacity>
           </View>

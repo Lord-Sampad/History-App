@@ -158,8 +158,17 @@ export default function ArchiveChat() {
       <TopAppBar
         containerClassName="pt-4 pb-3 px-4 flex-row items-center justify-between border-b border-outline/30 bg-surface-container-low z-40"
         leftIcon={
-          <TouchableOpacity onPress={() => router.back()} className="w-9 h-9 rounded-xl bg-amber-500/12 flex items-center justify-center border border-amber-500/30 shadow-sm" activeOpacity={0.7}>
-            <MaterialIcons name="arrow-back" size={20} color="#f59e0b" />
+          <TouchableOpacity
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/archive');
+              }
+            }}
+            className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
+          >
+            <MaterialIcons name="arrow-back" size={20} color="#e9c176" />
           </TouchableOpacity>
         }
         title={
@@ -255,7 +264,11 @@ export default function ArchiveChat() {
               } else {
                 startNewSession();
               }
-              router.back();
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/archive');
+              }
             },
             style: "destructive"
           }

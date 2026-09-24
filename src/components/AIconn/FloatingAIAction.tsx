@@ -35,8 +35,8 @@ export const FloatingAIAction = () => {
     >
       <View className="flex-1 mr-3">
         <View className="flex-row items-center gap-2 mb-1">
-          <MaterialIcons name="auto-awesome" size={16} color="#f59e0b" />
-          <Text className="text-amber-400 text-xs tracking-widest uppercase" style={typography.semiBold}>Text Selected</Text>
+          <MaterialIcons name="auto-awesome" size={16} color="#e9c176" />
+          <Text className="text-primary text-xs tracking-widest uppercase" style={typography.semiBold}>Text Selected</Text>
         </View>
         <Text className="text-on-surface-variant text-[11px]" style={typography.regular} numberOfLines={2}>
           {selectedTextForAI}
@@ -46,18 +46,16 @@ export const FloatingAIAction = () => {
       <View className="flex-row items-center gap-2">
         <TouchableOpacity 
           onPress={handleClose}
-          className="w-10 h-10 rounded-full bg-rose-500/15 flex items-center justify-center border border-rose-500/35"
-          activeOpacity={0.7}
+          className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center border border-outline/30"
         >
-          <MaterialIcons name="close" size={18} color="#fb7185" />
+          <MaterialIcons name="close" size={20} color="#d1c5b4" />
         </TouchableOpacity>
         <TouchableOpacity 
           onPress={handleAskAI}
-          className="h-10 px-4 rounded-full bg-purple-600 flex-row items-center justify-center gap-1.5 shadow-md"
-          activeOpacity={0.8}
+          className="h-10 px-4 rounded-full bg-primary flex-row items-center justify-center gap-1.5"
         >
-          <Text className="text-white text-xs tracking-wide" style={typography.semiBold}>Ask AI</Text>
-          <MaterialIcons name="arrow-forward" size={16} color="#ffffff" />
+          <Text className="text-on-primary text-xs tracking-wide" style={typography.semiBold}>Ask AI</Text>
+          <MaterialIcons name="arrow-forward" size={16} color="var(--color-on-primary)" />
         </TouchableOpacity>
       </View>
     </Animated.View>
