@@ -2,8 +2,10 @@ import { Tabs, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts, PlayfairDisplay_600SemiBold, PlayfairDisplay_500Medium } from '@expo-google-fonts/playfair-display';
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans';
+import { Cinzel_400Regular, Cinzel_600SemiBold, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
+import { MedievalSharp_400Regular } from '@expo-google-fonts/medievalsharp';
+import { EBGaramond_400Regular, EBGaramond_500Medium, EBGaramond_600SemiBold, EBGaramond_700Bold } from '@expo-google-fonts/eb-garamond';
 import { useEffect } from 'react';
-import { StatusBar } from 'expo-status-bar';
 import '../global.css';
 
 import { cssInterop } from 'nativewind';
@@ -11,6 +13,9 @@ import Animated from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BottomNavBar } from '../components/layout/BottomNavBar';
 import { FloatingAIAction } from '../components/AIconn/FloatingAIAction';
+import { AppBackground } from '../components/layout/AppBackground';
+import { useAuthStore } from '../store/useAuthStore';
+import { ThemeProvider } from '../context/ThemeContext';
 
 cssInterop(Animated.View, { className: 'style' });
 cssInterop(LinearGradient, { className: 'style' });
@@ -19,15 +24,25 @@ SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
   const router = useRouter();
+
   const [loaded] = useFonts({
     PlayfairDisplay_600SemiBold,
     PlayfairDisplay_500Medium,
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
+    Cinzel_400Regular,
+    Cinzel_600SemiBold,
+    Cinzel_700Bold,
+    MedievalSharp_400Regular,
+    EBGaramond_400Regular,
+    EBGaramond_500Medium,
+    EBGaramond_600SemiBold,
+    EBGaramond_700Bold,
   });
 
   useEffect(() => {
+    useAuthStore.getState().initAuth();
     if (loaded) {
       SplashScreen.hideAsync();
     }
@@ -36,8 +51,8 @@ export default function TabLayout() {
   if (!loaded) return null;
 
   return (
-    <>
-      <StatusBar style="light" />
+    <ThemeProvider>
+      <AppBackground />
       <FloatingAIAction />
       <Tabs 
         screenOptions={{ headerShown: false }}
@@ -74,6 +89,6 @@ export default function TabLayout() {
         <Tabs.Screen name="wiki" />
         <Tabs.Screen name="saved" />
       </Tabs>
-    </>
+    </ThemeProvider>
   );
 }

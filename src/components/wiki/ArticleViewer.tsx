@@ -28,15 +28,15 @@ export const ArticleViewer = ({ visible, content, title = "Archival Record", onC
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View className="flex-1 bg-surface-container-low">
         {/* Header */}
-        <View className="h-16 flex-row items-center justify-between px-4 border-b border-outline/30 bg-surface-container">
+        <View className="h-16 flex-row items-center justify-between px-4 border-b border-outline bg-surface-container">
           <View className="flex-row items-center gap-2">
-            <MaterialIcons name="auto-stories" size={24} color="#e9c176" />
+            <MaterialIcons name="auto-stories" size={24} color="var(--color-primary)" />
             <Text className="text-lg text-primary tracking-wide" style={typography.serif}>
               {title}
             </Text>
           </View>
-          <TouchableOpacity onPress={onClose} className="p-2 rounded-full bg-surface-container-high border border-outline/20">
-            <MaterialIcons name="close" size={20} color="#d1c5b4" />
+          <TouchableOpacity onPress={onClose} className="p-2 rounded-full bg-surface-container-high border border-outline">
+            <MaterialIcons name="close" size={20} color="var(--color-on-surface-variant)" />
           </TouchableOpacity>
         </View>
 

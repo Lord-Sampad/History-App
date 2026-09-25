@@ -14,7 +14,7 @@ interface IconButtonProps {
 export const IconButton = ({
   icon,
   onPress,
-  color = '#d1c5b4',
+  color = 'var(--color-on-surface-variant)',
   size = 20,
   active,
   disabled,
@@ -27,6 +27,6 @@ export const IconButton = ({
       active ? 'bg-primary/20 border-primary/50' : 'bg-surface-container border-outline'
     } ${className}`}
   >
-    <MaterialIcons name={icon} size={size} color={active ? '#e9c176' : color} />
+    <MaterialIcons name={icon} size={size} color={active ? 'var(--color-primary)' : color} />
   </TouchableOpacity>
 );

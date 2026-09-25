@@ -35,7 +35,7 @@ export const FloatingAIAction = () => {
     >
       <View className="flex-1 mr-3">
         <View className="flex-row items-center gap-2 mb-1">
-          <MaterialIcons name="auto-awesome" size={16} color="#e9c176" />
+          <MaterialIcons name="auto-awesome" size={16} color="var(--color-primary)" />
           <Text className="text-primary text-xs tracking-widest uppercase" style={typography.semiBold}>Text Selected</Text>
         </View>
         <Text className="text-on-surface-variant text-[11px]" style={typography.regular} numberOfLines={2}>
@@ -48,7 +48,7 @@ export const FloatingAIAction = () => {
           onPress={handleClose}
           className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center border border-outline/30"
         >
-          <MaterialIcons name="close" size={20} color="#d1c5b4" />
+          <MaterialIcons name="close" size={20} color="var(--color-on-surface-variant)" />
         </TouchableOpacity>
         <TouchableOpacity 
           onPress={handleAskAI}

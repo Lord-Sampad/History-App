@@ -19,19 +19,29 @@ import { sanitizeWikiHtml } from '../../utils/wikiHtmlParser';
 import { AnimatedSaveButton } from '../../components/ui/AnimatedSaveButton';
 import { useWikiRouting } from '../../hooks/useWikiRouting';
 import { useUIStore } from '../../store/useUIStore';
+import { useAuthStore } from '../../store/useAuthStore';
+import { getActiveThemeColors, ThemeColors } from '../../services/themeEngine';
 
-// Static HTML/CSS/JS shell defined once at file level to avoid heap thrashing
-function buildHtmlPage(title: string, content: string): string {
+// HTML/CSS/JS shell dynamically adapting to active theme and allegiance colors
+function buildHtmlPage(title: string, content: string, colors: ThemeColors): string {
   return `
     <!DOCTYPE html>
-    <html style="background-color: #151515;">
+    <html style="background-color: ${colors.surfaceContainerLow};">
     <head>
       <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
       <base href="https://en.wikipedia.org/wiki/${encodeURIComponent(title)}" />
       <style>
+        :root {
+          --color-bg: ${colors.surfaceContainerLow};
+          --color-text: ${colors.onSurface};
+          --color-primary: ${colors.primary};
+          --color-surface: ${colors.surfaceContainer};
+          --color-border: ${colors.outline};
+          --color-muted: ${colors.onSurfaceVariant};
+        }
         html, body {
-          background-color: #151515;
-          color: #e5e7eb;
+          background-color: var(--color-bg);
+          color: var(--color-text);
           font-family: -apple-system, system-ui, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
           padding: 16px;
           line-height: 1.6;
@@ -39,41 +49,38 @@ function buildHtmlPage(title: string, content: string): string {
           -webkit-tap-highlight-color: transparent;
         }
         /* Style adjustments */
-        a { color: #fccf7c; text-decoration: none; }
-          border: 1px solid #333;
-          border-radius: 8px;
-          clear: both;
-        }
+        a { color: var(--color-primary); text-decoration: none; }
+        
         /* Table Restructuring */
         .table-wrapper {
           width: 100%;
           overflow-x: auto;
           -webkit-overflow-scrolling: touch;
-          background: #1e1e1e;
-          border: 1px solid #333;
+          background: var(--color-surface);
+          border: 1px solid var(--color-border);
           border-radius: 8px;
           margin: 16px 0;
         }
-        .infobox th { background: rgba(252,207,124,0.12) !important; color: #fccf7c !important; padding: 8px; }
-        .infobox td { padding: 8px; }
+        .infobox th { background: ${colors.primary}25 !important; color: var(--color-primary) !important; padding: 8px; }
+        .infobox td { padding: 8px; color: var(--color-text); }
         .wikitable {
           width: 100% !important;
           border-collapse: collapse;
           margin: 0;
         }
         .wikitable th, .wikitable td {
-          border: 1px solid #333;
+          border: 1px solid var(--color-border);
           padding: 10px 12px;
           min-width: 120px;
         }
         .wikitable th {
-          background: rgba(252,207,124,0.08);
-          color: #fccf7c;
+          background: ${colors.primary}18;
+          color: var(--color-primary);
           font-weight: 600;
           text-align: left;
         }
         .wikitable td {
-          color: #e5e7eb;
+          color: var(--color-text);
         }
         
         /* Hide native TOC and bulky navboxes common on Wikipedia */
@@ -81,7 +88,7 @@ function buildHtmlPage(title: string, content: string): string {
           display: none !important;
         }
         
-        /* Enforce Dark Mode: Strip Wikipedia's hardcoded inline light backgrounds */
+        /* Strip Wikipedia's hardcoded inline light backgrounds */
         div, table, tr, td, th, tbody, thead, tfoot, span, p, ul, li {
           background-color: transparent !important;
           background-image: none !important;
@@ -89,34 +96,36 @@ function buildHtmlPage(title: string, content: string): string {
         
         /* Re-apply dark backgrounds to specific container boxes */
         .infobox, .ambox, .wikitable, .thumbinner, .quotebox, .catlinks, .mbox-small, .ombox, .tmbox, .fmbox, .cmbox, .messagebox, .table-wrapper {
-          background-color: #1e1e1e !important;
-          border-color: #333 !important;
+          background-color: var(--color-surface) !important;
+          border-color: var(--color-border) !important;
         }
         
         /* Maintain our custom header backgrounds */
         .infobox th, .wikitable th {
-          background-color: rgba(252,207,124,0.12) !important;
+          background-color: ${colors.primary}25 !important;
         }
         
-        /* Invert math formula images (black text on transparent -> white text) */
+        /* Invert math formula images in dark themes */
+        ${colors.surfaceContainerLow.startsWith('#0') || colors.surfaceContainerLow.startsWith('#1') ? `
         img.mwe-math-fallback-image-inline, img.mwe-math-fallback-image-display, .mwe-math-element img {
           filter: invert(1) hue-rotate(180deg) !important;
         }
+        ` : ''}
 
         img { max-width: 100%; height: auto; border-radius: 6px; margin: 12px 0; display: block; margin-left: auto; margin-right: auto; }
         .thumbinner { width: 100% !important; }
-        .thumbcaption { font-size: 14px; color: #a3a3a3; text-align: center; margin-top: 8px; }
+        .thumbcaption { font-size: 14px; color: var(--color-muted); text-align: center; margin-top: 8px; }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #a3a3a3; }
+        ::-webkit-scrollbar-thumb { background: var(--color-surface); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
         
         /* Hide unwanted desktop/mobile clutter */
         .mw-editsection, .sidebar, .metadata, .noprint { display: none !important; }
         
-        h1, h2, h3, h4 { color: #ffffff; font-family: Georgia, serif; margin-top: 24px; border-bottom: 1px solid #333; padding-bottom: 6px; }
+        h1, h2, h3, h4 { color: var(--color-text); font-family: Georgia, serif; margin-top: 24px; border-bottom: 1px solid var(--color-border); padding-bottom: 6px; }
       </style>
     </head>
     <body>
@@ -373,11 +382,14 @@ export default function WikiArticle() {
     return () => window.removeEventListener('message', listener as EventListener);
   }, [openWikiArticle, setSelectedTextForAI]);
 
-  // Memoized HTML template: only re-computes if title or content changes
+  const { themePreference, favoriteEmpire } = useAuthStore();
+  const themeColors = useMemo(() => getActiveThemeColors(themePreference, favoriteEmpire), [themePreference, favoriteEmpire]);
+
+  // Memoized HTML template: re-computes if title, content, or theme changes
   const htmlTemplate = useMemo(() => {
     if (!content || !title) return '';
-    return buildHtmlPage(title, content);
-  }, [title, content]);
+    return buildHtmlPage(title, content, themeColors);
+  }, [title, content, themeColors]);
 
   // WebView Link Interception and Messages
   const handleShouldStartLoadWithRequest = (request: any) => {
@@ -550,22 +562,22 @@ export default function WikiArticle() {
           </TouchableOpacity>
         </View>
       ) : (
-        <View className="flex-1 bg-[#151515] relative">
+        <View className="flex-1 bg-surface-container-low relative">
           {content && (
-            <Animated.View entering={FadeIn.duration(400)} className="flex-1 bg-[#151515]">
+            <Animated.View entering={FadeIn.duration(400)} className="flex-1 bg-surface-container-low">
               {Platform.OS === 'web' ? (
                 <iframe
                   ref={iframeRef}
                   srcDoc={htmlTemplate}
-                  style={{ width: '100%', height: '100%', border: 'none', flex: 1, backgroundColor: '#151515' }}
+                  style={{ width: '100%', height: '100%', border: 'none', flex: 1, backgroundColor: 'transparent' }}
                   sandbox="allow-scripts allow-same-origin allow-popups"
                 />
               ) : (
                 <WebView
                   ref={webViewRef}
                   source={{ html: htmlTemplate, baseUrl: `https://en.wikipedia.org/wiki/${title}` }}
-                  style={{ backgroundColor: '#151515', flex: 1 }}
-                  containerStyle={{ backgroundColor: '#151515' }}
+                  style={{ backgroundColor: 'transparent', flex: 1 }}
+                  containerStyle={{ backgroundColor: 'transparent' }}
                   onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
                   onMessage={onWebViewMessage}
                   allowsLinkPreview={false}

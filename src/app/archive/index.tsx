@@ -51,9 +51,9 @@ export default function ArchiveEmptyState() {
         <View className="flex-row items-center pt-2 mb-8 gap-4 px-1">
           <View className="relative flex items-center justify-center">
             <View className="absolute w-16 h-16 rounded-full bg-primary opacity-10" />
-            <View className="w-12 h-12 rounded-2xl bg-surface-container-low border border-primary flex items-center justify-center" style={{ borderColor: 'rgba(233, 193, 118, 0.4)' }}>
+            <View className="w-12 h-12 rounded-2xl bg-surface-container-low border border-primary/40 flex items-center justify-center">
               <View className="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center border border-outline">
-                <MaterialIcons name="explore" size={20} color="#e9c176" />
+                <MaterialIcons name="explore" size={20} color="var(--color-primary)" />
               </View>
             </View>
           </View>
@@ -75,25 +75,25 @@ export default function ArchiveEmptyState() {
         <View className="flex-row items-center gap-3 px-1 mb-8">
           <TouchableOpacity
             onPress={() => router.push('/archive/images')}
-            className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline/30"
+            className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline"
           >
-            <MaterialIcons name="image" size={20} color="#e9c176" />
+            <MaterialIcons name="image" size={20} color="var(--color-primary)" />
             <Text className="text-on-surface text-[13px]" style={typography.semiBold}>Images</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => router.push('/archive/videos')}
-            className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline/30"
+            className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline"
           >
-            <MaterialIcons name="smart-display" size={20} color="#e9c176" />
+            <MaterialIcons name="smart-display" size={20} color="var(--color-primary)" />
             <Text className="text-on-surface text-[13px]" style={typography.semiBold}>Videos</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             onPress={() => router.push('/archive/map')}
-            className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline/30"
+            className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline"
           >
-            <MaterialIcons name="public" size={20} color="#e9c176" />
+            <MaterialIcons name="public" size={20} color="var(--color-primary)" />
             <Text className="text-on-surface text-[13px]" style={typography.semiBold}>Map</Text>
           </TouchableOpacity>
         </View>
@@ -163,7 +163,6 @@ export default function ArchiveEmptyState() {
           value={inputText}
           onChangeText={setInputText}
           onSubmit={() => startChat(inputText)}
-          gradientColors={['rgba(21, 21, 21, 0)', 'rgba(21, 21, 21, 0.95)', '#151515']}
           bottomInset={88}
         />
       </View>
@@ -195,7 +194,7 @@ export default function ArchiveEmptyState() {
                     {new Date(session.timestamp).toLocaleDateString()}
                   </Text>
                 </View>
-                <MaterialIcons name="chevron-right" size={16} color="#9a8f80" />
+                <MaterialIcons name="chevron-right" size={16} color="var(--color-on-surface-variant)" />
               </TouchableOpacity>
             ))
           )}

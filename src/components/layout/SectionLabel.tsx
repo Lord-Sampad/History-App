@@ -8,7 +8,7 @@ interface SectionLabelProps {
   color?: string;
 }
 
-export const SectionLabel = ({ icon, label, color = '#e9c176' }: SectionLabelProps) => (
+export const SectionLabel = ({ icon, label, color = 'var(--color-primary)' }: SectionLabelProps) => (
   <View className="flex-row items-center gap-1.5">
     <MaterialIcons name={icon} size={15} color={color} />
     <Text className="text-[11px] uppercase tracking-wider" style={[typography.semiBold, { color }]}>

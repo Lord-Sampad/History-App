@@ -135,20 +135,20 @@ export default function Index() {
             <View className="flex-row items-center justify-between px-4 mb-2 gap-2">
               <Text
                 className="text-xl text-primary tracking-widest"
-                style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}
+                style={typography.semiBold}
               >
                 ON THIS DAY
               </Text>
               <Text
-                className="text-3xl  text-on-surface tracking-wider"
-                style={{ fontFamily: 'PlayfairDisplay_600SemiBold' }}
+                className="text-3xl text-on-surface tracking-wider"
+                style={typography.serif}
               >
                 {new Date(2024, currentDate.month - 1, currentDate.day).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }).toUpperCase()}
               </Text>
             </View>
             <Text
               className="text-[13px] text-on-surface-variant leading-5 mb-4 px-4"
-              style={{ fontFamily: 'PlusJakartaSans_400Regular' }}
+              style={typography.regular}
             >
               Discover the pivotal events, notable births, and deaths that shaped the world on this date.
             </Text>
@@ -158,31 +158,31 @@ export default function Index() {
               {modernEvents.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.modern)}>
                   <MaterialIcons name="history" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Modern</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Modern</Text>
                 </TouchableOpacity>
               )}
               {medievalEvents.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.medieval)}>
                   <MaterialIcons name="account-balance" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Medieval</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Medieval</Text>
                 </TouchableOpacity>
               )}
               {ancientEvents.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.ancient)}>
                   <MaterialIcons name="museum" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Ancient</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Ancient</Text>
                 </TouchableOpacity>
               )}
               {data?.births && data.births.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.births)}>
                   <MaterialIcons name="child-care" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Births</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Births</Text>
                 </TouchableOpacity>
               )}
               {data?.deaths && data.deaths.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.deaths)}>
                   <MaterialIcons name="nights-stay" size={16} color="var(--color-primary)" />
-                  <Text className="text-xs text-primary tracking-wide" style={{ fontFamily: 'PlusJakartaSans_500Medium' }}>Deaths</Text>
+                  <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Deaths</Text>
                 </TouchableOpacity>
               )}
             </ScrollView>

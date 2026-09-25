@@ -413,7 +413,7 @@ export const HistoricalMapView = forwardRef<
     return (
       <View className="flex-1 bg-surface-container-low items-center justify-center p-6">
         <View className="w-16 h-16 rounded-2xl bg-surface-container border border-outline items-center justify-center mb-4">
-          <MaterialIcons name="cloud-off" size={32} color="#e9c176" />
+          <MaterialIcons name="cloud-off" size={32} color="var(--color-primary)" />
         </View>
         <Text className="text-xl text-primary mb-2 text-center" style={typography.serif}>
           Cartography Offline
@@ -425,7 +425,7 @@ export const HistoricalMapView = forwardRef<
           onPress={() => setKey((k) => k + 1)}
           className="flex-row items-center gap-2 px-5 py-2.5 rounded-xl bg-primary"
         >
-          <MaterialIcons name="refresh" size={18} color="#1a1500" />
+          <MaterialIcons name="refresh" size={18} color="var(--color-on-primary)" />
           <Text className="text-on-primary text-sm" style={typography.semiBold}>
             Retry Connection
           </Text>
@@ -439,7 +439,7 @@ export const HistoricalMapView = forwardRef<
       {/* Loading Overlay */}
       {loading && (
         <View className="absolute inset-0 z-20 bg-surface-container-low/95 items-center justify-center">
-          <ActivityIndicator size="large" color="#e9c176" />
+          <ActivityIndicator size="large" color="var(--color-primary)" />
           <Text className="text-primary text-xs uppercase tracking-widest mt-3" style={typography.semiBold}>
             Initializing Historica Cartography...
           </Text>
@@ -452,7 +452,7 @@ export const HistoricalMapView = forwardRef<
       {/* Error Fallback */}
       {hasError && (
         <View className="absolute inset-0 z-20 bg-surface-container-low items-center justify-center p-6">
-          <MaterialIcons name="error-outline" size={40} color="#e9c176" className="mb-3" />
+          <MaterialIcons name="error-outline" size={40} color="var(--color-primary)" className="mb-3" />
           <Text className="text-primary text-base text-center mb-2" style={typography.serif}>
             Failed to Load Map View
           </Text>

@@ -182,10 +182,10 @@ export default function WikiSearch() {
         {/* Search bar */}
         <View className="flex-row items-center mb-6 gap-3">
           <TextInput
-            className="flex-1 h-12 bg-surface-container rounded-xl px-4 text-on-surface border border-[rgba(255,255,255,0.07)]"
+            className="flex-1 h-12 bg-surface-container rounded-xl px-4 text-on-surface border border-outline"
             style={typography.regular}
             placeholder="Search for concepts..."
-            placeholderTextColor="#6b7280"
+            placeholderTextColor="var(--color-on-surface-subtle)"
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={handleSearch}
@@ -265,7 +265,7 @@ export default function WikiSearch() {
             recentPages.map((page, index) => (
               <TouchableOpacity
                 key={`${page}-${index}`}
-                className="flex-row items-center py-4 border-b border-[rgba(255,255,255,0.06)]"
+                className="flex-row items-center py-4 border-b border-outline"
                 onPress={() => {
                   setShowHistoryModal(false);
                   router.push({ pathname: '/wiki/[title]', params: { title: page } } as any);

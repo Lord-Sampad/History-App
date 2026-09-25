@@ -27,7 +27,7 @@ export const VideoCard = React.memo(function VideoCard({ video, onPress }: Video
     <TouchableOpacity
       activeOpacity={0.82}
       onPress={() => onPress(video)}
-      className="w-full mb-4 bg-surface-container rounded-2xl border border-outline/40 overflow-hidden shadow-sm"
+      className="w-full mb-4 bg-surface-container rounded-2xl border border-outline overflow-hidden shadow-sm"
     >
       {/* Thumbnail Container with Play Overlay */}
       <View className="relative w-full h-48 bg-surface-container-high overflow-hidden">
@@ -45,7 +45,7 @@ export const VideoCard = React.memo(function VideoCard({ video, onPress }: Video
         {/* Play Icon Badge */}
         <View className="absolute inset-0 items-center justify-center">
           <View className="w-12 h-12 rounded-full bg-black/60 border border-primary/60 items-center justify-center backdrop-blur-md">
-            <MaterialIcons name="play-arrow" size={28} color="#e9c176" className="ml-0.5" />
+            <MaterialIcons name="play-arrow" size={28} color="var(--color-primary)" className="ml-0.5" />
           </View>
         </View>
 
@@ -81,7 +81,7 @@ export const VideoCard = React.memo(function VideoCard({ video, onPress }: Video
           >
             {video.channelTitle}
           </Text>
-          <MaterialIcons name="check-circle" size={13} color="#e9c176" />
+          <MaterialIcons name="check-circle" size={13} color="var(--color-primary)" />
         </View>
 
         {video.description ? (

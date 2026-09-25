@@ -1,0 +1,205 @@
+import { createClient } from '@supabase/supabase-js';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as WebBrowser from 'expo-web-browser';
+import * as Linking from 'expo-linking';
+import { Platform } from 'react-native';
+
+const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://zdfpbqefonbgzolhncgp.supabase.co';
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkZnBicWVmb25iZ3pvbGhuY2dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyNjAxMjksImV4cCI6MjEwNTgzNjEyOX0.d0E_LGmX_Nb9b1bXFunrNlW4sMA4c_nIjnvdHWqbQ-c';
+
+export interface UserProfile {
+  id: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  historical_avatar_id: string | null;
+  bio: string | null;
+  favorite_empire: string;
+  theme_preference: 'dark' | 'light' | 'parchment';
+  created_at?: string;
+  updated_at?: string;
+}
+
+const isBrowser = typeof window !== 'undefined';
+
+const ssrSafeStorage = {
+  getItem: async (key: string): Promise<string | null> => {
+    if (!isBrowser) return null;
+    try {
+      return await AsyncStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  setItem: async (key: string, value: string): Promise<void> => {
+    if (!isBrowser) return;
+    try {
+      await AsyncStorage.setItem(key, value);
+    } catch {}
+  },
+  removeItem: async (key: string): Promise<void> => {
+    if (!isBrowser) return;
+    try {
+      await AsyncStorage.removeItem(key);
+    } catch {}
+  },
+};
+
+/**
+ * Supabase client configured with AsyncStorage for cross-session token persistence.
+ */
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    storage: ssrSafeStorage,
+    autoRefreshToken: isBrowser,
+    persistSession: isBrowser,
+    detectSessionInUrl: isBrowser,
+  },
+});
+
+/**
+ * Exchange native Google ID Token for a Supabase auth session (Phase 1).
+ */
+export async function signInWithGoogleIdToken(idToken: string) {
+  try {
+    const { data, error } = await supabase.auth.signInWithIdToken({
+      provider: 'google',
+      token: idToken,
+    });
+    if (error) throw error;
+    return { data, error: null };
+  } catch (err: any) {
+    console.error('[Supabase Auth] Google ID Token sign in failed:', err);
+    return { data: null, error: err.message || 'Google sign in failed' };
+  }
+}
+
+/**
+ * Browser-based OAuth fallback for Google Sign-In.
+ * Handles both Web browser navigation and Mobile (Expo Go / Standalone) redirects with PKCE support.
+ */
+export async function signInWithGoogleOAuth() {
+  try {
+    // 1. Web Environment
+    if (Platform.OS === 'web') {
+      const redirectUrl = typeof window !== 'undefined' ? `${window.location.origin}/saved` : undefined;
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: redirectUrl,
+        },
+      });
+
+      if (error) throw error;
+      return { data, error: null };
+    }
+
+    // 2. Native Mobile Environment (iOS & Android)
+    // Linking.createURL('auth/callback') dynamically handles exp:// in Expo Go or historyapp:// in standalone
+    const redirectUrl = Linking.createURL('auth/callback');
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectUrl,
+        skipBrowserRedirect: true,
+      },
+    });
+
+    if (error) throw error;
+
+    if (data?.url) {
+      const res = await WebBrowser.openAuthSessionAsync(data.url, redirectUrl);
+      if (res.type === 'success' && res.url) {
+        const parsedUrl = new URL(res.url);
+
+        // A. PKCE flow: code exchange
+        const code = parsedUrl.searchParams.get('code');
+        if (code) {
+          const { data: sessionData, error: sessionError } = await supabase.auth.exchangeCodeForSession(code);
+          if (sessionError) throw sessionError;
+          return { data: sessionData, error: null };
+        }
+
+        // B. Implicit flow: access_token in search or hash
+        const hashParams = new URLSearchParams(parsedUrl.hash.replace(/^#/, ''));
+        const accessToken = parsedUrl.searchParams.get('access_token') || hashParams.get('access_token');
+        const refreshToken = parsedUrl.searchParams.get('refresh_token') || hashParams.get('refresh_token');
+
+        if (accessToken && refreshToken) {
+          const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (sessionError) throw sessionError;
+          return { data: sessionData, error: null };
+        }
+      }
+    }
+    return { data: null, error: 'Sign in was cancelled or incomplete' };
+  } catch (err: any) {
+    console.error('[Supabase Auth] OAuth Sign-in error:', err);
+    return { data: null, error: err.message || 'Google OAuth failed' };
+  }
+}
+
+/**
+ * Fetch profile data for a specific user ID.
+ */
+export async function fetchUserProfile(userId: string): Promise<UserProfile | null> {
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (error) {
+      console.warn('[Supabase Profile] Fetch warning:', error.message);
+      return null;
+    }
+    return data as UserProfile;
+  } catch (err) {
+    console.error('[Supabase Profile] Fetch error:', err);
+    return null;
+  }
+}
+
+/**
+ * Update user profile in Supabase `profiles` table.
+ */
+export async function updateUserProfile(
+  userId: string,
+  updates: Partial<UserProfile>
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const payload = {
+      ...updates,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = await supabase
+      .from('profiles')
+      .update(payload)
+      .eq('id', userId);
+
+    if (error) throw error;
+    return { success: true };
+  } catch (err: any) {
+    console.error('[Supabase Profile] Update error:', err);
+    return { success: false, error: err.message || 'Failed to update profile' };
+  }
+}
+
+/**
+ * Sign out current authenticated session.
+ */
+export async function signOutUser() {
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+    return { success: true };
+  } catch (err: any) {
+    console.error('[Supabase Auth] Sign out error:', err);
+    return { success: false, error: err.message };
+  }
+}

@@ -7,7 +7,7 @@ interface ReferenceContextBadgeProps {
 }
 
 export const ReferenceContextBadge = ({ text, onClear }: ReferenceContextBadgeProps) => (
-  <View className="flex-row items-center justify-between bg-surface-container rounded-lg p-2.5 mx-1 border border-outline/30 mb-1">
+  <View className="flex-row items-center justify-between bg-surface-container rounded-lg p-2.5 mx-1 border border-outline mb-1">
     <View className="flex-1 mr-2">
       <Text className="text-[10px] text-primary uppercase mb-0.5 tracking-wider font-semibold">
         Referencing Archive
@@ -16,8 +16,8 @@ export const ReferenceContextBadge = ({ text, onClear }: ReferenceContextBadgePr
         {text}
       </Text>
     </View>
-    <TouchableOpacity onPress={onClear} className="p-1.5 rounded-full bg-surface-container-high border border-outline/20">
-      <MaterialIcons name="close" size={14} color="#d1c5b4" />
+    <TouchableOpacity onPress={onClear} className="p-1.5 rounded-full bg-surface-container-high border border-outline">
+      <MaterialIcons name="close" size={14} color="var(--color-on-surface-variant)" />
     </TouchableOpacity>
   </View>
 );

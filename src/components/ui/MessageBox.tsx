@@ -33,7 +33,7 @@ export const MessageBox = ({ visible, title, message, icon, actions, onClose }: 
         >
           {icon && (
             <View className="w-14 h-14 rounded-full bg-surface-container flex items-center justify-center border border-outline/30 mb-4 shadow-sm">
-              <MaterialIcons name={icon} size={28} color="#e9c176" />
+              <MaterialIcons name={icon} size={28} color="var(--color-primary)" />
             </View>
           )}
           
@@ -54,7 +54,7 @@ export const MessageBox = ({ visible, title, message, icon, actions, onClose }: 
               if (action.style === 'primary') {
                 bgClass = "bg-primary";
                 borderClass = "border-primary";
-                textClass = "text-[#0a0a0a]";
+                textClass = "text-on-primary";
               } else if (action.style === 'destructive') {
                 bgClass = "bg-[#dc2626]";
                 borderClass = "border-[#b91c1c]";

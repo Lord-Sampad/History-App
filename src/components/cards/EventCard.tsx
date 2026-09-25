@@ -26,12 +26,12 @@ export const EventCard = React.memo(function EventCard({
 
   return (
     <Animated.View
-      className="bg-surface-container-low rounded-lg border border-[rgba(255,255,255,0.07)] overflow-hidden mb-10"
+      className="bg-surface-container-low rounded-lg border border-outline overflow-hidden mb-10"
       style={{ boxShadow: '0px 10px 30px rgba(0, 0, 0, 0.8)', elevation: 8 }}
       entering={FadeInUp.duration(400)}
     >
       {/* Category badge */}
-      <View className="px-4 pt-4 pb-3 border-b border-[rgba(255,255,255,0.06)] bg-badge-container-bg flex-row">
+      <View className="px-4 pt-4 pb-3 border-b border-outline bg-badge-container-bg flex-row">
         <View className="px-2.5 py-1 rounded bg-surface-container-high border border-primary">
           <Text
             className="text-primary text-[10px] tracking-widest"
@@ -58,7 +58,7 @@ export const EventCard = React.memo(function EventCard({
           </View>
         )}
         <LinearGradient
-          colors={['transparent', 'rgba(21, 21, 21, 0.4)', '#151515']}
+          colors={['transparent', 'rgba(21, 21, 21, 0.4)', 'var(--color-surface-container-low)']}
           locations={[0, 0.6, 1]}
           className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
         />
@@ -87,7 +87,7 @@ export const EventCard = React.memo(function EventCard({
 
         <SelectableAIText
           content={description}
-          className="text-base leading-6 text-[#d1c5b4]"
+          className="text-base leading-6 text-on-surface-variant"
           style={typography.regular}
           numberOfLines={isExpanded ? undefined : 3}
         >
@@ -106,7 +106,7 @@ export const EventCard = React.memo(function EventCard({
       </View>
 
       {/* Actions */}
-      <View className="border-t border-[rgba(255,255,255,0.07)] flex-row p-[16px] gap-[12px]">
+      <View className="border-t border-outline flex-row p-[16px] gap-[12px]">
         <TouchableOpacity
           className="flex-1 flex-row justify-center items-center bg-primary px-[16px] py-[10px] rounded-[8px] gap-[6px]"
           onPress={() => onSearchVideo && onSearchVideo(item)}

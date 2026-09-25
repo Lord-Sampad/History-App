@@ -59,7 +59,7 @@ export const AnimatedEmptyState = React.memo(function AnimatedEmptyState({
             onPress={onAction}
             className="flex-row items-center gap-1.5 bg-surface-container-high px-4 py-2.5 rounded-full border border-primary/30 self-start"
           >
-            {icon && <MaterialIcons name={icon} size={16} color="#e9c176" />}
+            {icon && <MaterialIcons name={icon} size={16} color="var(--color-primary)" />}
             <Text className="text-primary uppercase tracking-widest text-[11px] font-semibold" style={typography.semiBold}>
               {actionLabel}
             </Text>

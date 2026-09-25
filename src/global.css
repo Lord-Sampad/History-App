@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root, [data-theme="dark"] {
   --font-display:
     Spline Sans, Inter, ui-sans-serif, system-ui, sans-serif, Apple Color Emoji, Segoe UI Emoji,
     Segoe UI Symbol, Noto Color Emoji;
@@ -54,6 +54,77 @@
   --color-appbar-border: var(--color-outline-variant);
   --color-bottombar-bg: var(--color-surface-container-low);
   --color-bottombar-border: var(--color-outline-variant);
+}
+
+[data-theme="parchment"] {
+  --color-background: #f4ede0;
+  --color-surface: #ebe2d0;
+  --color-surface-container: #e2d7c1;
+  --color-surface-container-low: #eedec7;
+  --color-surface-container-high: #d8cbb2;
+  --color-surface-container-lowest: #fcf9f2;
+
+  --color-primary: #94681c;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #ecd8aa;
+  --color-on-primary-container: #3b2803;
+  --color-secondary-container: #dfcb9f;
+
+  --color-on-surface: #2b2317;
+  --color-on-surface-variant: #5c4e3b;
+  --color-on-surface-subtle: #82725d;
+
+  --color-outline: #c7b9a1;
+  --color-outline-variant: #dcd0bc;
+
+  --color-surface-container-low-border: #c7b9a1;
+  --color-badge-container-bg: var(--color-surface-container-low);
+  --color-badge-container-border: var(--color-outline-variant);
+  --color-badge-border: var(--color-outline);
+  --color-image-overlay: transparent;
+  --color-button-border: var(--color-outline);
+  --color-appbar-bg: var(--color-surface);
+  --color-appbar-border: var(--color-outline-variant);
+  --color-bottombar-bg: var(--color-surface-container-low);
+  --color-bottombar-border: var(--color-outline-variant);
+}
+
+[data-theme="light"] {
+  --color-background: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-surface-container: #f1f3f5;
+  --color-surface-container-low: #f8f9fa;
+  --color-surface-container-high: #e9ecef;
+  --color-surface-container-lowest: #ffffff;
+
+  --color-primary: #b8860b;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #fff3cd;
+  --color-on-primary-container: #533f03;
+  --color-secondary-container: #fae8b4;
+
+  --color-on-surface: #1a1a1a;
+  --color-on-surface-variant: #495057;
+  --color-on-surface-subtle: #6c757d;
+
+  --color-outline: #ced4da;
+  --color-outline-variant: #dee2e6;
+
+  --color-surface-container-low-border: #ced4da;
+  --color-badge-container-bg: var(--color-surface-container-low);
+  --color-badge-container-border: var(--color-outline-variant);
+  --color-badge-border: var(--color-outline);
+  --color-image-overlay: transparent;
+  --color-button-border: var(--color-outline);
+  --color-appbar-bg: var(--color-surface);
+  --color-appbar-border: var(--color-outline-variant);
+  --color-bottombar-bg: var(--color-surface-container-low);
+  --color-bottombar-border: var(--color-outline-variant);
+}
+
+html, body, #root {
+  background-color: var(--color-background);
+  color: var(--color-on-surface);
 }
 
 /* Custom Webkit Scrollbars for the App */

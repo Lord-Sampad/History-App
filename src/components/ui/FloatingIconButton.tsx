@@ -51,9 +51,9 @@ export const FloatingIconButton = ({
         }}
       >
         {loading ? (
-          <ActivityIndicator size="small" color="#1a1500" />
+          <ActivityIndicator size="small" color="var(--color-on-primary)" />
         ) : (
-          <MaterialIcons name={icon} size={size} color="#1a1500" />
+          <MaterialIcons name={icon} size={size} color="var(--color-on-primary)" />
         )}
       </TouchableOpacity>
     </Animated.View>

@@ -57,7 +57,7 @@ export function ImageViewer({ url, onClose }: ImageViewerProps) {
     <Modal visible={!!url} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 bg-black/95 justify-center items-center relative">
         {loading && (
-          <ActivityIndicator size="large" color="#fccf7c" style={{ position: 'absolute' }} />
+          <ActivityIndicator size="large" color="var(--color-primary)" style={{ position: 'absolute' }} />
         )}
         <ScrollView
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center' }}

@@ -14,12 +14,12 @@ export const ErrorPopup = ({ visible, title = "Temporal Anomaly", message, onClo
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 justify-center items-center px-6 bg-[rgba(0,0,0,0.8)]">
-        <View className="bg-surface-container-high rounded-2xl w-full max-w-sm p-6 border border-[#ff4444]/40 shadow-xl items-center">
-          <View className="w-14 h-14 rounded-full bg-[#3a1c1c] flex items-center justify-center border border-[#ff4444]/30 mb-4 shadow-sm">
-            <MaterialIcons name="error-outline" size={28} color="#ff6b6b" />
+        <View className="bg-surface-container-high rounded-2xl w-full max-w-sm p-6 border border-error/40 shadow-xl items-center">
+          <View className="w-14 h-14 rounded-full bg-error-container/20 flex items-center justify-center border border-error/30 mb-4 shadow-sm">
+            <MaterialIcons name="error-outline" size={28} color="var(--color-error)" />
           </View>
 
-          <Text className="text-xl text-[#ff6b6b] text-center mb-2" style={typography.serif}>
+          <Text className="text-xl text-error text-center mb-2" style={typography.serif}>
             {title}
           </Text>
 
@@ -43,9 +43,9 @@ export const ErrorPopup = ({ visible, title = "Temporal Anomaly", message, onClo
                   onClose();
                   onRetry();
                 }}
-                className={`flex-1 py-3 rounded-xl border bg-[#dc2626] border-[#b91c1c]`}
+                className={`flex-1 py-3 rounded-xl border bg-error border-error`}
               >
-                <Text className={`text-center uppercase tracking-widest text-[11px] text-white`} style={typography.semiBold}>
+                <Text className={`text-center uppercase tracking-widest text-[11px] text-on-error`} style={typography.semiBold}>
                   Retry
                 </Text>
               </TouchableOpacity>

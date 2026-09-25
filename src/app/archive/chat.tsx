@@ -168,7 +168,7 @@ export default function ArchiveChat() {
             }}
             className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
           >
-            <MaterialIcons name="arrow-back" size={20} color="#e9c176" />
+            <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />
           </TouchableOpacity>
         }
         title={
@@ -228,7 +228,6 @@ export default function ArchiveChat() {
             onChangeText={setInputText}
             onSubmit={() => sendMessage(inputText)}
             isThinking={isThinking}
-            gradientColors={['rgba(19, 19, 19, 0)', 'rgba(19, 19, 19, 0.95)', '#131313']}
             actionChips={actionChips}
             onChipPress={(chip) => setInputText(chip)}
             onAddContext={() => setIsContextModalVisible(true)}

@@ -25,20 +25,20 @@ export const ItemCard = React.memo(function ItemCard({
   return (
     <TouchableOpacity
       onPress={onPress}
-      className={`w-44 bg-surface-container-low rounded-xl p-4 border border-outline/30 flex-col justify-between shadow-sm mr-4 ${className}`}
+      className={`w-44 bg-surface-container-low rounded-xl p-4 border border-outline flex-col justify-between shadow-sm mr-4 ${className}`}
       style={{ height: 130 }}
     >
       <View className="flex-row items-start justify-between">
-        <View className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline/40">
-          <MaterialIcons name={icon} size={18} color="#e9c176" />
+        <View className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline">
+          <MaterialIcons name={icon} size={18} color="var(--color-primary)" />
         </View>
         {rightIcon && (
           onRightIconPress ? (
-            <TouchableOpacity onPress={onRightIconPress} className="p-1.5 -m-1.5 rounded-full bg-surface-container/50 border border-outline/20">
-              <MaterialIcons name={rightIcon} size={14} color="#d1c5b4" />
+            <TouchableOpacity onPress={onRightIconPress} className="p-1.5 -m-1.5 rounded-full bg-surface-container border border-outline">
+              <MaterialIcons name={rightIcon} size={14} color="var(--color-on-surface-variant)" />
             </TouchableOpacity>
           ) : (
-            <MaterialIcons name={rightIcon} size={14} color="#e9c176" style={{ opacity: 0.8 }} />
+            <MaterialIcons name={rightIcon} size={14} color="var(--color-primary)" style={{ opacity: 0.8 }} />
           )
         )}
       </View>

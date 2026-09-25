@@ -49,7 +49,7 @@ export default function ImagesSearch() {
             onPress={() => router.replace('/archive')}
             className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
           >
-            <MaterialIcons name="arrow-back" size={20} color="#e9c176" />
+            <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />
           </TouchableOpacity>
         }
       />
@@ -63,9 +63,9 @@ export default function ImagesSearch() {
           <View className="flex-row items-center gap-1.5">
             <TouchableOpacity
               onPress={() => router.replace('/archive/videos')}
-              className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline/30"
+              className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="smart-display" size={14} color="#e9c176" />
+              <MaterialIcons name="smart-display" size={14} color="var(--color-primary)" />
               <Text className="text-primary text-[11px]" style={typography.medium}>
                 Videos
               </Text>
@@ -73,9 +73,9 @@ export default function ImagesSearch() {
 
             <TouchableOpacity
               onPress={() => router.replace('/archive/map')}
-              className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline/30"
+              className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="public" size={14} color="#e9c176" />
+              <MaterialIcons name="public" size={14} color="var(--color-primary)" />
               <Text className="text-primary text-[11px]" style={typography.medium}>
                 Map
               </Text>
@@ -83,12 +83,12 @@ export default function ImagesSearch() {
           </View>
         </View>
         
-        <View className="flex-row items-center gap-2 bg-surface-container rounded-xl p-2 border border-outline/30 mb-4">
-          <MaterialIcons name="search" size={20} color="#9a8f80" className="ml-2" />
+        <View className="flex-row items-center gap-2 bg-surface-container rounded-xl p-2 border border-outline mb-4">
+          <MaterialIcons name="search" size={20} color="var(--color-on-surface-variant)" className="ml-2" />
           <TextInput
             className="flex-1 text-on-surface text-base outline-none h-10"
             placeholder="Search for historical paintings, photographs..."
-            placeholderTextColor="#9a8f80"
+            placeholderTextColor="var(--color-on-surface-subtle)"
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={performGoogleImageSearch}
@@ -96,7 +96,7 @@ export default function ImagesSearch() {
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery('')} className="p-2">
-              <MaterialIcons name="close" size={16} color="#d1c5b4" />
+              <MaterialIcons name="close" size={16} color="var(--color-on-surface-variant)" />
             </TouchableOpacity>
           )}
         </View>
@@ -111,8 +111,8 @@ export default function ImagesSearch() {
               <ActivityIndicator size="small" color="var(--color-on-primary)" />
             ) : (
               <>
-                <MaterialIcons name="image-search" size={18} color={!query.trim() ? '#9a8f80' : 'var(--color-on-primary)'} />
-                <Text className={!query.trim() ? 'text-on-surface-variant' : 'text-on-primary'} style={typography.semiBold}>
+                <MaterialIcons name="image-search" size={18} color={!query.trim() ? 'var(--color-on-surface-variant)' : 'var(--color-on-primary)'} />
+                <Text className={!query.trim() ? 'text-on-surface-variant font-medium' : 'text-on-primary font-semibold'} style={typography.semiBold}>
                   Google Images
                 </Text>
               </>
@@ -122,14 +122,14 @@ export default function ImagesSearch() {
           <TouchableOpacity 
             onPress={fetchGoogleImages}
             disabled={loading || !query.trim()}
-            className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl border border-outline/30 ${loading || !query.trim() ? 'bg-surface-container-low opacity-50' : 'bg-surface-container-high'}`}
+            className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl border border-outline ${loading || !query.trim() ? 'bg-surface-container-low opacity-50' : 'bg-surface-container-high'}`}
           >
             {loading ? (
-              <ActivityIndicator size="small" color="#e9c176" />
+              <ActivityIndicator size="small" color="var(--color-primary)" />
             ) : (
               <>
-                <MaterialIcons name="travel-explore" size={18} color="#e9c176" />
-                <Text className="text-primary" style={typography.semiBold}>
+                <MaterialIcons name="travel-explore" size={18} color="var(--color-primary)" />
+                <Text className="text-primary font-semibold" style={typography.semiBold}>
                   Wikipedia
                 </Text>
               </>

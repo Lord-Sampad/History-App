@@ -62,7 +62,7 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
   return (
     <PopupDialog visible={visible} onClose={onClose}>
       <View className="flex-row items-center justify-center mb-6 gap-2">
-        <MaterialIcons name="tune" size={24} color="#e9c176" />
+        <MaterialIcons name="tune" size={24} color="var(--color-primary)" />
         <Text className="text-xl text-primary text-center" style={typography.serif}>
           Response Tuning
         </Text>
@@ -94,8 +94,8 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
           <Switch 
             value={localSettings.fetchArtifacts} 
             onValueChange={(val) => setLocalSettings((prev: typeof localSettings) => ({ ...prev, fetchArtifacts: val }))}
-            trackColor={{ false: '#3f3f3f', true: '#e9c176' }}
-            thumbColor={localSettings.fetchArtifacts ? '#4e3700' : '#d1c5b4'}
+            trackColor={{ false: 'var(--color-outline)', true: 'var(--color-primary)' }}
+            thumbColor={localSettings.fetchArtifacts ? 'var(--color-on-primary)' : 'var(--color-on-surface-variant)'}
           />
         </View>
 
@@ -104,7 +104,7 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
             onPress={handleSave}
             className="w-full py-3 rounded-lg bg-primary border border-primary"
           >
-            <Text className="text-[#0a0a0a] text-center uppercase tracking-widest text-[11px]" style={typography.semiBold}>Save Changes</Text>
+            <Text className="text-on-primary text-center uppercase tracking-widest text-[11px]" style={typography.semiBold}>Save Changes</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

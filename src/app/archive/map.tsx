@@ -39,16 +39,16 @@ export default function HistoricalMapScreen() {
             onPress={() => router.replace('/archive')}
             className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
           >
-            <MaterialIcons name="arrow-back" size={20} color="#e9c176" />
+            <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />
           </TouchableOpacity>
         }
         rightAction={
           <View className="flex-row items-center gap-1.5">
             <TouchableOpacity
               onPress={() => router.replace('/archive/images')}
-              className="flex-row items-center gap-1 px-2 py-1 rounded-lg bg-surface-container border border-outline/30"
+              className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="photo-library" size={13} color="#e9c176" />
+              <MaterialIcons name="photo-library" size={13} color="var(--color-primary)" />
               <Text className="text-primary text-[10px]" style={typography.medium}>
                 Images
               </Text>
@@ -56,9 +56,9 @@ export default function HistoricalMapScreen() {
 
             <TouchableOpacity
               onPress={() => router.replace('/archive/videos')}
-              className="flex-row items-center gap-1 px-2 py-1 rounded-lg bg-surface-container border border-outline/30"
+              className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="smart-display" size={13} color="#e9c176" />
+              <MaterialIcons name="smart-display" size={13} color="var(--color-primary)" />
               <Text className="text-primary text-[10px]" style={typography.medium}>
                 Videos
               </Text>

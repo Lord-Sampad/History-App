@@ -1,7 +1,10 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, TouchableOpacity, Image } from 'react-native';
+import { useRouter } from 'expo-router';
+import { MaterialIcons } from '@expo/vector-icons';
 import { HistoryIcon } from '../ui/Icons';
 import { typography } from '../../constants/typography';
+import { useAuthStore } from '../../store/useAuthStore';
 
 interface TopAppBarProps {
   title: string | React.ReactNode;
@@ -9,10 +12,23 @@ interface TopAppBarProps {
   leftIcon?: React.ReactNode | null;
   rightAction?: React.ReactNode;
   containerClassName?: string;
+  hideProfileShortcut?: boolean;
 }
 
-export function TopAppBar({ title, leftIcon, rightAction, containerClassName }: TopAppBarProps) {
+export function TopAppBar({
+  title,
+  leftIcon,
+  rightAction,
+  containerClassName,
+  hideProfileShortcut = false,
+}: TopAppBarProps) {
+  const router = useRouter();
+  const { user, profile, favoriteEmpire, historicalAvatar } = useAuthStore();
   const showDefaultIcon = leftIcon === undefined;
+
+  // Retrieve avatar from Google OAuth metadata or saved user profile
+  const avatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url;
+  const hasCustomAvatar = !!avatarUrl && !avatarUrl.startsWith('historical:');
 
   return (
     <View className={containerClassName || "h-16 flex-row items-center justify-between px-4 bg-surface-container-low border-b border-outline z-40"}>
@@ -33,11 +49,36 @@ export function TopAppBar({ title, leftIcon, rightAction, containerClassName }: 
           )}
         </View>
       </View>
-      {rightAction && (
-        <View className="flex-row items-center gap-2 ml-2">
-          {rightAction}
-        </View>
-      )}
+
+      <View className="flex-row items-center gap-2 ml-2">
+        {rightAction}
+        {!hideProfileShortcut && (
+          <TouchableOpacity
+            onPress={() => router.push('/profile' as any)}
+            activeOpacity={0.75}
+            className="w-8 h-8 rounded-full items-center justify-center border ml-1 overflow-hidden"
+            style={{
+              borderColor: 'var(--color-primary)',
+              backgroundColor: 'rgba(0,0,0,0.3)',
+            }}
+          >
+            {hasCustomAvatar ? (
+              <Image
+                source={{ uri: avatarUrl }}
+                className="w-full h-full rounded-full"
+                resizeMode="cover"
+              />
+            ) : (
+              <MaterialIcons
+                name={historicalAvatar.icon}
+                size={16}
+                color="var(--color-primary)"
+              />
+            )}
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   );
 }
+
