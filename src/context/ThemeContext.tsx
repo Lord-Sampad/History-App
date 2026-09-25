@@ -14,9 +14,9 @@ export interface ThemeContextValue {
   backgroundFlag: string;
   setTheme: (theme: AppTheme) => Promise<void>;
   setEmpire: (empireId: string) => Promise<void>;
-  setEra: (era: EraPreference) => void;
-  setFontColor: (colorId: string) => void;
-  setBackgroundFlag: (flagId: string) => void;
+  setEra: (era: EraPreference) => Promise<void> | void;
+  setFontColor: (colorId: string) => Promise<void> | void;
+  setBackgroundFlag: (flagId: string) => Promise<void> | void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);

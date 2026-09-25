@@ -19,6 +19,22 @@ export interface UserProfile {
   updated_at?: string;
 }
 
+export interface UserPreferences {
+  user_id: string;
+  theme_preference: 'dark' | 'light' | 'parchment';
+  era_preference: 'antiquity' | 'medieval' | 'early_modern' | 'contemporary';
+  font_color_preference: string;
+  background_flag: string;
+  favorite_empire_id: string;
+  historical_avatar_id: string;
+  reading_pace: 'concise' | 'scholarly' | 'primary_source';
+  daily_briefing_enabled: boolean;
+  soundscape_enabled: boolean;
+  haptics_enabled: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
 const isBrowser = typeof window !== 'undefined';
 
 const ssrSafeStorage = {
@@ -187,6 +203,57 @@ export async function updateUserProfile(
   } catch (err: any) {
     console.error('[Supabase Profile] Update error:', err);
     return { success: false, error: err.message || 'Failed to update profile' };
+  }
+}
+
+/**
+ * Fetch preferences for a specific user ID from `user_preferences`.
+ */
+export async function fetchUserPreferences(userId: string): Promise<UserPreferences | null> {
+  try {
+    const { data, error } = await supabase
+      .from('user_preferences')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) {
+      console.warn('[Supabase Preferences] Fetch warning:', error.message);
+      return null;
+    }
+    return data as UserPreferences | null;
+  } catch (err) {
+    console.error('[Supabase Preferences] Fetch error:', err);
+    return null;
+  }
+}
+
+/**
+ * Upsert user preferences in Supabase `user_preferences` table.
+ * Used to keep multiple devices synchronized in real-time.
+ */
+export async function upsertUserPreferences(
+  userId: string,
+  preferences: Partial<UserPreferences>
+): Promise<{ success: boolean; data?: UserPreferences; error?: string }> {
+  try {
+    const payload = {
+      user_id: userId,
+      ...preferences,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { data, error } = await supabase
+      .from('user_preferences')
+      .upsert(payload, { onConflict: 'user_id' })
+      .select()
+      .single();
+
+    if (error) throw error;
+    return { success: true, data: data as UserPreferences };
+  } catch (err: any) {
+    console.error('[Supabase Preferences] Upsert error:', err);
+    return { success: false, error: err.message || 'Failed to update preferences' };
   }
 }
 

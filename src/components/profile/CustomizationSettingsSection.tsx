@@ -1,10 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, Switch } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography, ERA_FONTS } from '../../constants/typography';
-import { useAuthStore, EraPreference } from '../../store/useAuthStore';
-
-type ReadingPace = 'concise' | 'scholarly' | 'primary_source';
+import { useAuthStore, EraPreference, ReadingPace } from '../../store/useAuthStore';
 
 export function CustomizationSettingsSection() {
   const {
@@ -13,12 +11,15 @@ export function CustomizationSettingsSection() {
     favoriteEmpire,
     eraPreference,
     setEraPreference,
+    readingPace,
+    setReadingPace,
+    dailyBriefingEnabled,
+    setDailyBriefingEnabled,
+    soundscapeEnabled,
+    setSoundscapeEnabled,
+    hapticsEnabled,
+    setHapticsEnabled,
   } = useAuthStore();
-  
-  const [readingPace, setReadingPace] = useState<ReadingPace>('scholarly');
-  const [dailyBriefingEnabled, setDailyBriefingEnabled] = useState(true);
-  const [soundscapeEnabled, setSoundscapeEnabled] = useState(false);
-  const [hapticsEnabled, setHapticsEnabled] = useState(true);
 
   return (
     <View className="space-y-4">
