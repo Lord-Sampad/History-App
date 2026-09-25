@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useAuthStore, EraPreference } from '../store/useAuthStore';
 import { EmpireTheme } from '../constants/empires';
 import { AppTheme, ThemeColors, applyTheme, getActiveThemeColors } from '../services/themeEngine';
+import { AppBackground } from '../components/layout/AppBackground';
 
 export interface ThemeContextValue {
   theme: AppTheme;
@@ -12,8 +13,8 @@ export interface ThemeContextValue {
   era: EraPreference;
   fontColor: string;
   backgroundFlag: string;
-  setTheme: (theme: AppTheme) => Promise<void>;
-  setEmpire: (empireId: string) => Promise<void>;
+  setTheme: (theme: AppTheme) => Promise<void> | void;
+  setEmpire: (empireId: string) => Promise<void> | void;
   setEra: (era: EraPreference) => Promise<void> | void;
   setFontColor: (colorId: string) => Promise<void> | void;
   setBackgroundFlag: (flagId: string) => Promise<void> | void;
@@ -45,10 +46,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   const isDark = themePreference === 'dark';
 
-  // Synchronize CSS variables, fonts, and root dataset whenever theme, empire, font color, or era changes
+  // Synchronize CSS variables, fonts, and root dataset whenever theme, empire, font color, era, or background flag changes
   useEffect(() => {
-    applyTheme(themePreference, favoriteEmpire, fontColorPreference, eraPreference);
-  }, [themePreference, favoriteEmpire, fontColorPreference, eraPreference]);
+    applyTheme(themePreference, favoriteEmpire, fontColorPreference, eraPreference, backgroundFlag);
+  }, [themePreference, favoriteEmpire, fontColorPreference, eraPreference, backgroundFlag]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -84,6 +85,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   return (
     <ThemeContext.Provider value={value}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
+      <AppBackground />
       {children}
     </ThemeContext.Provider>
   );

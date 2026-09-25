@@ -31,7 +31,7 @@ export function TopAppBar({
   const hasCustomAvatar = !!avatarUrl && !avatarUrl.startsWith('historical:');
 
   return (
-    <View className={containerClassName || "h-16 flex-row items-center justify-between px-4 bg-surface-container-low border-b border-outline z-40"}>
+    <View className={containerClassName || "h-16 flex-row items-center justify-between px-4 bg-appbar-bg border-b border-appbar-border z-40"}>
       <View className="flex-row items-center gap-3 flex-1 min-w-0">
         {showDefaultIcon && <HistoryIcon size={22} color="var(--color-primary)" />}
         {leftIcon !== undefined && leftIcon !== null && leftIcon}

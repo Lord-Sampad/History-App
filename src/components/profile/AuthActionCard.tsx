@@ -1,6 +1,5 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
 
@@ -21,7 +20,7 @@ export function AuthActionCard() {
             color="var(--color-primary)"
           />
           <Text className="text-sm text-on-surface font-semibold">
-            {isAuthenticated ? 'Cloud Temporal Sync Active' : 'Supabase Cloud Vault'}
+            {isAuthenticated ? 'Cloud Temporal Sync Active' : 'Cloud Vault'}
           </Text>
         </View>
 

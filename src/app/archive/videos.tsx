@@ -1,6 +1,6 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   ScrollView,
@@ -22,17 +22,21 @@ import {
 
 export default function VideosSearch() {
   const router = useRouter();
-  const [query, setQuery] = useState('');
+  const params = useLocalSearchParams<{ q?: string; query?: string }>();
+  const initialQuery = (params.q || params.query || '').trim();
+  const [query, setQuery] = useState(initialQuery);
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<YouTubeVideo[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState<YouTubeVideo | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const lastExecutedQueryRef = useRef<string>('');
 
   const executeSearch = async (searchQuery: string) => {
     const trimmed = searchQuery.trim();
     if (!trimmed) return;
 
+    lastExecutedQueryRef.current = trimmed;
     setLoading(true);
     setHasSearched(true);
     setErrorMessage(null);
@@ -55,13 +59,27 @@ export default function VideosSearch() {
     setLoading(false);
   };
 
+  useEffect(() => {
+    const target = (params.q || params.query || '').trim();
+    if (target && target !== lastExecutedQueryRef.current) {
+      setQuery(target);
+      executeSearch(target);
+    }
+  }, [params.q, params.query]);
+
   return (
-    <View className="flex-1 bg-surface-container-low">
+    <View className="flex-1 bg-transparent">
       <TopAppBar
         title="VIDEO ARCHIVES"
         leftIcon={
           <TouchableOpacity
-            onPress={() => router.replace('/archive')}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/archive');
+              }
+            }}
             className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
           >
             <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />

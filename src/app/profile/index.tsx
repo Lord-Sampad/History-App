@@ -9,10 +9,11 @@ import { useAuthStore } from '../../store/useAuthStore';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { favoriteEmpire } = useAuthStore();
+  const { favoriteEmpire, backgroundFlag } = useAuthStore();
+  const hasFlag = backgroundFlag && backgroundFlag !== 'none';
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="flex-1 bg-transparent">
       <TopAppBar
         title={
           <View className="flex-col">
@@ -29,7 +30,13 @@ export default function ProfileScreen() {
         }
         leftIcon={
           <TouchableOpacity
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/');
+              }
+            }}
             activeOpacity={0.7}
             className="p-1 -ml-1 rounded"
           >

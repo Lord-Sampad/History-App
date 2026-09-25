@@ -6,13 +6,15 @@ import { AchievementsBadgeRow } from './AchievementsBadgeRow';
 import { HistoricalVaultSection } from './HistoricalVaultSection';
 import { EmpireSelectorSection } from './EmpireSelectorSection';
 import { CustomizationSettingsSection } from './CustomizationSettingsSection';
+import { SavePreferencesSection } from './SavePreferencesSection';
 import { AuthActionCard } from './AuthActionCard';
 import { HistoricalAvatarModal } from './HistoricalAvatarModal';
 import { EditProfileModal } from './EditProfileModal';
 import { useAuthStore } from '../../store/useAuthStore';
 
 export function ProfileDashboard() {
-  const { initAuth, refreshMetrics, favoriteEmpire } = useAuthStore();
+  const { initAuth, refreshMetrics, favoriteEmpire, backgroundFlag } = useAuthStore();
+  const hasFlag = backgroundFlag && backgroundFlag !== 'none';
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [avatarModalVisible, setAvatarModalVisible] = useState(false);
   const [editProfileModalVisible, setEditProfileModalVisible] = useState(false);
@@ -29,7 +31,7 @@ export function ProfileDashboard() {
 
   return (
     <ScrollView
-      className="flex-1 bg-background"
+      className="flex-1 bg-transparent"
       contentContainerStyle={{
         paddingHorizontal: 16,
         paddingTop: 16,
@@ -66,6 +68,9 @@ export function ProfileDashboard() {
 
       {/* 6. Reading Customization & Codex Settings */}
       <CustomizationSettingsSection />
+
+      {/* 7. Temporal Sync & Save/Revert Section */}
+      <SavePreferencesSection />
 
       {/* Modals */}
       <HistoricalAvatarModal

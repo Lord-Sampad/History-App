@@ -1,9 +1,6 @@
-import { Stack } from 'expo-router';
+import { Slot } from 'expo-router';
 
 export default function ProfileLayout() {
-  return (
-    <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
-      <Stack.Screen name="index" />
-    </Stack>
-  );
+  return <Slot />;
 }
+

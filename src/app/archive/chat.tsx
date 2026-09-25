@@ -153,10 +153,10 @@ export default function ArchiveChat() {
   }, [messages, collapsedMessageIds, handleFollowUp, openWikiArticle, toggleCollapse, handleToggleSave]);
 
   return (
-    <View className="flex-1 bg-surface">
+    <View className="flex-1 bg-transparent">
       {/* Header */}
       <TopAppBar
-        containerClassName="pt-4 pb-3 px-4 flex-row items-center justify-between border-b border-outline/30 bg-surface-container-low z-40"
+        containerClassName="pt-4 pb-3 px-4 flex-row items-center justify-between border-b border-appbar-border bg-appbar-bg z-40"
         leftIcon={
           <TouchableOpacity
             onPress={() => {

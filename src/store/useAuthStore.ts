@@ -33,6 +33,19 @@ export interface HistoricalRank {
 export type EraPreference = 'antiquity' | 'medieval' | 'early_modern' | 'contemporary';
 export type ReadingPace = 'concise' | 'scholarly' | 'primary_source';
 
+export interface PreferencesSnapshot {
+  favoriteEmpireId: string;
+  backgroundFlag: string;
+  themePreference: 'dark' | 'light' | 'parchment';
+  eraPreference: EraPreference;
+  fontColorPreference: string;
+  historicalAvatarId: string;
+  readingPace: ReadingPace;
+  dailyBriefingEnabled: boolean;
+  soundscapeEnabled: boolean;
+  hapticsEnabled: boolean;
+}
+
 interface AuthState {
   session: any | null;
   user: any | null;
@@ -53,21 +66,27 @@ interface AuthState {
   isLoading: boolean;
   errorNotice: string | null;
 
+  savedPreferencesSnapshot: PreferencesSnapshot | null;
+  isSavingPreferences: boolean;
+
   initAuth: () => Promise<void>;
   signInWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   signInAsGuest: () => void;
   signOut: () => Promise<void>;
   updateProfileData: (updates: Partial<UserProfile>) => Promise<boolean>;
-  setEmpire: (empireId: string) => Promise<void>;
-  setThemePreference: (theme: 'dark' | 'light' | 'parchment') => Promise<void>;
-  setEraPreference: (era: EraPreference) => Promise<void>;
-  setFontColorPreference: (colorId: string) => Promise<void>;
-  setBackgroundFlag: (flagId: string) => Promise<void>;
-  setHistoricalAvatar: (avatarId: string) => Promise<void>;
-  setReadingPace: (pace: ReadingPace) => Promise<void>;
-  setDailyBriefingEnabled: (enabled: boolean) => Promise<void>;
-  setSoundscapeEnabled: (enabled: boolean) => Promise<void>;
-  setHapticsEnabled: (enabled: boolean) => Promise<void>;
+  setEmpire: (empireId: string) => void;
+  setThemePreference: (theme: 'dark' | 'light' | 'parchment') => void;
+  setEraPreference: (era: EraPreference) => void;
+  setFontColorPreference: (colorId: string) => void;
+  setBackgroundFlag: (flagId: string) => void;
+  setHistoricalAvatar: (avatarId: string) => void;
+  setReadingPace: (pace: ReadingPace) => void;
+  setDailyBriefingEnabled: (enabled: boolean) => void;
+  setSoundscapeEnabled: (enabled: boolean) => void;
+  setHapticsEnabled: (enabled: boolean) => void;
+  savePreferencesToSupabase: () => Promise<{ success: boolean; error?: string }>;
+  revertPreferences: () => Promise<void>;
+  hasUnsavedPreferences: () => boolean;
   refreshMetrics: () => Promise<void>;
   clearError: () => void;
 }
@@ -111,51 +130,32 @@ function calculateHistoricalRank(totalActivities: number): HistoricalRank {
   }
 }
 
-let realtimePreferencesChannel: ReturnType<typeof supabase.channel> | null = null;
-
-function subscribeToUserPreferences(
-  userId: string,
-  onRemoteChange: (prefs: UserPreferences) => void
-) {
-  if (realtimePreferencesChannel) {
-    supabase.removeChannel(realtimePreferencesChannel);
-    realtimePreferencesChannel = null;
-  }
-
-  if (!userId || userId === 'guest-traveler') return;
-
+async function persistPreferencesToStorage(state: AuthState) {
   try {
-    realtimePreferencesChannel = supabase
-      .channel(`public:user_preferences:${userId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'user_preferences',
-          filter: `user_id=eq.${userId}`,
-        },
-        (payload) => {
-          if (payload.new && typeof payload.new === 'object') {
-            console.log('[Supabase Realtime] Received remote preference update:', payload.new);
-            onRemoteChange(payload.new as UserPreferences);
-          }
-        }
-      )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') {
-          console.log('[Supabase Realtime] Connected to user_preferences for cross-device sync');
-        }
-      });
+    const payload = {
+      state: {
+        user: state.user,
+        profile: state.profile,
+        favoriteEmpire: state.favoriteEmpire,
+        themePreference: state.themePreference,
+        eraPreference: state.eraPreference,
+        fontColorPreference: state.fontColorPreference,
+        backgroundFlag: state.backgroundFlag,
+        historicalAvatar: state.historicalAvatar,
+        readingPace: state.readingPace,
+        dailyBriefingEnabled: state.dailyBriefingEnabled,
+        soundscapeEnabled: state.soundscapeEnabled,
+        hapticsEnabled: state.hapticsEnabled,
+        streakDays: state.streakDays,
+        metrics: state.metrics,
+      },
+      version: 0,
+    };
+    if (typeof window !== 'undefined') {
+      await AsyncStorage.setItem('history-auth-store', JSON.stringify(payload));
+    }
   } catch (err) {
-    console.warn('[Supabase Realtime] Subscription error:', err);
-  }
-}
-
-function unsubscribeUserPreferences() {
-  if (realtimePreferencesChannel) {
-    supabase.removeChannel(realtimePreferencesChannel);
-    realtimePreferencesChannel = null;
+    console.warn('[useAuthStore] Local storage persist warning:', err);
   }
 }
 
@@ -210,7 +210,7 @@ async function syncUserData(userId: string, set: any, get: any) {
   if (!userId || userId === 'guest-traveler') return;
 
   try {
-    // 1. Fetch user profile
+    // 1. Fetch user profile from Supabase
     const remoteProfile = await fetchUserProfile(userId);
     if (remoteProfile) {
       const empire =
@@ -227,12 +227,12 @@ async function syncUserData(userId: string, set: any, get: any) {
       });
     }
 
-    // 2. Fetch user preferences (for cross-device synchronization)
+    // 2. Fetch user preferences from database on user login
     const remotePrefs = await fetchUserPreferences(userId);
     if (remotePrefs) {
       applyRemotePreferences(remotePrefs, set, get);
     } else {
-      // First time this user signs in: seed preferences table with current device choices
+      // First time this user signs in: seed preferences table in database with current device choices
       await upsertUserPreferences(userId, {
         theme_preference: get().themePreference,
         era_preference: get().eraPreference,
@@ -247,10 +247,23 @@ async function syncUserData(userId: string, set: any, get: any) {
       });
     }
 
-    // 3. Subscribe to Realtime postgres changes on user_preferences
-    subscribeToUserPreferences(userId, (prefs) => {
-      applyRemotePreferences(prefs, set, get);
-    });
+    // Record initial snapshot of saved ground-truth preferences
+    const initialSnapshot: PreferencesSnapshot = {
+      favoriteEmpireId: get().favoriteEmpire.id,
+      backgroundFlag: get().backgroundFlag,
+      themePreference: get().themePreference,
+      eraPreference: get().eraPreference,
+      fontColorPreference: get().fontColorPreference,
+      historicalAvatarId: get().historicalAvatar.id,
+      readingPace: get().readingPace,
+      dailyBriefingEnabled: get().dailyBriefingEnabled,
+      soundscapeEnabled: get().soundscapeEnabled,
+      hapticsEnabled: get().hapticsEnabled,
+    };
+    set({ savedPreferencesSnapshot: initialSnapshot });
+
+    // Update localstorage with latest fetched preferences
+    await persistPreferencesToStorage(get());
   } catch (err) {
     console.warn('[useAuthStore] syncUserData warning:', err);
   }
@@ -281,6 +294,8 @@ export const useAuthStore = create<AuthState>()(
       historicalRank: calculateHistoricalRank(48),
       isLoading: false,
       errorNotice: null,
+      savedPreferencesSnapshot: null,
+      isSavingPreferences: false,
 
       initAuth: async () => {
         try {
@@ -315,7 +330,6 @@ export const useAuthStore = create<AuthState>()(
               await syncUserData(currentSession.user.id, set, get);
               get().refreshMetrics();
             } else if (_event === 'SIGNED_OUT') {
-              unsubscribeUserPreferences();
               set({ session: null, user: null, profile: null });
             }
           });
@@ -358,7 +372,6 @@ export const useAuthStore = create<AuthState>()(
       },
 
       signInAsGuest: () => {
-        unsubscribeUserPreferences();
         const guestUser = {
           id: 'guest-traveler',
           email: 'traveler@antiquity.org',
@@ -396,7 +409,6 @@ export const useAuthStore = create<AuthState>()(
       signOut: async () => {
         try {
           set({ isLoading: true });
-          unsubscribeUserPreferences();
           await signOutUser();
           set({
             session: null,
@@ -427,93 +439,156 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      setEmpire: async (empireId) => {
+      setEmpire: (empireId: string) => {
         const empire = HISTORICAL_EMPIRES.find((e) => e.id === empireId);
         if (!empire) return;
         set({ favoriteEmpire: empire });
-
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await updateUserProfile(user.id, { favorite_empire: empire.name });
-          await upsertUserPreferences(user.id, { favorite_empire_id: empire.id });
-        }
       },
 
-      setThemePreference: async (theme) => {
+      setThemePreference: (theme: 'dark' | 'light' | 'parchment') => {
         set({ themePreference: theme });
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await updateUserProfile(user.id, { theme_preference: theme });
-          await upsertUserPreferences(user.id, { theme_preference: theme });
-        }
       },
 
-      setEraPreference: async (era: EraPreference) => {
+      setEraPreference: (era: EraPreference) => {
         set({ eraPreference: era });
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await upsertUserPreferences(user.id, { era_preference: era });
-        }
       },
 
-      setFontColorPreference: async (colorId: string) => {
+      setFontColorPreference: (colorId: string) => {
         set({ fontColorPreference: colorId });
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await upsertUserPreferences(user.id, { font_color_preference: colorId });
-        }
       },
 
-      setBackgroundFlag: async (flagId: string) => {
+      setBackgroundFlag: (flagId: string) => {
         set({ backgroundFlag: flagId });
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await upsertUserPreferences(user.id, { background_flag: flagId });
-        }
       },
 
-      setHistoricalAvatar: async (avatarId) => {
+      setHistoricalAvatar: (avatarId: string) => {
         const avatar = HISTORICAL_AVATARS.find((a) => a.id === avatarId);
         if (!avatar) return;
         set({ historicalAvatar: avatar });
-
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await updateUserProfile(user.id, { historical_avatar_id: avatarId });
-          await upsertUserPreferences(user.id, { historical_avatar_id: avatarId });
-        }
       },
 
-      setReadingPace: async (pace: ReadingPace) => {
+      setReadingPace: (pace: ReadingPace) => {
         set({ readingPace: pace });
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await upsertUserPreferences(user.id, { reading_pace: pace });
-        }
       },
 
-      setDailyBriefingEnabled: async (enabled: boolean) => {
+      setDailyBriefingEnabled: (enabled: boolean) => {
         set({ dailyBriefingEnabled: enabled });
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await upsertUserPreferences(user.id, { daily_briefing_enabled: enabled });
-        }
       },
 
-      setSoundscapeEnabled: async (enabled: boolean) => {
+      setSoundscapeEnabled: (enabled: boolean) => {
         set({ soundscapeEnabled: enabled });
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await upsertUserPreferences(user.id, { soundscape_enabled: enabled });
+      },
+
+      setHapticsEnabled: (enabled: boolean) => {
+        set({ hapticsEnabled: enabled });
+      },
+
+      savePreferencesToSupabase: async () => {
+        try {
+          set({ isSavingPreferences: true });
+          const user = get().user;
+          const {
+            favoriteEmpire,
+            backgroundFlag,
+            themePreference,
+            eraPreference,
+            fontColorPreference,
+            historicalAvatar,
+            readingPace,
+            dailyBriefingEnabled,
+            soundscapeEnabled,
+            hapticsEnabled,
+          } = get();
+
+          if (user && user.id !== 'guest-traveler') {
+            await upsertUserPreferences(user.id, {
+              theme_preference: themePreference,
+              era_preference: eraPreference,
+              font_color_preference: fontColorPreference,
+              background_flag: backgroundFlag,
+              favorite_empire_id: favoriteEmpire.id,
+              historical_avatar_id: historicalAvatar.id,
+              reading_pace: readingPace,
+              daily_briefing_enabled: dailyBriefingEnabled,
+              soundscape_enabled: soundscapeEnabled,
+              haptics_enabled: hapticsEnabled,
+            });
+
+            await updateUserProfile(user.id, {
+              favorite_empire: favoriteEmpire.name,
+              theme_preference: themePreference,
+              historical_avatar_id: historicalAvatar.id,
+            });
+          }
+
+          const newSnapshot: PreferencesSnapshot = {
+            favoriteEmpireId: favoriteEmpire.id,
+            backgroundFlag,
+            themePreference,
+            eraPreference,
+            fontColorPreference,
+            historicalAvatarId: historicalAvatar.id,
+            readingPace,
+            dailyBriefingEnabled,
+            soundscapeEnabled,
+            hapticsEnabled,
+          };
+
+          set({ savedPreferencesSnapshot: newSnapshot, isSavingPreferences: false });
+
+          // Explicitly update localstorage with saved database state
+          await persistPreferencesToStorage(get());
+
+          return { success: true };
+        } catch (err: any) {
+          console.error('[useAuthStore] savePreferencesToSupabase error:', err);
+          set({ isSavingPreferences: false });
+          return { success: false, error: err.message || 'Failed to save preferences to cloud' };
         }
       },
 
-      setHapticsEnabled: async (enabled: boolean) => {
-        set({ hapticsEnabled: enabled });
-        const user = get().user;
-        if (user && user.id !== 'guest-traveler') {
-          await upsertUserPreferences(user.id, { haptics_enabled: enabled });
-        }
+      revertPreferences: async () => {
+        const snapshot = get().savedPreferencesSnapshot;
+        if (!snapshot) return;
+
+        const empire =
+          HISTORICAL_EMPIRES.find((e) => e.id === snapshot.favoriteEmpireId) || get().favoriteEmpire;
+        const avatar =
+          HISTORICAL_AVATARS.find((a) => a.id === snapshot.historicalAvatarId) || get().historicalAvatar;
+
+        set({
+          favoriteEmpire: empire,
+          backgroundFlag: snapshot.backgroundFlag,
+          themePreference: snapshot.themePreference,
+          eraPreference: snapshot.eraPreference,
+          fontColorPreference: snapshot.fontColorPreference,
+          historicalAvatar: avatar,
+          readingPace: snapshot.readingPace,
+          dailyBriefingEnabled: snapshot.dailyBriefingEnabled,
+          soundscapeEnabled: snapshot.soundscapeEnabled,
+          hapticsEnabled: snapshot.hapticsEnabled,
+        });
+
+        // Update localstorage with reverted state
+        await persistPreferencesToStorage(get());
+      },
+
+      hasUnsavedPreferences: () => {
+        const snapshot = get().savedPreferencesSnapshot;
+        if (!snapshot) return false;
+
+        return (
+          get().favoriteEmpire.id !== snapshot.favoriteEmpireId ||
+          get().backgroundFlag !== snapshot.backgroundFlag ||
+          get().themePreference !== snapshot.themePreference ||
+          get().eraPreference !== snapshot.eraPreference ||
+          get().fontColorPreference !== snapshot.fontColorPreference ||
+          get().historicalAvatar.id !== snapshot.historicalAvatarId ||
+          get().readingPace !== snapshot.readingPace ||
+          get().dailyBriefingEnabled !== snapshot.dailyBriefingEnabled ||
+          get().soundscapeEnabled !== snapshot.soundscapeEnabled ||
+          get().hapticsEnabled !== snapshot.hapticsEnabled
+        );
       },
 
       refreshMetrics: async () => {

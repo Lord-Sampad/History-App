@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Image } from 'expo-image';
 import Animated, { FadeInUp } from 'react-native-reanimated';
+import { useRouter } from 'expo-router';
 import { EventItem } from '../../services/wikipedia';
 import { ExhibitsIcon, MuseumIcon, PlayIcon } from '../ui/Icons';
 import { typography } from '../../constants/typography';
@@ -21,8 +22,21 @@ export const EventCard = React.memo(function EventCard({
   onReadMore,
   onSearchVideo,
 }: EventCardProps) {
+  const router = useRouter();
   const [isExpanded, setIsExpanded] = useState(false);
   const description = item.extract || item.text;
+
+  const handleSearchVideo = () => {
+    if (onSearchVideo) {
+      onSearchVideo(item);
+    } else {
+      const q = item.title ? `${item.title} ${item.year || ''}`.trim() : item.text?.slice(0, 50) || '';
+      router.push({
+        pathname: '/archive/videos',
+        params: { q },
+      });
+    }
+  };
 
   return (
     <Animated.View
@@ -43,7 +57,7 @@ export const EventCard = React.memo(function EventCard({
       </View>
 
       {/* Image */}
-      <View className="aspect-[4/3] w-full relative">
+      <View className="h-48 sm:h-56 w-full relative bg-surface-container-lowest overflow-hidden">
         {item.image ? (
           <Image
             source={{ uri: item.image }}
@@ -109,7 +123,7 @@ export const EventCard = React.memo(function EventCard({
       <View className="border-t border-outline flex-row p-[16px] gap-[12px]">
         <TouchableOpacity
           className="flex-1 flex-row justify-center items-center bg-primary px-[16px] py-[10px] rounded-[8px] gap-[6px]"
-          onPress={() => onSearchVideo && onSearchVideo(item)}
+          onPress={handleSearchVideo}
         >
           <PlayIcon size={20} color="var(--color-on-primary)" />
           <Text

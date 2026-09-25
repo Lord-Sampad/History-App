@@ -30,13 +30,19 @@ export default function HistoricalMapScreen() {
   }, []);
 
   return (
-    <View className="flex-1 bg-surface-container-low">
+    <View className="flex-1 bg-transparent">
       {/* Top App Bar with back navigation */}
       <TopAppBar
         title="HISTORICAL ATLAS"
         leftIcon={
           <TouchableOpacity
-            onPress={() => router.replace('/archive')}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/archive');
+              }
+            }}
             className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
           >
             <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />

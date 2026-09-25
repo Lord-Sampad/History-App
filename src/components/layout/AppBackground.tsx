@@ -9,64 +9,64 @@ export function AppBackground() {
   const backgroundFlag = useAuthStore((s) => s.backgroundFlag);
   const { colors } = useTheme();
 
-  if (!backgroundFlag || backgroundFlag === 'none') {
-    return null;
-  }
-
-  const selectedFlag = HISTORICAL_FLAGS.find((f) => f.id === backgroundFlag);
-  if (!selectedFlag || !selectedFlag.source) {
-    return null;
-  }
-
   const isWeb = Platform.OS === 'web';
+  const hasFlag = backgroundFlag && backgroundFlag !== 'none';
+  const selectedFlag = hasFlag ? HISTORICAL_FLAGS.find((f) => f.id === backgroundFlag) : null;
 
   return (
     <View style={styles.container} pointerEvents="none">
-      {/* Background Flag Artwork */}
-      <Image
-        source={selectedFlag.source}
-        style={styles.image}
-        resizeMode="cover"
-      />
+      {/* 1. Base Theme Color Fill - guarantees theme color across the app */}
+      <View style={[styles.overlay, { backgroundColor: colors.background }]} />
 
-      {/* Atmospheric Wash Layer blending into current theme */}
-      <View
-        style={[
-          styles.overlay,
-          {
-            backgroundColor: colors.background,
-            opacity: 0.55,
-          },
-        ]}
-      />
-
-      {/* Vignette Layer: Exactly as specified by user:
-          background: radial-gradient(circle, rgba(0, 0, 0, 0) 25%, <bgcolor> 100%);
-      */}
-      {isWeb ? (
-        <View
-          style={[
-            styles.overlay,
-            {
-              // @ts-ignore: web standard radial gradient
-              backgroundImage: `radial-gradient(circle at center, rgba(0, 0, 0, 0) 25%, ${colors.background} 100%)`,
-            },
-          ]}
-        />
-      ) : (
+      {/* 2. Background Flag Artwork & Atmospheric Vignette */}
+      {selectedFlag && selectedFlag.source && (
         <>
-          <LinearGradient
-            colors={[colors.background, 'transparent', colors.background]}
-            locations={[0, 0.5, 1]}
-            style={styles.overlay}
+          <Image
+            source={selectedFlag.source}
+            style={styles.image}
+            resizeMode="cover"
           />
-          <LinearGradient
-            colors={[colors.background, 'transparent', colors.background]}
-            locations={[0, 0.5, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={[styles.overlay, { opacity: 0.6 }]}
+
+          {/* Atmospheric Wash Layer - subtle tint */}
+          <View
+            style={[
+              styles.overlay,
+              {
+                backgroundColor: colors.background,
+                opacity: 0.10,
+              },
+            ]}
           />
+
+          {/* Vignette Layer: softened with wider center clear zone to make flag artwork clear */}
+          {isWeb ? (
+            React.createElement('div', {
+              style: {
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                backgroundImage: `radial-gradient(circle at center, rgba(0, 0, 0, 0) 45%, ${colors.background} 96%)`,
+                pointerEvents: 'none',
+              },
+            })
+          ) : (
+            <>
+              <LinearGradient
+                colors={['transparent', colors.background]}
+                locations={[0.6, 1]}
+                style={styles.overlay}
+              />
+              <LinearGradient
+                colors={['transparent', colors.background]}
+                locations={[0.6, 1]}
+                start={{ x: 0.5, y: 0.5 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.overlay, { opacity: 0.5 }]}
+              />
+            </>
+          )}
         </>
       )}
     </View>
@@ -75,18 +75,23 @@ export function AppBackground() {
 
 const styles = StyleSheet.create({
   container: {
+    position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as any,
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 0,
+    overflow: 'hidden',
+  },
+  image: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    zIndex: -1,
-    overflow: 'hidden',
-  },
-  image: {
     width: '100%',
     height: '100%',
-    opacity: 0.35,
+    opacity: 0.65,
   },
   overlay: {
     position: 'absolute',

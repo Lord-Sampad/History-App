@@ -19,13 +19,13 @@
   --spacing-lg: 24px;
   --spacing-xl: 32px;
 
-  /* Core Backgrounds - Deeper, pure cinematic blacks (OLED friendly) */
+  /* Core Backgrounds - Deeper, pure cinematic blacks with glassmorphism translucency */
   --color-background: #080808;
-  --color-surface: #0a0a0a;
-  --color-surface-container: #1c1c1c;
-  --color-surface-container-low: #151515;
-  --color-surface-container-high: #2a2a2a;
-  --color-surface-container-lowest: #050505;
+  --color-surface: rgba(14, 14, 16, 0.82);
+  --color-surface-container: rgba(26, 26, 28, 0.76);
+  --color-surface-container-low: rgba(20, 20, 22, 0.78);
+  --color-surface-container-high: rgba(42, 42, 46, 0.82);
+  --color-surface-container-lowest: rgba(8, 8, 10, 0.88);
 
   /* Accents - A brighter, more elegant cinematic gold */
   --color-primary: #fccf7c;
@@ -40,29 +40,29 @@
   --color-on-surface-subtle: #737373;
 
   /* Borders & Outlines - Subtle, neutral separators */
-  --color-outline: #222222;
-  --color-outline-variant: #1a1a1a;
+  --color-outline: rgba(255, 255, 255, 0.12);
+  --color-outline-variant: rgba(255, 255, 255, 0.08);
 
   /* Component specific & Glass Effects */
-  --color-surface-container-low-border: #1a1a1a;
+  --color-surface-container-low-border: rgba(255, 255, 255, 0.10);
   --color-badge-container-bg: var(--color-surface-container-low);
   --color-badge-container-border: var(--color-outline-variant);
   --color-badge-border: var(--color-outline);
   --color-image-overlay: transparent;
   --color-button-border: var(--color-outline);
-  --color-appbar-bg: var(--color-surface);
-  --color-appbar-border: var(--color-outline-variant);
-  --color-bottombar-bg: var(--color-surface-container-low);
-  --color-bottombar-border: var(--color-outline-variant);
+  --color-appbar-bg: rgba(6, 6, 8, 0.94);
+  --color-appbar-border: rgba(255, 255, 255, 0.08);
+  --color-bottombar-bg: rgba(6, 6, 8, 0.94);
+  --color-bottombar-border: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="parchment"] {
   --color-background: #f4ede0;
-  --color-surface: #ebe2d0;
-  --color-surface-container: #e2d7c1;
-  --color-surface-container-low: #eedec7;
-  --color-surface-container-high: #d8cbb2;
-  --color-surface-container-lowest: #fcf9f2;
+  --color-surface: rgba(235, 226, 208, 0.84);
+  --color-surface-container: rgba(226, 215, 193, 0.78);
+  --color-surface-container-low: rgba(238, 222, 199, 0.82);
+  --color-surface-container-high: rgba(216, 203, 178, 0.86);
+  --color-surface-container-lowest: rgba(252, 249, 242, 0.90);
 
   --color-primary: #94681c;
   --color-on-primary: #ffffff;
@@ -74,28 +74,28 @@
   --color-on-surface-variant: #5c4e3b;
   --color-on-surface-subtle: #82725d;
 
-  --color-outline: #c7b9a1;
-  --color-outline-variant: #dcd0bc;
+  --color-outline: rgba(0, 0, 0, 0.12);
+  --color-outline-variant: rgba(0, 0, 0, 0.08);
 
-  --color-surface-container-low-border: #c7b9a1;
+  --color-surface-container-low-border: rgba(0, 0, 0, 0.10);
   --color-badge-container-bg: var(--color-surface-container-low);
   --color-badge-container-border: var(--color-outline-variant);
   --color-badge-border: var(--color-outline);
   --color-image-overlay: transparent;
   --color-button-border: var(--color-outline);
-  --color-appbar-bg: var(--color-surface);
-  --color-appbar-border: var(--color-outline-variant);
-  --color-bottombar-bg: var(--color-surface-container-low);
-  --color-bottombar-border: var(--color-outline-variant);
+  --color-appbar-bg: rgba(215, 203, 182, 0.95);
+  --color-appbar-border: rgba(0, 0, 0, 0.12);
+  --color-bottombar-bg: rgba(215, 203, 182, 0.95);
+  --color-bottombar-border: rgba(0, 0, 0, 0.12);
 }
 
 [data-theme="light"] {
   --color-background: #f8f9fa;
-  --color-surface: #ffffff;
-  --color-surface-container: #f1f3f5;
-  --color-surface-container-low: #f8f9fa;
-  --color-surface-container-high: #e9ecef;
-  --color-surface-container-lowest: #ffffff;
+  --color-surface: rgba(255, 255, 255, 0.86);
+  --color-surface-container: rgba(241, 243, 245, 0.80);
+  --color-surface-container-low: rgba(248, 249, 250, 0.84);
+  --color-surface-container-high: rgba(233, 236, 239, 0.88);
+  --color-surface-container-lowest: rgba(255, 255, 255, 0.92);
 
   --color-primary: #b8860b;
   --color-on-primary: #ffffff;
@@ -107,7 +107,7 @@
   --color-on-surface-variant: #495057;
   --color-on-surface-subtle: #6c757d;
 
-  --color-outline: #ced4da;
+  --color-outline: rgba(0, 0, 0, 0.12);
   --color-outline-variant: #dee2e6;
 
   --color-surface-container-low-border: #ced4da;
@@ -116,10 +116,10 @@
   --color-badge-border: var(--color-outline);
   --color-image-overlay: transparent;
   --color-button-border: var(--color-outline);
-  --color-appbar-bg: var(--color-surface);
-  --color-appbar-border: var(--color-outline-variant);
-  --color-bottombar-bg: var(--color-surface-container-low);
-  --color-bottombar-border: var(--color-outline-variant);
+  --color-appbar-bg: rgba(228, 231, 235, 0.96);
+  --color-appbar-border: rgba(0, 0, 0, 0.10);
+  --color-bottombar-bg: rgba(228, 231, 235, 0.96);
+  --color-bottombar-border: rgba(0, 0, 0, 0.10);
 }
 
 html, body, #root {
@@ -142,3 +142,28 @@ html, body, #root {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-on-surface-variant);
 }
+
+/* Ensure inactive Expo Router / react-native-screens tabs on Web are cleanly hidden */
+div[style*="z-index: -1"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Ensure React Navigation stack containers never render default light grey/white background */
+div[style*="background-color: rgb(242, 242, 242)"] {
+  background-color: transparent !important;
+}
+
+/* Glassmorphism backdrop-blur on all surface and panel containers */
+.bg-surface,
+.bg-surface-container,
+.bg-surface-container-low,
+.bg-surface-container-high,
+.bg-surface-container-lowest,
+.bg-appbar-bg,
+.bg-bottombar-bg {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+

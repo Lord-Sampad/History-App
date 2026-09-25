@@ -35,7 +35,7 @@ export default function ArchiveEmptyState() {
   };
 
   return (
-    <View className="flex-1 bg-surface-container-low">
+    <View className="flex-1 bg-transparent">
       <TopAppBar
         title="THE NOCTURNE ARCHIVES"
         rightAction={

@@ -6,7 +6,7 @@ import { typography } from '../constants/typography';
 
 export default function Saved() {
   return (
-    <View className="flex-1 bg-surface-container-low">
+    <View className="flex-1 bg-transparent">
       <TopAppBar title="SAVED MANUSCRIPTS" />
       <View className="flex-1 items-center justify-center p-6">
         <View className="w-16 h-16 rounded-full bg-surface-container items-center justify-center border border-outline mb-4">

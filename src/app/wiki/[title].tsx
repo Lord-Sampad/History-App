@@ -514,12 +514,26 @@ export default function WikiArticle() {
 
   return (
     <Animated.View
-      className="flex-1 bg-surface-container-low"
+      className="flex-1 bg-transparent"
       entering={SlideInRight.duration(300).springify()}
       exiting={SlideOutRight.duration(200)}
     >
       <TopAppBar
         title={title?.replace(/_/g, ' ') || 'ARTICLE'}
+        leftIcon={
+          <TouchableOpacity
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace('/wiki');
+              }
+            }}
+            className="p-1 -ml-1 rounded"
+          >
+            <MaterialIcons name="arrow-back" size={24} color="var(--color-on-surface)" />
+          </TouchableOpacity>
+        }
         rightAction={
           <View className="flex-row items-center gap-1">
             {/* Send wiki content and link as reference to AI */}
@@ -562,9 +576,9 @@ export default function WikiArticle() {
           </TouchableOpacity>
         </View>
       ) : (
-        <View className="flex-1 bg-surface-container-low relative">
+        <View className="flex-1 bg-transparent relative">
           {content && (
-            <Animated.View entering={FadeIn.duration(400)} className="flex-1 bg-surface-container-low">
+            <Animated.View entering={FadeIn.duration(400)} className="flex-1 bg-transparent">
               {Platform.OS === 'web' ? (
                 <iframe
                   ref={iframeRef}

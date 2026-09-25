@@ -34,6 +34,14 @@ export default function Index() {
     }
   }, [router]);
 
+  const handleSearchVideo = useCallback((item: EventItem) => {
+    const q = item.title ? `${item.title} ${item.year || ''}`.trim() : item.text?.slice(0, 50) || '';
+    router.push({
+      pathname: '/archive/videos',
+      params: { q },
+    });
+  }, [router]);
+
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(currentDate.month);
   const [errorVisible, setErrorVisible] = useState(false);
@@ -102,7 +110,7 @@ export default function Index() {
   }, [data]);
 
   return (
-    <View className="flex-1 bg-surface-container-low">
+    <View className="flex-1 bg-transparent">
       <TopAppBar
         title="ON THIS DAY"
         rightAction={
@@ -118,7 +126,7 @@ export default function Index() {
       />
 
       {loading ? (
-        <View className="flex-1 justify-center items-center bg-background">
+        <View className="flex-1 justify-center items-center bg-transparent">
           <ActivityIndicator size="large" color="var(--color-primary)" />
         </View>
       ) : (
@@ -192,7 +200,13 @@ export default function Index() {
           {modernEvents.length > 0 && (
             <View className="mt-4 mb-6" onLayout={(e) => { sectionYRef.current.modern = e.nativeEvent.layout.y; }}>
               {modernEvents.slice(0, 10).map((item) => (
-                <EventCard key={item.id} item={item} categoryName="Modern Event" onReadMore={handleReadMore} />
+                <EventCard
+                  key={item.id}
+                  item={item}
+                  categoryName="Modern Event"
+                  onReadMore={handleReadMore}
+                  onSearchVideo={handleSearchVideo}
+                />
               ))}
             </View>
           )}
@@ -201,7 +215,13 @@ export default function Index() {
           {medievalEvents.length > 0 && (
             <View className="mt-4 mb-6" onLayout={(e) => { sectionYRef.current.medieval = e.nativeEvent.layout.y; }}>
               {medievalEvents.slice(0, 10).map((item) => (
-                <EventCard key={item.id} item={item} categoryName="Medieval Event" onReadMore={handleReadMore} />
+                <EventCard
+                  key={item.id}
+                  item={item}
+                  categoryName="Medieval Event"
+                  onReadMore={handleReadMore}
+                  onSearchVideo={handleSearchVideo}
+                />
               ))}
             </View>
           )}
@@ -210,7 +230,13 @@ export default function Index() {
           {ancientEvents.length > 0 && (
             <View className="mt-4 mb-6" onLayout={(e) => { sectionYRef.current.ancient = e.nativeEvent.layout.y; }}>
               {ancientEvents.slice(0, 10).map((item) => (
-                <EventCard key={item.id} item={item} categoryName="Ancient Event" onReadMore={handleReadMore} />
+                <EventCard
+                  key={item.id}
+                  item={item}
+                  categoryName="Ancient Event"
+                  onReadMore={handleReadMore}
+                  onSearchVideo={handleSearchVideo}
+                />
               ))}
             </View>
           )}

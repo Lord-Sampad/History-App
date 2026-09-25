@@ -13,7 +13,6 @@ import Animated from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BottomNavBar } from '../components/layout/BottomNavBar';
 import { FloatingAIAction } from '../components/AIconn/FloatingAIAction';
-import { AppBackground } from '../components/layout/AppBackground';
 import { useAuthStore } from '../store/useAuthStore';
 import { ThemeProvider } from '../context/ThemeContext';
 
@@ -52,10 +51,12 @@ export default function TabLayout() {
 
   return (
     <ThemeProvider>
-      <AppBackground />
       <FloatingAIAction />
       <Tabs 
-        screenOptions={{ headerShown: false }}
+        screenOptions={{
+            headerShown: false,
+            sceneStyle: { backgroundColor: 'transparent' },
+          }}
         tabBar={(props) => (
           <BottomNavBar 
             activeTab={props.state.routeNames[props.state.index] as any} 

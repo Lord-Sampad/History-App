@@ -1,8 +1,7 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Switch } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { typography, ERA_FONTS } from '../../constants/typography';
-import { useAuthStore, EraPreference, ReadingPace } from '../../store/useAuthStore';
+import { Switch, Text, TouchableOpacity, View } from 'react-native';
+import { ERA_FONTS, typography } from '../../constants/typography';
+import { EraPreference, ReadingPace, useAuthStore } from '../../store/useAuthStore';
 
 export function CustomizationSettingsSection() {
   const {
@@ -41,11 +40,10 @@ export function CustomizationSettingsSection() {
           <TouchableOpacity
             onPress={() => setThemePreference('dark')}
             activeOpacity={0.8}
-            className={`flex-1 py-3 px-2 rounded-xl items-center border ${
-              themePreference === 'dark'
-                ? 'bg-primary/15 border-primary'
-                : 'bg-surface-container border-outline'
-            }`}
+            className={`flex-1 py-3 px-2 rounded-xl items-center border ${themePreference === 'dark'
+              ? 'bg-primary/15 border-primary'
+              : 'bg-surface-container border-outline'
+              }`}
           >
             <MaterialIcons
               name="dark-mode"
@@ -64,11 +62,10 @@ export function CustomizationSettingsSection() {
           <TouchableOpacity
             onPress={() => setThemePreference('parchment')}
             activeOpacity={0.8}
-            className={`flex-1 py-3 px-2 rounded-xl items-center border ${
-              themePreference === 'parchment'
-                ? 'bg-primary/15 border-primary'
-                : 'bg-surface-container border-outline'
-            }`}
+            className={`flex-1 py-3 px-2 rounded-xl items-center border ${themePreference === 'parchment'
+              ? 'bg-primary/15 border-primary'
+              : 'bg-surface-container border-outline'
+              }`}
           >
             <MaterialIcons
               name="menu-book"
@@ -87,11 +84,10 @@ export function CustomizationSettingsSection() {
           <TouchableOpacity
             onPress={() => setThemePreference('light')}
             activeOpacity={0.8}
-            className={`flex-1 py-3 px-2 rounded-xl items-center border ${
-              themePreference === 'light'
-                ? 'bg-primary/15 border-primary'
-                : 'bg-surface-container border-outline'
-            }`}
+            className={`flex-1 py-3 px-2 rounded-xl items-center border ${themePreference === 'light'
+              ? 'bg-primary/15 border-primary'
+              : 'bg-surface-container border-outline'
+              }`}
           >
             <MaterialIcons
               name="light-mode"
@@ -110,8 +106,8 @@ export function CustomizationSettingsSection() {
           {themePreference === 'parchment'
             ? 'Parchment mode mimics antique papyrus contrast for comfortable long-form archive reading.'
             : themePreference === 'dark'
-            ? 'Obsidian Dark enhances museum gallery images and low-light codex review.'
-            : 'Classical Light replicates clean museum placard marble aesthetics.'}
+              ? 'Obsidian Dark enhances museum gallery images and low-light codex review.'
+              : 'Classical Light replicates clean museum placard marble aesthetics.'}
         </Text>
       </View>
 
@@ -145,16 +141,15 @@ export function CustomizationSettingsSection() {
                 key={era.id}
                 onPress={() => setEraPreference(era.id as EraPreference)}
                 activeOpacity={0.7}
-                className={`py-2 px-3 rounded-lg border flex-grow ${
-                  isSelected
-                    ? 'bg-primary/15 border-primary'
-                    : 'bg-surface-container border-outline'
-                }`}
+                className={`py-2 px-3 rounded-lg border flex-grow ${isSelected
+                  ? 'bg-primary/15 border-primary'
+                  : 'bg-surface-container border-outline'
+                  }`}
               >
                 <View className="flex-row items-center justify-between">
                   <Text
                     className={`text-xs ${isSelected ? 'text-primary font-semibold' : 'text-on-surface font-medium'}`}
-                    style={typography.semiBold}
+                    style={{ fontFamily: era.font, fontWeight: '600' }}
                   >
                     {era.label}
                   </Text>
@@ -188,11 +183,10 @@ export function CustomizationSettingsSection() {
                 key={pace.id}
                 onPress={() => setReadingPace(pace.id as ReadingPace)}
                 activeOpacity={0.7}
-                className={`flex-1 py-2.5 px-2 rounded-lg items-center border ${
-                  isSelected
-                    ? 'bg-primary/15 border-primary'
-                    : 'bg-surface-container border-outline'
-                }`}
+                className={`flex-1 py-2.5 px-2 rounded-lg items-center border ${isSelected
+                  ? 'bg-primary/15 border-primary'
+                  : 'bg-surface-container border-outline'
+                  }`}
               >
                 <MaterialIcons
                   name={pace.icon as any}

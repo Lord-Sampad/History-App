@@ -161,7 +161,7 @@ export default function WikiSearch() {
   const showNoResults = !loading && results.length === 0 && query.trim() !== '';
 
   return (
-    <View className="flex-1 bg-surface-container-low">
+    <View className="flex-1 bg-transparent">
       <TopAppBar
         title="WIKIPEDIA SEARCH"
         rightAction={
