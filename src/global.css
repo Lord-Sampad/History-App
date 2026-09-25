@@ -57,69 +57,69 @@
 }
 
 [data-theme="parchment"] {
-  --color-background: #f4ede0;
-  --color-surface: rgba(235, 226, 208, 0.84);
-  --color-surface-container: rgba(226, 215, 193, 0.78);
-  --color-surface-container-low: rgba(238, 222, 199, 0.82);
-  --color-surface-container-high: rgba(216, 203, 178, 0.86);
-  --color-surface-container-lowest: rgba(252, 249, 242, 0.90);
+  --color-background: #fff9e9;
+  --color-surface: rgba(247, 243, 232, 0.86);
+  --color-surface-container: rgba(234, 227, 205, 0.80);
+  --color-surface-container-low: rgba(241, 235, 216, 0.84);
+  --color-surface-container-high: rgba(228, 220, 195, 0.88);
+  --color-surface-container-lowest: rgba(255, 255, 255, 0.92);
 
-  --color-primary: #94681c;
+  --color-primary: #882c15;
   --color-on-primary: #ffffff;
-  --color-primary-container: #ecd8aa;
-  --color-on-primary-container: #3b2803;
-  --color-secondary-container: #dfcb9f;
+  --color-primary-container: #a8432a;
+  --color-on-primary-container: #ffd8ce;
+  --color-secondary-container: #fdc16d;
 
-  --color-on-surface: #2b2317;
-  --color-on-surface-variant: #5c4e3b;
-  --color-on-surface-subtle: #82725d;
+  --color-on-surface: #1e1c10;
+  --color-on-surface-variant: #57423d;
+  --color-on-surface-subtle: #8f8270;
 
-  --color-outline: rgba(0, 0, 0, 0.12);
-  --color-outline-variant: rgba(0, 0, 0, 0.08);
+  --color-outline: rgba(68, 60, 51, 0.16);
+  --color-outline-variant: rgba(68, 60, 51, 0.10);
 
-  --color-surface-container-low-border: rgba(0, 0, 0, 0.10);
+  --color-surface-container-low-border: rgba(68, 60, 51, 0.12);
   --color-badge-container-bg: var(--color-surface-container-low);
   --color-badge-container-border: var(--color-outline-variant);
   --color-badge-border: var(--color-outline);
   --color-image-overlay: transparent;
   --color-button-border: var(--color-outline);
-  --color-appbar-bg: rgba(215, 203, 182, 0.95);
-  --color-appbar-border: rgba(0, 0, 0, 0.12);
-  --color-bottombar-bg: rgba(215, 203, 182, 0.95);
-  --color-bottombar-border: rgba(0, 0, 0, 0.12);
+  --color-appbar-bg: rgba(234, 227, 205, 0.95);
+  --color-appbar-border: rgba(68, 60, 51, 0.12);
+  --color-bottombar-bg: rgba(234, 227, 205, 0.95);
+  --color-bottombar-border: rgba(68, 60, 51, 0.12);
 }
 
 [data-theme="light"] {
-  --color-background: #f8f9fa;
-  --color-surface: rgba(255, 255, 255, 0.86);
-  --color-surface-container: rgba(241, 243, 245, 0.80);
-  --color-surface-container-low: rgba(248, 249, 250, 0.84);
-  --color-surface-container-high: rgba(233, 236, 239, 0.88);
+  --color-background: #fbf9f8;
+  --color-surface: rgba(250, 249, 246, 0.86);
+  --color-surface-container: rgba(237, 232, 223, 0.80);
+  --color-surface-container-low: rgba(245, 242, 235, 0.84);
+  --color-surface-container-high: rgba(230, 224, 213, 0.88);
   --color-surface-container-lowest: rgba(255, 255, 255, 0.92);
 
-  --color-primary: #b8860b;
+  --color-primary: #785910;
   --color-on-primary: #ffffff;
-  --color-primary-container: #fff3cd;
-  --color-on-primary-container: #533f03;
-  --color-secondary-container: #fae8b4;
+  --color-primary-container: #b38e42;
+  --color-on-primary-container: #3b2900;
+  --color-secondary-container: #fed488;
 
-  --color-on-surface: #1a1a1a;
-  --color-on-surface-variant: #495057;
-  --color-on-surface-subtle: #6c757d;
+  --color-on-surface: #1b1c1c;
+  --color-on-surface-variant: #4e4638;
+  --color-on-surface-subtle: #5c5c5c;
 
-  --color-outline: rgba(0, 0, 0, 0.12);
-  --color-outline-variant: #dee2e6;
+  --color-outline: rgba(26, 26, 26, 0.14);
+  --color-outline-variant: rgba(26, 26, 26, 0.08);
 
-  --color-surface-container-low-border: #ced4da;
+  --color-surface-container-low-border: rgba(26, 26, 26, 0.10);
   --color-badge-container-bg: var(--color-surface-container-low);
   --color-badge-container-border: var(--color-outline-variant);
   --color-badge-border: var(--color-outline);
   --color-image-overlay: transparent;
   --color-button-border: var(--color-outline);
-  --color-appbar-bg: rgba(228, 231, 235, 0.96);
-  --color-appbar-border: rgba(0, 0, 0, 0.10);
-  --color-bottombar-bg: rgba(228, 231, 235, 0.96);
-  --color-bottombar-border: rgba(0, 0, 0, 0.10);
+  --color-appbar-bg: rgba(245, 242, 235, 0.96);
+  --color-appbar-border: rgba(26, 26, 26, 0.10);
+  --color-bottombar-bg: rgba(245, 242, 235, 0.96);
+  --color-bottombar-border: rgba(26, 26, 26, 0.10);
 }
 
 html, body, #root {
