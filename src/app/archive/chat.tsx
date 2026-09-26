@@ -158,7 +158,9 @@ export default function ArchiveChat() {
       <TopAppBar
         containerClassName="pt-4 pb-3 px-4 flex-row items-center justify-between border-b border-appbar-border bg-appbar-bg z-40"
         leftIcon={
-          <TouchableOpacity
+          <IconButton
+            icon="arrow-back"
+            color="var(--color-primary)"
             onPress={() => {
               if (router.canGoBack()) {
                 router.back();
@@ -166,10 +168,7 @@ export default function ArchiveChat() {
                 router.replace('/archive');
               }
             }}
-            className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
-          >
-            <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />
-          </TouchableOpacity>
+          />
         }
         title={
           <View>

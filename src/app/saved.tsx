@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -12,14 +12,16 @@ export default function Saved() {
   const boards = useBoardStore((s) => s.boards);
   const createNewBoard = useBoardStore((s) => s.createNewBoard);
 
-  const boardList = Object.values(boards).sort(
-    (a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt)
-  );
+  const boardList = useMemo(() => {
+    return Object.values(boards).sort(
+      (a, b) => (b.updatedAt || b.createdAt) - (a.updatedAt || a.createdAt)
+    );
+  }, [boards]);
 
-  const handleCreateNewBoard = () => {
+  const handleCreateNewBoard = useCallback(() => {
     const newId = createNewBoard();
     router.push(`/board/${newId}` as any);
-  };
+  }, [createNewBoard, router]);
 
   return (
     <View className="flex-1 bg-transparent">

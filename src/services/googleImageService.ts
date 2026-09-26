@@ -1,8 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MuseumPainting } from './museumApis';
 
-// In-memory query cache: 10-minute TTL
+// In-memory query cache: 30-minute TTL
 const googleImageCache = new Map<string, { timestamp: number; data: MuseumPainting[] }>();
-const CACHE_TTL_MS = 10 * 60 * 1000;
+const STORAGE_CACHE_PREFIX = '@google_images_cache_';
+const CACHE_TTL_MS = 30 * 60 * 1000;
 
 function cleanImageTitle(rawTitle: string): string {
   return rawTitle
@@ -23,9 +25,25 @@ export const scrapeGoogleImages = async (query: string): Promise<MuseumPainting[
   if (!trimmed) return [];
 
   const cacheKey = trimmed.toLowerCase();
+  
+  // 1. Instant in-memory check
   const cached = googleImageCache.get(cacheKey);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
     return cached.data;
+  }
+
+  // 2. Persistent disk storage check
+  try {
+    const diskData = await AsyncStorage.getItem(`${STORAGE_CACHE_PREFIX}${cacheKey}`);
+    if (diskData) {
+      const parsed = JSON.parse(diskData);
+      if (Date.now() - parsed.timestamp < CACHE_TTL_MS) {
+        googleImageCache.set(cacheKey, { timestamp: parsed.timestamp, data: parsed.data });
+        return parsed.data;
+      }
+    }
+  } catch (err) {
+    console.warn('Error reading Google Image cache:', err);
   }
 
   try {
@@ -95,7 +113,12 @@ export const scrapeGoogleImages = async (query: string): Promise<MuseumPainting[
     }
 
     if (results.length > 0) {
-      googleImageCache.set(cacheKey, { timestamp: Date.now(), data: results });
+      const now = Date.now();
+      googleImageCache.set(cacheKey, { timestamp: now, data: results });
+      AsyncStorage.setItem(
+        `${STORAGE_CACHE_PREFIX}${cacheKey}`,
+        JSON.stringify({ timestamp: now, data: results })
+      ).catch(() => {});
     }
 
     return results;

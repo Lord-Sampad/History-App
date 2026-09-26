@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { VaultMediaItem } from '../../types/vault';
@@ -28,7 +29,9 @@ export const VaultMediaCard = React.memo(function VaultMediaCard({
         <Image
           source={{ uri: item.uri }}
           className="w-full h-full"
-          resizeMode="cover"
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={200}
         />
 
         {/* Media Type Badge (Top Left) */}

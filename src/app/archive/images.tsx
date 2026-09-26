@@ -12,6 +12,7 @@ import { AnimatedEmptyState as EmptyState } from '../../components/states/Animat
 import { SearchingLoadingState } from '../../components/states/SearchingLoadingState';
 import { ImageViewer } from '../../components/media/ImageViewer';
 import { ImageCard } from '../../components/cards/ImageCard';
+import { IconButton } from '../../components/ui/IconButton';
 
 export default function ImagesSearch() {
   const router = useRouter();
@@ -46,7 +47,9 @@ export default function ImagesSearch() {
       <TopAppBar
         title="PICTURE ARCHIVES"
         leftIcon={
-          <TouchableOpacity
+          <IconButton
+            icon="arrow-back"
+            color="var(--color-primary)"
             onPress={() => {
               if (router.canGoBack()) {
                 router.back();
@@ -54,10 +57,7 @@ export default function ImagesSearch() {
                 router.replace('/archive');
               }
             }}
-            className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
-          >
-            <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />
-          </TouchableOpacity>
+          />
         }
       />
 

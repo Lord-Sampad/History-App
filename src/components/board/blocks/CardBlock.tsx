@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, Image } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity } from 'react-native';
+import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useBoardStore } from '../../../store/useBoardStore';
@@ -76,7 +77,13 @@ export const CardBlock = React.memo(function CardBlock({
             onPress={() => setIsViewingImage(true)}
             className="w-full h-44 rounded-lg overflow-hidden bg-surface-container-high mb-2 relative"
           >
-            <Image source={{ uri: imageUri }} className="w-full h-full" resizeMode="cover" />
+            <Image
+              source={{ uri: imageUri }}
+              className="w-full h-full"
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              transition={200}
+            />
             <View className="absolute bottom-2 right-2 p-1 rounded-full bg-black/60 border border-white/20">
               <MaterialIcons name="zoom-in" size={16} color="#fbf0d9" />
             </View>
@@ -170,7 +177,13 @@ export const CardBlock = React.memo(function CardBlock({
         <View className="space-y-2">
           {imageUri ? (
             <View className="relative w-full h-36 rounded-lg overflow-hidden bg-surface-container-high border border-outline">
-              <Image source={{ uri: imageUri }} className="w-full h-full" resizeMode="cover" />
+              <Image
+                source={{ uri: imageUri }}
+                className="w-full h-full"
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                transition={200}
+              />
               <TouchableOpacity
                 onPress={() => updateBlock(id, { imageUri: '' })}
                 className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/60 items-center justify-center border border-white/20"

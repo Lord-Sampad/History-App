@@ -1,7 +1,8 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { Image } from 'expo-image';
 import { typography } from '../../constants/typography';
 import { Vault } from '../../types/vault';
 
@@ -30,7 +31,9 @@ export const VaultCard = React.memo(function VaultCard({
           <Image
             source={{ uri: vault.coverImage }}
             className="w-full h-full"
-            resizeMode="cover"
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={200}
           />
         ) : (
           <View className="w-full h-full items-center justify-center bg-surface-container">

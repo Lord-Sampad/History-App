@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
@@ -55,54 +55,36 @@ export function ExhibitScreenContent() {
     });
   }, [media, searchQuery, selectedCategory]);
 
-  const handleOpenVault = (vaultId: string) => {
+  const handleOpenVault = useCallback((vaultId: string) => {
     setSelectedVaultId(vaultId);
-  };
+  }, []);
 
-  const handleSelectMediaCard = (item: VaultMediaItem) => {
+  const handleSelectMediaCard = useCallback((item: VaultMediaItem) => {
     setViewingImageUrl(item.uri);
-  };
+  }, []);
 
-  // If a vault is selected, display the vault's items as cards
-  if (selectedVaultId) {
-    return (
-      <View className="flex-1 bg-transparent">
+  const handleOpenImport = useCallback((vId: string) => {
+    setImportingVaultId(vId);
+  }, []);
+
+  const handleEditCover = useCallback((vId: string) => {
+    setEditingCoverVaultId(vId);
+  }, []);
+
+  return (
+    <View className="flex-1 bg-transparent">
+      {selectedVaultId ? (
         <VaultDetailView
           vaultId={selectedVaultId}
           onBack={() => setSelectedVaultId(null)}
           onSelectMedia={handleSelectMediaCard}
-          onOpenImport={(vId) => setImportingVaultId(vId)}
-          onEditCover={(vId) => setEditingCoverVaultId(vId)}
+          onOpenImport={handleOpenImport}
+          onEditCover={handleEditCover}
         />
-
-        {/* Edit Cover Modal */}
-        <EditCoverModal
-          visible={editingCoverVaultId !== null}
-          vaultId={editingCoverVaultId}
-          onClose={() => setEditingCoverVaultId(null)}
-        />
-
-        {/* Import Media (Gallery or Download Link) Modal */}
-        <ImportMediaModal
-          visible={importingVaultId !== null}
-          vaultId={importingVaultId}
-          onClose={() => setImportingVaultId(null)}
-        />
-
-        {/* Full Image Viewer (when image card is clicked) */}
-        <ImageViewer
-          url={viewingImageUrl}
-          showDownload={false}
-          onClose={() => setViewingImageUrl(null)}
-        />
-      </View>
-    );
-  }
-
-  return (
-    <View className="flex-1 bg-transparent">
-      {/* Top Header */}
-      <ExhibitTopBar onCreateVaultPress={() => setIsCreateModalOpen(true)} />
+      ) : (
+        <>
+          {/* Top Header */}
+          <ExhibitTopBar onCreateVaultPress={() => setIsCreateModalOpen(true)} />
 
       {/* Main Scrollable Canvas */}
       <ScrollView
@@ -210,6 +192,8 @@ export function ExhibitScreenContent() {
           </Text>
         </View>
       </ScrollView>
+      </>
+      )}
 
       {/* Create Vault Modal */}
       <CreateVaultModal

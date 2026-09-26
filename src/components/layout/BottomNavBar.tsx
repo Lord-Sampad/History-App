@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { ArchiveIcon, ExhibitsIcon, HistoryIcon, SavedIcon, WikiIcon } from '../ui/Icons';
 import { typography } from '../../constants/typography';
@@ -25,15 +25,19 @@ const NavTab = React.memo(function NavTab({
 }: {
   tab: typeof tabs[0];
   isActive: boolean;
-  onPress: () => void;
+  onPress: (id: Tab) => void;
 }) {
+  const handlePress = useCallback(() => {
+    onPress(tab.id);
+  }, [onPress, tab.id]);
+
   const color = isActive ? 'var(--color-primary)' : 'var(--color-on-surface-variant)';
   const { IconComponent } = tab;
 
   return (
     <TouchableOpacity
       className="items-center justify-center py-2 min-w-[64px] relative"
-      onPress={onPress}
+      onPress={handlePress}
       accessibilityRole="tab"
       accessibilityState={{ selected: isActive }}
     >
@@ -54,7 +58,7 @@ const NavTab = React.memo(function NavTab({
   );
 });
 
-export function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProps) {
+export const BottomNavBar = React.memo(function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProps) {
   return (
     <View className="flex-row bg-bottombar-bg border-t border-bottombar-border justify-around items-center absolute bottom-0 left-0 right-0 pb-2 pt-1">
       {tabs.map((tab) => {
@@ -66,10 +70,10 @@ export function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProps) {
             key={tab.id}
             tab={tab}
             isActive={isSelected}
-            onPress={() => onTabPress(tab.id)}
+            onPress={onTabPress}
           />
         );
       })}
     </View>
   );
-}
+});

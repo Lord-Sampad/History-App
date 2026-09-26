@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { VideoCard } from '../../components/cards/VideoCard';
 import { TopAppBar } from '../../components/layout/TopAppBar';
+import { IconButton } from '../../components/ui/IconButton';
 import { VideoPlayerModal } from '../../components/media/VideoPlayerModal';
 import { AnimatedEmptyState as EmptyState } from '../../components/states/AnimatedEmptyState';
 import { SearchingLoadingState } from '../../components/states/SearchingLoadingState';
@@ -72,7 +73,9 @@ export default function VideosSearch() {
       <TopAppBar
         title="VIDEO ARCHIVES"
         leftIcon={
-          <TouchableOpacity
+          <IconButton
+            icon="arrow-back"
+            color="var(--color-primary)"
             onPress={() => {
               if (router.canGoBack()) {
                 router.back();
@@ -80,10 +83,7 @@ export default function VideosSearch() {
                 router.replace('/archive');
               }
             }}
-            className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
-          >
-            <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />
-          </TouchableOpacity>
+          />
         }
       />
 

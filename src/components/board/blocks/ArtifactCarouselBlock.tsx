@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Image, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput } from 'react-native';
+import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
@@ -71,7 +72,9 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
                 <Image
                   source={{ uri: art.image }}
                   className="w-full h-full"
-                  resizeMode="cover"
+                  contentFit="cover"
+                  cachePolicy="memory-disk"
+                  transition={200}
                 />
                 <View className="absolute top-2 right-2 px-2 py-0.5 rounded bg-surface-container-lowest/80 border border-primary/20">
                   <Text className="text-[10px] text-primary font-semibold" style={typography.medium}>

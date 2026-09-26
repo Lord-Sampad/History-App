@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useBoardStore } from '../../store/useBoardStore';
 import { typography } from '../../constants/typography';
 import { useTheme } from '../../context/ThemeContext';
+import { IconButton } from '../ui/IconButton';
 
 interface BoardHeaderProps {
   onOpenAddModal?: () => void;
@@ -114,14 +115,11 @@ export const BoardHeader = React.memo(function BoardHeader({
       style={{ backgroundColor: colors.background }}
     >
       {/* Back Button */}
-      <TouchableOpacity
+      <IconButton
+        icon="arrow-back"
+        color="var(--color-primary)"
         onPress={handleBack}
-        className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
-        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        accessibilityLabel="Go back"
-      >
-        <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />
-      </TouchableOpacity>
+      />
 
       {/* Middle Status Indicator */}
       <View className="items-center">

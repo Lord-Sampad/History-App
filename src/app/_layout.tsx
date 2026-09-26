@@ -5,7 +5,7 @@ import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_
 import { Cinzel_400Regular, Cinzel_600SemiBold, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
 import { MedievalSharp_400Regular } from '@expo-google-fonts/medievalsharp';
 import { EBGaramond_400Regular, EBGaramond_500Medium, EBGaramond_600SemiBold, EBGaramond_700Bold } from '@expo-google-fonts/eb-garamond';
-import { useEffect } from 'react';
+import React, { useEffect, useCallback } from 'react';
 import '../global.css';
 
 import { cssInterop } from 'nativewind';
@@ -20,6 +20,42 @@ cssInterop(Animated.View, { className: 'style' });
 cssInterop(LinearGradient, { className: 'style' });
 
 SplashScreen.preventAutoHideAsync();
+
+function AppTabBar({ state, navigation }: any) {
+  const router = useRouter();
+
+  const handleTabPress = useCallback((tab: string) => {
+    const currentRoute = state.routeNames[state.index];
+    const isFocused =
+      currentRoute === tab || (tab === 'exhibits' && currentRoute === 'index');
+    const event = navigation.emit({
+      type: 'tabPress',
+      target: state.routes.find((r: any) => r.name === tab)?.key,
+      canPreventDefault: true,
+    });
+
+    if (!event.defaultPrevented) {
+      if (isFocused) {
+        // Reset stack to its root if tapping the active tab
+        if (tab === 'archive') router.replace('/archive');
+        else if (tab === 'wiki') router.replace('/wiki');
+        else if (tab === 'index') router.replace('/');
+        else if (tab === 'today') router.replace('/today' as any);
+        else if (tab === 'exhibits') router.replace('/exhibits');
+        else if (tab === 'saved') router.replace('/saved');
+      } else {
+        navigation.navigate(tab);
+      }
+    }
+  }, [state, navigation, router]);
+
+  return (
+    <BottomNavBar
+      activeTab={state.routeNames[state.index] as any}
+      onTabPress={handleTabPress as any}
+    />
+  );
+}
 
 export default function TabLayout() {
   const router = useRouter();
@@ -57,35 +93,7 @@ export default function TabLayout() {
             headerShown: false,
             sceneStyle: { backgroundColor: 'transparent' },
           }}
-        tabBar={(props) => (
-          <BottomNavBar 
-            activeTab={props.state.routeNames[props.state.index] as any} 
-            onTabPress={(tab) => {
-              const currentRoute = props.state.routeNames[props.state.index];
-              const isFocused =
-                currentRoute === tab || (tab === 'exhibits' && currentRoute === 'index');
-              const event = props.navigation.emit({
-                type: 'tabPress',
-                target: props.state.routes.find((r) => r.name === tab)?.key,
-                canPreventDefault: true,
-              });
-
-              if (!event.defaultPrevented) {
-                if (isFocused) {
-                  // Reset stack to its root if tapping the active tab
-                  if (tab === 'archive') router.replace('/archive');
-                  else if (tab === 'wiki') router.replace('/wiki');
-                  else if (tab === 'index') router.replace('/');
-                  else if (tab === 'today') router.replace('/today' as any);
-                  else if (tab === 'exhibits') router.replace('/exhibits');
-                  else if (tab === 'saved') router.replace('/saved');
-                } else {
-                  props.navigation.navigate(tab);
-                }
-              }
-            }} 
-          />
-        )}
+        tabBar={(props) => <AppTabBar {...props} />}
       >
         <Tabs.Screen name="today" />
         <Tabs.Screen name="archive" />

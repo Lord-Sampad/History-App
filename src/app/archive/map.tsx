@@ -6,6 +6,7 @@ import { TopAppBar } from '../../components/layout/TopAppBar';
 import { HistoricalMapView, HistoricalMapViewRef } from '../../components/map/HistoricalMapView';
 import { ImageViewer } from '../../components/media/ImageViewer';
 import { FloatingIconButton } from '../../components/ui/FloatingIconButton';
+import { IconButton } from '../../components/ui/IconButton';
 import { typography } from '../../constants/typography';
 
 export default function HistoricalMapScreen() {
@@ -35,7 +36,9 @@ export default function HistoricalMapScreen() {
       <TopAppBar
         title="HISTORICAL ATLAS"
         leftIcon={
-          <TouchableOpacity
+          <IconButton
+            icon="arrow-back"
+            color="var(--color-primary)"
             onPress={() => {
               if (router.canGoBack()) {
                 router.back();
@@ -43,10 +46,7 @@ export default function HistoricalMapScreen() {
                 router.replace('/archive');
               }
             }}
-            className="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center border border-outline"
-          >
-            <MaterialIcons name="arrow-back" size={20} color="var(--color-primary)" />
-          </TouchableOpacity>
+          />
         }
         rightAction={
           <View className="flex-row items-center gap-1.5">

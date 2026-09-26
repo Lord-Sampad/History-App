@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,7 +15,7 @@ interface VaultDetailViewProps {
   onEditCover: (vaultId: string) => void;
 }
 
-export function VaultDetailView({
+export const VaultDetailView = React.memo(function VaultDetailView({
   vaultId,
   onBack,
   onSelectMedia,
@@ -51,9 +51,9 @@ export function VaultDetailView({
     );
   }
 
-  const handleDeleteItem = (mediaId: string) => {
+  const handleDeleteItem = useCallback((mediaId: string) => {
     removeMediaFromVault(vaultId, mediaId);
-  };
+  }, [vaultId, removeMediaFromVault]);
 
   return (
     <View className="flex-1 bg-transparent">
@@ -224,4 +224,4 @@ export function VaultDetailView({
       </ScrollView>
     </View>
   );
-}
+});

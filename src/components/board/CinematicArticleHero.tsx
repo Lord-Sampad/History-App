@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Image, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, Platform, TouchableOpacity } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
@@ -37,7 +38,9 @@ export function CinematicArticleHero({
             <Image
               source={{ uri: coverImage }}
               className="w-full h-full"
-              resizeMode="cover"
+              contentFit="cover"
+              cachePolicy="memory-disk"
+              transition={300}
             />
             <View className="absolute top-4 right-4 z-20 p-1.5 rounded-full bg-black/60 border border-white/20">
               <MaterialIcons name="zoom-in" size={18} color="#fbf0d9" />
