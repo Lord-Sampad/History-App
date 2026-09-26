@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -20,6 +20,15 @@ export const BoardHeader = React.memo(function BoardHeader({
   const unlockPresentation = useBoardStore((s) => s.unlockPresentation);
   const saveCurrentBoard = useBoardStore((s) => s.saveCurrentBoard);
 
+  const [savedFeedback, setSavedFeedback] = useState(false);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
   const isCompleted = currentBoard.isCompleted;
 
   const handleBack = () => {
@@ -29,6 +38,15 @@ export const BoardHeader = React.memo(function BoardHeader({
     } else {
       router.replace('/saved');
     }
+  };
+
+  const handleSave = () => {
+    saveCurrentBoard();
+    setSavedFeedback(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      setSavedFeedback(false);
+    }, 1800);
   };
 
   const handleToggleMode = () => {
@@ -115,12 +133,36 @@ export const BoardHeader = React.memo(function BoardHeader({
         </Text>
       </View>
 
-      {/* Action Buttons */}
-      <View className="flex-row items-center gap-1.5">
+      {/* Action Buttons: Save & Publish */}
+      <View className="flex-row items-center gap-2">
+        <TouchableOpacity
+          onPress={handleSave}
+          activeOpacity={0.8}
+          className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-lg border ${
+            savedFeedback
+              ? 'bg-emerald-600/20 border-emerald-500/60'
+              : 'bg-surface-container border-outline/50'
+          }`}
+          accessibilityLabel="Save board state"
+        >
+          <MaterialIcons
+            name={savedFeedback ? 'check' : 'save'}
+            size={16}
+            color={savedFeedback ? '#10b981' : 'var(--color-primary)'}
+          />
+          <Text
+            className={`text-xs font-semibold ${
+              savedFeedback ? 'text-emerald-400' : 'text-primary'
+            }`}
+          >
+            {savedFeedback ? 'Saved' : 'Save'}
+          </Text>
+        </TouchableOpacity>
+
         <TouchableOpacity
           onPress={handleToggleMode}
           activeOpacity={0.8}
-          className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-primary border-primary"
+          className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-primary border-primary shadow-sm"
         >
           <MaterialIcons name="publish" size={15} color="var(--color-on-primary)" />
           <Text className="text-xs font-semibold text-on-primary">
