@@ -15,7 +15,7 @@ import { VaultDetailView } from './VaultDetailView';
 import { CreateVaultModal } from './CreateVaultModal';
 import { EditCoverModal } from './EditCoverModal';
 import { ImportMediaModal } from './ImportMediaModal';
-import { VaultOneByOneViewer } from './VaultOneByOneViewer';
+import { ImageViewer } from '../media/ImageViewer';
 
 export function ExhibitScreenContent() {
   const vaults = useVaultStore((s) => s.vaults);
@@ -30,8 +30,7 @@ export function ExhibitScreenContent() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingCoverVaultId, setEditingCoverVaultId] = useState<string | null>(null);
   const [importingVaultId, setImportingVaultId] = useState<string | null>(null);
-  const [activeViewingVaultId, setActiveViewingVaultId] = useState<string | null>(null);
-  const [viewingMediaId, setViewingMediaId] = useState<string | null>(null);
+  const [viewingImageUrl, setViewingImageUrl] = useState<string | null>(null);
 
   const vaultList = useMemo(() => {
     return Object.values(vaults).sort(
@@ -61,8 +60,7 @@ export function ExhibitScreenContent() {
   };
 
   const handleSelectMediaCard = (item: VaultMediaItem) => {
-    setActiveViewingVaultId(item.vaultId);
-    setViewingMediaId(item.id);
+    setViewingImageUrl(item.uri);
   };
 
   // If a vault is selected, display the vault's items as cards
@@ -91,16 +89,10 @@ export function ExhibitScreenContent() {
           onClose={() => setImportingVaultId(null)}
         />
 
-        {/* One-by-One Individual Image Viewer (when image card is clicked) */}
-        <VaultOneByOneViewer
-          visible={activeViewingVaultId !== null}
-          vaultId={activeViewingVaultId}
-          initialMediaId={viewingMediaId}
-          onClose={() => {
-            setActiveViewingVaultId(null);
-            setViewingMediaId(null);
-          }}
-          onOpenImport={(vId) => setImportingVaultId(vId)}
+        {/* Full Image Viewer (when image card is clicked) */}
+        <ImageViewer
+          url={viewingImageUrl}
+          onClose={() => setViewingImageUrl(null)}
         />
       </View>
     );
@@ -155,30 +147,19 @@ export function ExhibitScreenContent() {
         </View>
 
         {/* Vaults & Galleries Section Header */}
-        <View className="flex-row items-center justify-between mb-4">
-          <View>
-            <Text
-              className="text-primary text-[10px] uppercase tracking-widest font-semibold"
-              style={typography.semiBold}
-            >
-              Personalized Archives
-            </Text>
-            <Text className="text-xl font-bold text-on-surface" style={typography.serif}>
-              Curated Galleries & Vaults
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            onPress={() => setIsCreateModalOpen(true)}
-            activeOpacity={0.8}
-            className="px-3.5 py-2 rounded-xl bg-primary flex-row items-center gap-1.5 shadow-md"
+        <View className="mb-4">
+          <Text
+            className="text-primary text-[10px] uppercase tracking-widest font-semibold"
+            style={typography.semiBold}
           >
-            <MaterialIcons name="add" size={16} color="var(--color-on-primary)" />
-            <Text className="text-xs font-bold text-on-primary">Create Vault</Text>
-          </TouchableOpacity>
+            Personalized Archives
+          </Text>
+          <Text className="text-xl font-bold text-on-surface" style={typography.serif}>
+            Curated Galleries & Vaults
+          </Text>
         </View>
 
-        {/* Vaults Grid */}
+        {/* Vaults Grid or Empty State */}
         {vaultList.length > 0 ? (
           <View>
             {vaultList.map((vault) => (
@@ -191,19 +172,25 @@ export function ExhibitScreenContent() {
             ))}
           </View>
         ) : (
-          <View className="items-center justify-center p-8 bg-surface-container-low rounded-2xl border border-outline my-4">
-            <MaterialIcons name="inventory-2" size={36} color="var(--color-primary)" />
-            <Text className="text-base font-semibold text-on-surface mt-2" style={typography.serif}>
+          <View className="items-center justify-center p-8 bg-surface-container-low rounded-2xl border border-dashed border-outline/50 my-2">
+            <View className="w-14 h-14 rounded-2xl bg-surface-container items-center justify-center border border-outline/40 mb-3 shadow-inner">
+              <MaterialIcons name="inventory-2" size={28} color="var(--color-primary)" />
+            </View>
+            <Text className="text-base font-semibold text-on-surface text-center" style={typography.serif}>
               No Vaults Created Yet
             </Text>
-            <Text className="text-xs text-on-surface-variant text-center mt-1 mb-4">
-              Tap Create Vault to organize pictures, reels, and video archives.
+            <Text className="text-xs text-on-surface-variant text-center mt-1.5 mb-5 max-w-xs leading-relaxed">
+              Organize your historical images, scrolls, reels, and video archives into custom curated vaults.
             </Text>
             <TouchableOpacity
               onPress={() => setIsCreateModalOpen(true)}
-              className="px-4 py-2 rounded-xl bg-primary"
+              activeOpacity={0.8}
+              className="px-5 py-2.5 rounded-xl bg-primary flex-row items-center gap-2 shadow-md"
             >
-              <Text className="text-xs font-bold text-on-primary">Create Your First Vault</Text>
+              <MaterialIcons name="add" size={18} color="var(--color-on-primary)" />
+              <Text className="text-xs font-bold text-on-primary uppercase tracking-wider">
+                Create Your First Vault
+              </Text>
             </TouchableOpacity>
           </View>
         )}
@@ -247,16 +234,10 @@ export function ExhibitScreenContent() {
         onClose={() => setImportingVaultId(null)}
       />
 
-      {/* One-by-One Individual Image Viewer (when searching or viewing) */}
-      <VaultOneByOneViewer
-        visible={activeViewingVaultId !== null}
-        vaultId={activeViewingVaultId}
-        initialMediaId={viewingMediaId}
-        onClose={() => {
-          setActiveViewingVaultId(null);
-          setViewingMediaId(null);
-        }}
-        onOpenImport={(vId) => setImportingVaultId(vId)}
+      {/* Full Image Viewer (when searching or viewing) */}
+      <ImageViewer
+        url={viewingImageUrl}
+        onClose={() => setViewingImageUrl(null)}
       />
     </View>
   );

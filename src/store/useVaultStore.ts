@@ -30,125 +30,11 @@ interface VaultStoreState {
   removeMediaFromVault: (vaultId: string, mediaId: string) => void;
 }
 
-const INITIAL_MEDIA: Record<string, VaultMediaItem> = {
-  'BRONZE-8041': {
-    id: 'BRONZE-8041',
-    vaultId: 'vault-hellenistic',
-    uri: 'https://images.unsplash.com/photo-1544967082-d9d25d867d66?auto=format&fit=crop&w=800&q=80',
-    type: 'image',
-    source: 'curated',
-    addedAt: 1710400000000,
-  },
-  'HELMET-102': {
-    id: 'HELMET-102',
-    vaultId: 'vault-hellenistic',
-    uri: 'https://images.unsplash.com/photo-1599839575945-a9e5af0c3fa5?auto=format&fit=crop&w=800&q=80',
-    type: 'image',
-    source: 'curated',
-    addedAt: 1710400100000,
-  },
-  'STATUE-504': {
-    id: 'STATUE-504',
-    vaultId: 'vault-hellenistic',
-    uri: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=800&q=80',
-    type: 'image',
-    source: 'curated',
-    addedAt: 1710400200000,
-  },
-  'MAP-150CE': {
-    id: 'MAP-150CE',
-    vaultId: 'vault-roman-warfare',
-    uri: 'https://images.unsplash.com/photo-1524850011238-e3d235c7d4c9?auto=format&fit=crop&w=800&q=80',
-    type: 'image',
-    source: 'curated',
-    addedAt: 1710400300000,
-  },
-  'TACTICA-44BCE': {
-    id: 'TACTICA-44BCE',
-    vaultId: 'vault-roman-warfare',
-    uri: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=80',
-    type: 'image',
-    source: 'curated',
-    addedAt: 1710400400000,
-  },
-  'PAPYRUS-018': {
-    id: 'PAPYRUS-018',
-    vaultId: 'vault-byzantine',
-    uri: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80',
-    type: 'image',
-    source: 'curated',
-    addedAt: 1710400500000,
-  },
-  'ACTIUM-31BCE': {
-    id: 'ACTIUM-31BCE',
-    vaultId: 'vault-actium',
-    uri: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
-    type: 'video',
-    source: 'curated',
-    addedAt: 1710400600000,
-  },
-};
-
-const INITIAL_VAULTS: Record<string, Vault> = {
-  'vault-hellenistic': {
-    id: 'vault-hellenistic',
-    name: 'Hellenistic Bronze & Statuary',
-    description: 'Lost-wax cast masterpieces, armory & temple bronzes',
-    coverImage:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDaz_W1CTubHeT3dx9U_WvWR2_Fw-0PvYnf2QVgLwRW2pnOQf8wS35-CILE2mVnRo73FOiEunbY2oW-165me_NmMBSswnJjiqgd9WVfite-Ig9ofwYV7GHdpIXrjwk7fTvteO5Ny0VAafPZUPBGV-7Zdm0wVE27vm05CmgvPqBOw1rBGf89CRZ2nBhtlfI94Enko9wJWUJJ-ozxCcof5sZUb-x2ShvGgMXgM3sJTIWsvUG4CMrjkjVk',
-    coverType: 'curated',
-    badge: 'Private Archive',
-    category: 'paintings',
-    mediaIds: ['BRONZE-8041', 'HELMET-102', 'STATUE-504'],
-    createdAt: 1710300000000,
-    updatedAt: 1710400200000,
-  },
-  'vault-roman-warfare': {
-    id: 'vault-roman-warfare',
-    name: 'Imperial Roman Warfare & Cartography',
-    description: 'Siege engines, battle charts of Alesia & frontier forts',
-    coverImage:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDrQnYM--FwRPwDRmcp_4fex9CscXk6QORBcZhgA9DDWjYd8smD9LVvq0SSr9D93XrXEwdNe1tDraTKxpT0wgNH5VF5NvgRguT3-VVt4QwQF2T034wiegya37PBPMAiwfdFPdoNvjekYnhOHkSMTIC_c_zdxTPGf1kA4twYMs4nDnJO7eVKVV0_ZjmiaDFLV_81EFNpBC4gwPXHm6giIGtg9QyCtMj0gf-SfS5m9P5wrgk08CwOK4pU',
-    coverType: 'curated',
-    badge: 'Shared Wing',
-    category: 'paintings',
-    mediaIds: ['MAP-150CE', 'TACTICA-44BCE'],
-    createdAt: 1710310000000,
-    updatedAt: 1710400400000,
-  },
-  'vault-byzantine': {
-    id: 'vault-byzantine',
-    name: 'Byzantine Restorations & Fresco',
-    description: 'Fresco leaf, charred carbonized papyrus scrolls',
-    coverImage:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDcuSTCqSYt7cC5v71AUy84_rOW5D8OQSRcDJoqFTXeCjAEaVZbi9Vj_uDEneN6IUDp2oeLi-jUDzYwlVc3y0SjViKT-bocBjos4d1habi--bQSmUBkmW_mmcBr12qpK1_x4yjDdJrFtsb4PI7Ufxz0o6nzejcisKWmvLY8Vu8dO2EJ2VlBVFjg4BRtlg2RFBnPU0o28aofyKpwXPS_AlG55TbUJy2OwHDsfFBlV7bwx9emMdVXJnWn',
-    coverType: 'curated',
-    badge: 'Private',
-    category: 'paintings',
-    mediaIds: ['PAPYRUS-018'],
-    createdAt: 1710320000000,
-    updatedAt: 1710400500000,
-  },
-  'vault-actium': {
-    id: 'vault-actium',
-    name: 'Naval Engagements & Triremes',
-    description: 'Dramatic naval battles and maritime engineering',
-    coverImage:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAFTZm0Frxga6DhQXQ86r7ureStYRaRz6U_HLAtnToOTM4a6MoFZL1Fv6o2zVgmVZfrwwcRvlWyNbPsLqkdJRjIpxnUpsUxr9vdhf5njDERmBtTUF67oOTIUCpRPJW8VFY2oGIIXKLOvqdhVZ0OQpVNHkGbLX0zdM4AsoIF3eHfBDDJjKOx4PJ91gjH9uFxj5nldQ39ye9bkq2wVM2A4S2miYrjutOqpLY7D1AbvgHAEQZl-44UZYAI',
-    coverType: 'curated',
-    badge: 'Shared',
-    category: 'videos',
-    mediaIds: ['ACTIUM-31BCE'],
-    createdAt: 1710330000000,
-    updatedAt: 1710400600000,
-  },
-};
-
 export const useVaultStore = create<VaultStoreState>()(
   persist(
     (set, get) => ({
-      vaults: INITIAL_VAULTS,
-      media: INITIAL_MEDIA,
+      vaults: {},
+      media: {},
       selectedCategory: 'all',
       searchQuery: '',
 
@@ -318,6 +204,54 @@ export const useVaultStore = create<VaultStoreState>()(
     {
       name: 'vaults-exhibits-store',
       storage: createJSONStorage(() => AsyncStorage),
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const mockVaultIds = [
+          'vault-hellenistic',
+          'vault-roman-warfare',
+          'vault-byzantine',
+          'vault-actium',
+        ];
+        const mockMediaIds = [
+          'BRONZE-8041',
+          'HELMET-102',
+          'STATUE-504',
+          'MAP-150CE',
+          'TACTICA-44BCE',
+          'PAPYRUS-018',
+          'ACTIUM-31BCE',
+        ];
+
+        let hasMock = false;
+        if (state.vaults) {
+          for (const id of mockVaultIds) {
+            if (state.vaults[id]) {
+              hasMock = true;
+              break;
+            }
+          }
+        }
+        if (!hasMock && state.media) {
+          for (const id of mockMediaIds) {
+            if (state.media[id]) {
+              hasMock = true;
+              break;
+            }
+          }
+        }
+
+        if (hasMock) {
+          const cleanVaults = { ...(state.vaults || {}) };
+          for (const id of mockVaultIds) {
+            delete cleanVaults[id];
+          }
+          const cleanMedia = { ...(state.media || {}) };
+          for (const id of mockMediaIds) {
+            delete cleanMedia[id];
+          }
+          useVaultStore.setState({ vaults: cleanVaults, media: cleanMedia });
+        }
+      },
     }
   )
 );
