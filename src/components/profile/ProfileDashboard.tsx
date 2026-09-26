@@ -1,16 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, RefreshControl } from 'react-native';
-import { typography } from '../../constants/typography';
-import { ProfileHeroCard } from './ProfileHeroCard';
-import { AchievementsBadgeRow } from './AchievementsBadgeRow';
-import { HistoricalVaultSection } from './HistoricalVaultSection';
-import { EmpireSelectorSection } from './EmpireSelectorSection';
-import { CustomizationSettingsSection } from './CustomizationSettingsSection';
-import { SavePreferencesSection } from './SavePreferencesSection';
-import { AuthActionCard } from './AuthActionCard';
-import { HistoricalAvatarModal } from './HistoricalAvatarModal';
-import { EditProfileModal } from './EditProfileModal';
+import { useEffect, useState } from 'react';
+import { RefreshControl, ScrollView } from 'react-native';
 import { useAuthStore } from '../../store/useAuthStore';
+import { AchievementsBadgeRow } from './AchievementsBadgeRow';
+import { AuthActionCard } from './AuthActionCard';
+import { CustomizationSettingsSection } from './CustomizationSettingsSection';
+import { EditProfileModal } from './EditProfileModal';
+import { EmpireSelectorSection } from './EmpireSelectorSection';
+import { HistoricalAvatarModal } from './HistoricalAvatarModal';
+import { ProfileHeroCard } from './ProfileHeroCard';
+import { SavePreferencesSection } from './SavePreferencesSection';
 
 export function ProfileDashboard() {
   const { initAuth, refreshMetrics, favoriteEmpire, backgroundFlag } = useAuthStore();
@@ -60,10 +58,7 @@ export function ProfileDashboard() {
       {/* 3. Achievements & Personality Codices Row */}
       <AchievementsBadgeRow />
 
-      {/* 4. My Historical Vault & Saved Manuscripts */}
-      <HistoricalVaultSection />
-
-      {/* 5. Allegiance & Empire Theme Selector */}
+      {/* 4. Allegiance & Empire Theme Selector */}
       <EmpireSelectorSection />
 
       {/* 6. Reading Customization & Codex Settings */}

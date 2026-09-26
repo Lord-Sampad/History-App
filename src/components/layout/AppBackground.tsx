@@ -27,18 +27,18 @@ export function AppBackground() {
             resizeMode="cover"
           />
 
-          {/* Atmospheric Wash Layer - subtle tint */}
+          {/* Atmospheric Wash Layer - deeper tint for contrast */}
           <View
             style={[
               styles.overlay,
               {
                 backgroundColor: colors.background,
-                opacity: 0.10,
+                opacity: 0.18,
               },
             ]}
           />
 
-          {/* Vignette Layer: softened with wider center clear zone to make flag artwork clear */}
+          {/* Vignette Layer: Strong atmospheric vignette fading sharply to the background edges */}
           {isWeb ? (
             React.createElement('div', {
               style: {
@@ -47,7 +47,7 @@ export function AppBackground() {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                backgroundImage: `radial-gradient(circle at center, rgba(0, 0, 0, 0) 45%, ${colors.background} 96%)`,
+                backgroundImage: `radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0.5) 55%, ${colors.background} 85%)`,
                 pointerEvents: 'none',
               },
             })
@@ -55,15 +55,15 @@ export function AppBackground() {
             <>
               <LinearGradient
                 colors={['transparent', colors.background]}
-                locations={[0.6, 1]}
+                locations={[0.25, 0.85]}
                 style={styles.overlay}
               />
               <LinearGradient
                 colors={['transparent', colors.background]}
-                locations={[0.6, 1]}
+                locations={[0.3, 0.9]}
                 start={{ x: 0.5, y: 0.5 }}
                 end={{ x: 1, y: 1 }}
-                style={[styles.overlay, { opacity: 0.5 }]}
+                style={[styles.overlay, { opacity: 0.7 }]}
               />
             </>
           )}

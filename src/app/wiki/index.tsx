@@ -1,8 +1,8 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { GoogleGenAI, Schema, Type } from '@google/genai';
 import { useNetInfo } from '@react-native-community/netinfo';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { useState, useCallback } from 'react';
 import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { CompactCard } from '../../components/cards/CompactCard';
 import { PopupDialog } from '../../components/ui/PopupDialog';
@@ -60,6 +60,14 @@ export default function WikiSearch() {
   const [errorMessage, setErrorMessage] = useState('');
   const router = useRouter();
   const recentPages = useWikiStore((state) => state.recentPages);
+  const savedArticles = useWikiStore((state) => state.savedArticles);
+  const loadSavedArticles = useWikiStore((state) => state.loadSavedArticles);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadSavedArticles();
+    }, [loadSavedArticles])
+  );
 
   const netInfo = useNetInfo();
   const isConnected = netInfo.isConnected ?? true;
@@ -232,11 +240,45 @@ export default function WikiSearch() {
               />
             )}
             {showEmptyIdle && (
-              <AnimatedEmptyState
-                title="Awaiting Inquiry"
-                description="Enter a historical subject, figure, or era into the search field to retrieve detailed records from the archives."
-                source={require('../../../assets/images/wiki_idle.jpg')}
-              />
+              savedArticles.length > 0 ? (
+                <View className="mb-4">
+                  <View className="flex-row items-center justify-between mb-3 px-1">
+                    <View className="flex-row items-center gap-2">
+                      <MaterialIcons name="bookmark" size={18} color="var(--color-primary)" />
+                      <Text className="text-xs uppercase tracking-wider text-primary font-semibold">
+                        Saved Codices ({savedArticles.length})
+                      </Text>
+                    </View>
+                  </View>
+
+                  {savedArticles.map((article, index) => {
+                    const item: EventItem = {
+                      id: `saved-wiki-${article.title}-${index}`,
+                      year: new Date(article.savedAt).getFullYear() || 0,
+                      title: article.title.replace(/_/g, ' '),
+                      text: article.snippet || `Archived codex for ${article.title.replace(/_/g, ' ')}. Tap to open and study the full record.`,
+                      extract: article.snippet || null,
+                      image: null,
+                      type: 'event',
+                    };
+
+                    return (
+                      <CompactCard
+                        key={`${article.title}-${index}`}
+                        item={item}
+                        onReadMore={() => handleOpenArticle({ title: article.title } as any)}
+                        buttonText="Read"
+                      />
+                    );
+                  })}
+                </View>
+              ) : (
+                <AnimatedEmptyState
+                  title="Awaiting Inquiry"
+                  description="Enter a historical subject, figure, or era into the search field to retrieve detailed records from the archives."
+                  source={require('../../../assets/images/wiki_idle.jpg')}
+                />
+              )
             )}
           </ScrollView>
         )}

@@ -74,7 +74,8 @@ export default function TabLayout() {
                   if (tab === 'archive') router.replace('/archive');
                   else if (tab === 'wiki') router.replace('/wiki');
                   else if (tab === 'index') router.replace('/');
-                  else if (tab === 'exhibits') router.replace('/exhibits');
+                  else if (tab === 'today') router.replace('/today' as any);
+                  else if (tab === 'exhibits') router.replace('/');
                   else if (tab === 'saved') router.replace('/saved');
                 } else {
                   props.navigation.navigate(tab);
@@ -85,10 +86,11 @@ export default function TabLayout() {
         )}
       >
         <Tabs.Screen name="index" />
+        <Tabs.Screen name="today" />
         <Tabs.Screen name="archive" />
-        <Tabs.Screen name="exhibits" />
         <Tabs.Screen name="wiki" />
         <Tabs.Screen name="saved" />
+        <Tabs.Screen name="exhibits" options={{ href: null }} />
       </Tabs>
     </ThemeProvider>
   );

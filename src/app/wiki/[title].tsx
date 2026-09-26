@@ -246,13 +246,16 @@ export default function WikiArticle() {
 
   const addArticleToCache = useWikiStore((state) => state.addArticleToCache);
   const getArticleFromCache = useWikiStore((state) => state.getArticleFromCache);
+  const savedArticles = useWikiStore((state) => state.savedArticles);
+  const saveArticle = useWikiStore((state) => state.saveArticle);
+  const unsaveArticle = useWikiStore((state) => state.unsaveArticle);
   const setSelectedTextForAI = useUIStore((state) => state.setSelectedTextForAI);
   const startNewSession = useChatStore((state) => state.startNewSession);
 
   const [content, setContent] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isSaved, setIsSaved] = useState(false);
+  const isSaved = useMemo(() => savedArticles.some((a) => a.title === title), [savedArticles, title]);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [toc, setToc] = useState<any[]>([]);
   const [showToc, setShowToc] = useState(false);
@@ -270,28 +273,6 @@ export default function WikiArticle() {
     const fetchArticle = async () => {
       setLoading(true);
       setError(null);
-
-      // Check local storage for saved state
-      try {
-        const metaStr = await AsyncStorage.getItem('savedWikiArticles_meta');
-        if (metaStr) {
-          const metaList = JSON.parse(metaStr);
-          if (metaList.some((a: any) => a.title === title)) {
-            setIsSaved(true);
-          }
-        } else {
-          // Legacy check
-          const savedArticlesStr = await AsyncStorage.getItem('savedWikiArticles');
-          if (savedArticlesStr) {
-            const savedArticles = JSON.parse(savedArticlesStr);
-            if (savedArticles.some((a: any) => a.title === title)) {
-              setIsSaved(true);
-            }
-          }
-        }
-      } catch (e) {
-        console.error('Failed to read local storage', e);
-      }
 
       // Check in-memory cache first
       const cached = getArticleFromCache(title);
@@ -472,40 +453,12 @@ export default function WikiArticle() {
   };
 
   const handleSave = async () => {
-    if (!title || !content) return;
+    if (!title) return;
     try {
-      const metaStr = await AsyncStorage.getItem('savedWikiArticles_meta');
-      let metaList: { title: string; savedAt: number }[] = [];
-      if (metaStr) {
-        metaList = JSON.parse(metaStr);
-      } else {
-        // Migrate legacy savedWikiArticles if any
-        const legacyStr = await AsyncStorage.getItem('savedWikiArticles');
-        if (legacyStr) {
-          try {
-            const legacy = JSON.parse(legacyStr);
-            if (Array.isArray(legacy)) {
-              metaList = legacy.map((a: any) => ({ title: a.title, savedAt: a.savedAt || Date.now() }));
-            }
-          } catch {}
-        }
-      }
-
       if (isSaved) {
-        // Unsave logic
-        metaList = metaList.filter(a => a.title !== title);
-        await AsyncStorage.setItem('savedWikiArticles_meta', JSON.stringify(metaList));
-        await AsyncStorage.removeItem(`@wiki_article_content_${title}`);
-        setIsSaved(false);
+        await unsaveArticle(title);
       } else {
-        // Save logic
-        const exists = metaList.find(a => a.title === title);
-        if (!exists) {
-          metaList.push({ title, savedAt: Date.now() });
-          await AsyncStorage.setItem('savedWikiArticles_meta', JSON.stringify(metaList));
-          await AsyncStorage.setItem(`@wiki_article_content_${title}`, content);
-          setIsSaved(true);
-        }
+        await saveArticle(title, content || undefined);
       }
     } catch (e) {
       console.error('Failed to toggle save article', e);
