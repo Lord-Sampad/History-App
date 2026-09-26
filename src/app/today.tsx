@@ -10,6 +10,7 @@ import { SectionHeader } from '../components/layout/SectionHeader';
 import { AnimatedEmptyState } from '../components/states/AnimatedEmptyState';
 import { ErrorPopup } from '../components/states/ErrorPopup';
 import { TopAppBar } from '../components/layout/TopAppBar';
+import { ImageViewer } from '../components/media/ImageViewer';
 import { typography } from '../constants/typography';
 import { EventItem, getOnThisDay, OnThisDayData } from '../services/wikipedia';
 import { deduplicate } from '../utils/deduplicate';
@@ -22,6 +23,7 @@ export default function TodayScreen() {
   const [data, setData] = useState<OnThisDayData | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState({ month: new Date().getMonth() + 1, day: new Date().getDate() });
+  const [viewingImage, setViewingImage] = useState<{ url: string; title?: string | null } | null>(null);
 
   const scrollViewRef = useRef<ScrollView>(null);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -41,6 +43,10 @@ export default function TodayScreen() {
       params: { q },
     });
   }, [router]);
+
+  const handleImagePress = useCallback((url: string, title?: string | null) => {
+    setViewingImage({ url, title });
+  }, []);
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(currentDate.month);
@@ -206,6 +212,7 @@ export default function TodayScreen() {
                   categoryName="Modern Event"
                   onReadMore={handleReadMore}
                   onSearchVideo={handleSearchVideo}
+                  onImagePress={handleImagePress}
                 />
               ))}
             </View>
@@ -221,6 +228,7 @@ export default function TodayScreen() {
                   categoryName="Medieval Event"
                   onReadMore={handleReadMore}
                   onSearchVideo={handleSearchVideo}
+                  onImagePress={handleImagePress}
                 />
               ))}
             </View>
@@ -236,6 +244,7 @@ export default function TodayScreen() {
                   categoryName="Ancient Event"
                   onReadMore={handleReadMore}
                   onSearchVideo={handleSearchVideo}
+                  onImagePress={handleImagePress}
                 />
               ))}
             </View>
@@ -331,6 +340,14 @@ export default function TodayScreen() {
         message={errorMessage}
         onClose={() => setErrorVisible(false)}
         onRetry={() => fetchData(currentDate.month, currentDate.day)}
+      />
+
+      {/* Fullscreen Image Viewer with Download Button */}
+      <ImageViewer
+        url={viewingImage?.url ?? null}
+        title={viewingImage?.title}
+        showDownload={true}
+        onClose={() => setViewingImage(null)}
       />
     </View>
   );

@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { ImageViewer } from '../../media/ImageViewer';
 
 interface ImageBlockProps {
   id: string;
@@ -21,6 +22,7 @@ export const ImageBlock = React.memo(function ImageBlock({
   const caption = content.caption || '';
   const [isUrlModal, setIsUrlModal] = useState(false);
   const [tempUrl, setTempUrl] = useState(uri);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
 
   const handlePickImage = async () => {
     try {
@@ -56,13 +58,21 @@ export const ImageBlock = React.memo(function ImageBlock({
     if (!uri) return null;
     return (
       <View className="my-4">
-        <View className="w-full h-56 sm:h-72 rounded-xl overflow-hidden bg-surface-container-high border border-outline/30 shadow-md">
+        <TouchableOpacity
+          onPress={() => setIsViewerOpen(true)}
+          activeOpacity={0.9}
+          className="w-full h-56 sm:h-72 rounded-xl overflow-hidden bg-surface-container-high border border-outline/30 shadow-md relative"
+          accessibilityLabel={`View ${caption || 'artwork'}`}
+        >
           <Image
             source={{ uri }}
             className="w-full h-full"
             resizeMode="cover"
           />
-        </View>
+          <View className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 items-center justify-center border border-white/20">
+            <MaterialIcons name="zoom-in" size={18} color="#ffffff" />
+          </View>
+        </TouchableOpacity>
         {caption ? (
           <Text
             className="text-xs text-on-surface-variant text-center mt-2 italic"
@@ -71,6 +81,13 @@ export const ImageBlock = React.memo(function ImageBlock({
             {caption}
           </Text>
         ) : null}
+
+        <ImageViewer
+          url={isViewerOpen ? uri : null}
+          title={caption || 'Archival Artwork'}
+          showDownload={true}
+          onClose={() => setIsViewerOpen(false)}
+        />
       </View>
     );
   }

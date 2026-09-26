@@ -8,6 +8,7 @@ import { AnimatedSaveButton } from '../ui/AnimatedSaveButton';
 import { SectionLabel } from '../layout/SectionLabel';
 import * as Clipboard from 'expo-clipboard';
 import { SelectableAIText } from '../AIconn/SelectableAIText';
+import { ImageViewer } from '../media/ImageViewer';
 
 interface Props {
   message: IChatMessage;
@@ -22,6 +23,7 @@ interface Props {
 export const ChatMessage = memo(function ChatMessage({ message, onFollowUp, onWikiPress, isCollapsed, onToggleCollapse, isHidden, onToggleSave }: Props) {
   const isUser = message.role === 'user';
   const [copied, setCopied] = useState(false);
+  const [viewingArtifact, setViewingArtifact] = useState(false);
 
   const { userText, referenceContext } = useMemo(() => {
     if (!isUser) return { userText: message.content, referenceContext: null };
@@ -152,19 +154,35 @@ export const ChatMessage = memo(function ChatMessage({ message, onFollowUp, onWi
           </SelectableAIText>
 
           {message.artifact && (
-            <View className="bg-surface-container rounded-lg border border-outline overflow-hidden mt-2">
-              <Image
-                source={{ uri: message.artifact.primaryImageSmall }}
-                className="w-full h-48"
-                contentFit="cover"
-                transition={250}
-                cachePolicy="memory-disk"
+            <>
+              <TouchableOpacity
+                activeOpacity={0.88}
+                onPress={() => setViewingArtifact(true)}
+                className="bg-surface-container rounded-lg border border-outline overflow-hidden mt-2 relative"
+              >
+                <Image
+                  source={{ uri: message.artifact.primaryImageSmall }}
+                  className="w-full h-48"
+                  contentFit="cover"
+                  transition={250}
+                  cachePolicy="memory-disk"
+                />
+                <View className="absolute top-2 right-2 p-1 rounded-full bg-black/60 border border-white/20">
+                  <MaterialIcons name="zoom-in" size={16} color="#fbf0d9" />
+                </View>
+                <View className="p-3 bg-surface-container-high border-t border-outline">
+                  <Text className="text-on-surface font-semibold" style={typography.semiBold}>{message.artifact.title}</Text>
+                  <Text className="text-on-surface-variant text-xs mt-1" style={typography.regular}>{message.artifact.objectDate}</Text>
+                </View>
+              </TouchableOpacity>
+
+              <ImageViewer
+                url={viewingArtifact ? (message.artifact?.primaryImageSmall ?? null) : null}
+                title={message.artifact?.title}
+                showDownload={true}
+                onClose={() => setViewingArtifact(false)}
               />
-              <View className="p-3 bg-surface-container-high border-t border-outline">
-                <Text className="text-on-surface font-semibold" style={typography.semiBold}>{message.artifact.title}</Text>
-                <Text className="text-on-surface-variant text-xs mt-1" style={typography.regular}>{message.artifact.objectDate}</Text>
-              </View>
-            </View>
+            </>
           )}
 
           {message.wiki_references && message.wiki_references.length > 0 && (

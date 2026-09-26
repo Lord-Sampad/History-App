@@ -6,14 +6,14 @@ import { MuseumPainting } from '../../services/museumApis';
 
 interface ImageCardProps {
   painting: MuseumPainting;
-  onPress: (url: string) => void;
+  onPress: (url: string, title?: string) => void;
 }
 
 export const ImageCard = ({ painting, onPress }: ImageCardProps) => {
   return (
     <TouchableOpacity
       activeOpacity={0.8}
-      onPress={() => onPress(painting.imageUrl)}
+      onPress={() => onPress(painting.imageUrl, painting.title)}
       className="w-full mb-4 bg-surface-container rounded-xl border border-outline overflow-hidden"
     >
       <Image

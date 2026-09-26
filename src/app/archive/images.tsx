@@ -20,6 +20,7 @@ export default function ImagesSearch() {
   const [results, setResults] = useState<any[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedTitle, setSelectedTitle] = useState<string | null>(null);
 
   const performGoogleImageSearch = async () => {
     if (!query.trim()) return;
@@ -166,7 +167,10 @@ export default function ImagesSearch() {
                   <View key={item.id || `archive-${index}`} className="w-[48%]">
                     <ImageCard
                       painting={item}
-                      onPress={setSelectedImage}
+                      onPress={(url, title) => {
+                        setSelectedImage(url);
+                        setSelectedTitle(title || item.title);
+                      }}
                     />
                   </View>
                 );
@@ -182,7 +186,10 @@ export default function ImagesSearch() {
                 <TouchableOpacity 
                   key={item.id || imageUrl || `custom-img-${index}`} 
                   activeOpacity={0.8}
-                  onPress={() => setSelectedImage(imageUrl)}
+                  onPress={() => {
+                    setSelectedImage(imageUrl);
+                    setSelectedTitle(title);
+                  }}
                   className={`${isAI ? 'w-full' : 'w-[48%]'} mb-4 bg-surface-container rounded-xl border border-outline overflow-hidden`}
                 >
                   <Image
@@ -214,8 +221,13 @@ export default function ImagesSearch() {
       </ScrollView>
 
       <ImageViewer 
-        url={selectedImage} 
-        onClose={() => setSelectedImage(null)} 
+        url={selectedImage}
+        title={selectedTitle}
+        showDownload={true}
+        onClose={() => {
+          setSelectedImage(null);
+          setSelectedTitle(null);
+        }} 
       />
     </View>
   );

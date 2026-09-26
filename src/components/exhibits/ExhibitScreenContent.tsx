@@ -92,6 +92,7 @@ export function ExhibitScreenContent() {
         {/* Full Image Viewer (when image card is clicked) */}
         <ImageViewer
           url={viewingImageUrl}
+          showDownload={false}
           onClose={() => setViewingImageUrl(null)}
         />
       </View>
@@ -237,6 +238,7 @@ export function ExhibitScreenContent() {
       {/* Full Image Viewer (when searching or viewing) */}
       <ImageViewer
         url={viewingImageUrl}
+        showDownload={false}
         onClose={() => setViewingImageUrl(null)}
       />
     </View>

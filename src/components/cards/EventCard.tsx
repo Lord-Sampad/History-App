@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
@@ -14,6 +15,7 @@ interface EventCardProps {
   categoryName?: string;
   onReadMore?: (item: EventItem) => void;
   onSearchVideo?: (item: EventItem) => void;
+  onImagePress?: (url: string, title?: string | null) => void;
 }
 
 export const EventCard = React.memo(function EventCard({
@@ -21,6 +23,7 @@ export const EventCard = React.memo(function EventCard({
   categoryName = 'Historical Event',
   onReadMore,
   onSearchVideo,
+  onImagePress,
 }: EventCardProps) {
   const router = useRouter();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -57,8 +60,13 @@ export const EventCard = React.memo(function EventCard({
       </View>
 
       {/* Image */}
-      <View className="h-48 sm:h-56 w-full relative bg-surface-container-lowest overflow-hidden">
-        {item.image ? (
+      {item.image ? (
+        <TouchableOpacity
+          onPress={() => onImagePress?.(item.image!, item.title)}
+          activeOpacity={0.9}
+          className="h-48 sm:h-56 w-full relative bg-surface-container-lowest overflow-hidden group"
+          accessibilityLabel={`View image for ${item.title || 'event'}`}
+        >
           <Image
             source={{ uri: item.image }}
             className="w-full h-full"
@@ -66,29 +74,53 @@ export const EventCard = React.memo(function EventCard({
             transition={250}
             cachePolicy="memory-disk"
           />
-        ) : (
+          <LinearGradient
+            colors={['transparent', 'rgba(21, 21, 21, 0.4)', 'var(--color-surface-container-low)']}
+            locations={[0, 0.6, 1]}
+            className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
+          />
+          <View
+            className="absolute bottom-3 left-4 flex-row items-center bg-surface-container-high px-3.5 py-2 rounded-full border border-surface-container-low-border gap-2"
+            style={{ boxShadow: '0px 4px 12px rgba(0,0,0,0.6)' }}
+          >
+            <ExhibitsIcon size={16} color="var(--color-primary)" />
+            <Text
+              className="text-base text-primary tracking-wide"
+              style={typography.semiBold}
+            >
+              {item.year}
+            </Text>
+          </View>
+
+          {/* Quick zoom icon indicator */}
+          <View className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 items-center justify-center border border-white/20 shadow-md">
+            <MaterialIcons name="zoom-in" size={18} color="#ffffff" />
+          </View>
+        </TouchableOpacity>
+      ) : (
+        <View className="h-48 sm:h-56 w-full relative bg-surface-container-lowest overflow-hidden">
           <View className="w-full h-full bg-surface-container justify-center items-center">
             <MuseumIcon size={48} color="var(--color-outline)" />
           </View>
-        )}
-        <LinearGradient
-          colors={['transparent', 'rgba(21, 21, 21, 0.4)', 'var(--color-surface-container-low)']}
-          locations={[0, 0.6, 1]}
-          className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
-        />
-        <View
-          className="absolute bottom-3 left-4 flex-row items-center bg-surface-container-high px-3.5 py-2 rounded-full border border-surface-container-low-border gap-2"
-          style={{ boxShadow: '0px 4px 12px rgba(0,0,0,0.6)' }}
-        >
-          <ExhibitsIcon size={16} color="var(--color-primary)" />
-          <Text
-            className="text-base text-primary tracking-wide"
-            style={typography.semiBold}
+          <LinearGradient
+            colors={['transparent', 'rgba(21, 21, 21, 0.4)', 'var(--color-surface-container-low)']}
+            locations={[0, 0.6, 1]}
+            className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
+          />
+          <View
+            className="absolute bottom-3 left-4 flex-row items-center bg-surface-container-high px-3.5 py-2 rounded-full border border-surface-container-low-border gap-2"
+            style={{ boxShadow: '0px 4px 12px rgba(0,0,0,0.6)' }}
           >
-            {item.year}
-          </Text>
+            <ExhibitsIcon size={16} color="var(--color-primary)" />
+            <Text
+              className="text-base text-primary tracking-wide"
+              style={typography.semiBold}
+            >
+              {item.year}
+            </Text>
+          </View>
         </View>
-      </View>
+      )}
 
       {/* Body */}
       <View className="px-4 pt-2 pb-4">

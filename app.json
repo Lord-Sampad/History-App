@@ -33,7 +33,14 @@
           "imageWidth": 76
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow History App to save images to your gallery.",
+          "savePhotosPermission": "Allow History App to save images to your gallery."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

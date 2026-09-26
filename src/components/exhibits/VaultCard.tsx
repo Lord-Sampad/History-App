@@ -1,7 +1,7 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import React from 'react';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
 import { Vault } from '../../types/vault';
 
@@ -47,15 +47,15 @@ export const VaultCard = React.memo(function VaultCard({
 
         {/* Top Badges */}
         <View className="absolute top-3 left-3 flex-row items-center gap-2">
-          <View className="px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-primary/40 flex-row items-center gap-1">
+          <View className="px-2.5 py-1 rounded-full bg-surface-container-low border border-primary/40 flex-row items-center gap-1">
             <MaterialIcons name="lock" size={12} color="var(--color-primary)" />
             <Text className="text-[10px] font-semibold text-primary uppercase tracking-wider">
               {vault.badge || 'Private Archive'}
             </Text>
           </View>
 
-          <View className="px-2.5 py-1 rounded-full bg-surface-container-lowest/80 border border-outline/30">
-            <Text className="text-[10px] text-on-surface-subtle font-medium">
+          <View className="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline/30">
+            <Text className="text-[10px] text-on-surface font-medium">
               {itemCount} {itemCount === 1 ? 'Relic' : 'Relics'}
             </Text>
           </View>
@@ -68,7 +68,7 @@ export const VaultCard = React.memo(function VaultCard({
             onEditCover(vault.id);
           }}
           activeOpacity={0.7}
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-surface-container-lowest/85 border border-outline/40 items-center justify-center"
+          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-surface-container-low border border-outline/40 items-center justify-center"
           accessibilityLabel="Edit Cover"
         >
           <MaterialIcons name="edit" size={15} color="var(--color-primary)" />

@@ -586,8 +586,13 @@ export default function WikiArticle() {
         </ScrollView>
       </PopupDialog>
 
-      {/* Fullscreen Image Viewer */}
-      <ImageViewer url={selectedImage} onClose={() => setSelectedImage(null)} />
+      {/* Fullscreen Image Viewer with Download Button */}
+      <ImageViewer
+        url={selectedImage}
+        title={title ? decodeURIComponent(title as string) : 'Wikipedia Article'}
+        showDownload={true}
+        onClose={() => setSelectedImage(null)}
+      />
 
     </Animated.View>
   );

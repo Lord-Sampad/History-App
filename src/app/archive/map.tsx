@@ -91,9 +91,11 @@ export default function HistoricalMapScreen() {
         />
       </View>
 
-      {/* Graceful full-screen Image Viewer for captured snapshot */}
+      {/* Graceful full-screen Image Viewer for captured snapshot with Download capability */}
       <ImageViewer
         url={capturedImage}
+        title="Historical Map Capture"
+        showDownload={true}
         onClose={() => setCapturedImage(null)}
       />
     </View>

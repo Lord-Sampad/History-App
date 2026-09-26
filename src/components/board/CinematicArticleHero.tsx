@@ -1,8 +1,9 @@
-import React from 'react';
-import { View, Text, Image, Platform } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Image, Platform, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
+import { ImageViewer } from '../media/ImageViewer';
 
 interface CinematicArticleHeroProps {
   title: string;
@@ -21,16 +22,27 @@ export function CinematicArticleHero({
   durationBadge = 'Duration: 1 Day (Assassination)',
   impactBadge = 'Impact: Republic to Empire (500+ Yrs)',
 }: CinematicArticleHeroProps) {
+  const [isViewingCover, setIsViewingCover] = useState(false);
+
   return (
     <View className="relative w-full -mx-4 -mt-4 mb-6 overflow-hidden">
       {/* Hero Visual Area */}
       <View className="relative h-[360px] sm:h-[400px] w-full bg-surface-container-lowest">
         {coverImage ? (
-          <Image
-            source={{ uri: coverImage }}
+          <TouchableOpacity
+            activeOpacity={0.92}
+            onPress={() => setIsViewingCover(true)}
             className="w-full h-full"
-            resizeMode="cover"
-          />
+          >
+            <Image
+              source={{ uri: coverImage }}
+              className="w-full h-full"
+              resizeMode="cover"
+            />
+            <View className="absolute top-4 right-4 z-20 p-1.5 rounded-full bg-black/60 border border-white/20">
+              <MaterialIcons name="zoom-in" size={18} color="#fbf0d9" />
+            </View>
+          </TouchableOpacity>
         ) : (
           <View className="w-full h-full bg-surface-container-high items-center justify-center">
             <MaterialIcons name="auto-stories" size={48} color="var(--color-outline)" />
@@ -112,6 +124,13 @@ export function CinematicArticleHero({
           </View>
         </View>
       </View>
+
+      <ImageViewer
+        url={isViewingCover ? (coverImage ?? null) : null}
+        title={title}
+        showDownload={true}
+        onClose={() => setIsViewingCover(false)}
+      />
     </View>
   );
 }

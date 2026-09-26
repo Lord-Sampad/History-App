@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { ImageViewer } from '../../media/ImageViewer';
 
 type CardStyle = 'text-only' | 'image-text' | 'sub-parts';
 
@@ -32,6 +33,7 @@ export const CardBlock = React.memo(function CardBlock({
   const items = content.items || [''];
 
   const [newItemText, setNewItemText] = useState('');
+  const [isViewingImage, setIsViewingImage] = useState(false);
 
   const handlePickImage = async () => {
     try {
@@ -69,9 +71,16 @@ export const CardBlock = React.memo(function CardBlock({
     return (
       <View className="my-3 p-4 rounded-xl bg-surface-container border border-outline shadow-md space-y-2.5">
         {cardStyle === 'image-text' && imageUri ? (
-          <View className="w-full h-44 rounded-lg overflow-hidden bg-surface-container-high mb-2">
+          <TouchableOpacity
+            activeOpacity={0.88}
+            onPress={() => setIsViewingImage(true)}
+            className="w-full h-44 rounded-lg overflow-hidden bg-surface-container-high mb-2 relative"
+          >
             <Image source={{ uri: imageUri }} className="w-full h-full" resizeMode="cover" />
-          </View>
+            <View className="absolute bottom-2 right-2 p-1 rounded-full bg-black/60 border border-white/20">
+              <MaterialIcons name="zoom-in" size={16} color="#fbf0d9" />
+            </View>
+          </TouchableOpacity>
         ) : null}
 
         {title ? (
@@ -100,6 +109,13 @@ export const CardBlock = React.memo(function CardBlock({
             )}
           </View>
         ) : null}
+
+        <ImageViewer
+          url={isViewingImage ? imageUri : null}
+          title={title || 'Historical Card'}
+          showDownload={true}
+          onClose={() => setIsViewingImage(false)}
+        />
       </View>
     );
   }

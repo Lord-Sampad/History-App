@@ -3,6 +3,7 @@ import { View, Text, ScrollView, Image, TouchableOpacity, TextInput } from 'reac
 import { MaterialIcons } from '@expo/vector-icons';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { ImageViewer } from '../../media/ImageViewer';
 
 export interface ArtifactItem {
   title: string;
@@ -27,6 +28,8 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
   isCompleted,
 }: ArtifactCarouselBlockProps) {
   const updateBlock = useBoardStore((s) => s.updateBlock);
+
+  const [viewingArtifact, setViewingArtifact] = useState<ArtifactItem | null>(null);
 
   const title = content.title || 'Artifact Archive & Evidence';
   const artifacts: ArtifactItem[] = content.artifacts || [];
@@ -60,7 +63,11 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
               key={idx}
               className="w-[230px] rounded-xl bg-surface-container-low border border-outline/30 overflow-hidden shadow-md"
             >
-              <View className="h-32 w-full relative bg-surface-container-lowest overflow-hidden">
+              <TouchableOpacity
+                activeOpacity={0.88}
+                onPress={() => setViewingArtifact(art)}
+                className="h-32 w-full relative bg-surface-container-lowest overflow-hidden"
+              >
                 <Image
                   source={{ uri: art.image }}
                   className="w-full h-full"
@@ -71,7 +78,10 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
                     {art.period}
                   </Text>
                 </View>
-              </View>
+                <View className="absolute bottom-2 right-2 p-1 rounded-full bg-black/60 border border-white/20">
+                  <MaterialIcons name="zoom-in" size={14} color="#fbf0d9" />
+                </View>
+              </TouchableOpacity>
 
               <View className="p-3">
                 <Text
@@ -99,6 +109,13 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
             </View>
           ))}
         </ScrollView>
+
+        <ImageViewer
+          url={viewingArtifact?.image ?? null}
+          title={viewingArtifact?.title}
+          showDownload={true}
+          onClose={() => setViewingArtifact(null)}
+        />
       </View>
     );
   }
