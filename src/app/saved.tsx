@@ -59,9 +59,17 @@ export default function Saved() {
         {/* Boards List */}
         {boardList.length > 0 ? (
           <View>
-            <Text className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold mb-3 px-1">
-              Your Presentations ({boardList.length})
-            </Text>
+            <View className="mb-4 px-0.5">
+              <Text
+                className="text-primary text-[10px] uppercase tracking-widest font-semibold"
+                style={typography.semiBold}
+              >
+                Archival Records
+              </Text>
+              <Text className="text-xl font-bold text-on-surface" style={typography.serif}>
+                Your Presentations ({boardList.length})
+              </Text>
+            </View>
             {boardList.map((board) => (
               <BoardCard key={board.id} board={board} />
             ))}
