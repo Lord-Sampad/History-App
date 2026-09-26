@@ -11,6 +11,7 @@ import { MediaIdSearchBar } from './MediaIdSearchBar';
 import { MediaSearchResultsGrid } from './MediaSearchResultsGrid';
 import { CreateVaultTriggerCard } from './CreateVaultTriggerCard';
 import { VaultCard } from './VaultCard';
+import { VaultDetailView } from './VaultDetailView';
 import { CreateVaultModal } from './CreateVaultModal';
 import { EditCoverModal } from './EditCoverModal';
 import { ImportMediaModal } from './ImportMediaModal';
@@ -24,7 +25,8 @@ export function ExhibitScreenContent() {
   const searchQuery = useVaultStore((s) => s.searchQuery);
   const setSearchQuery = useVaultStore((s) => s.setSearchQuery);
 
-  // Modal States
+  // Screen & Modal States
+  const [selectedVaultId, setSelectedVaultId] = useState<string | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingCoverVaultId, setEditingCoverVaultId] = useState<string | null>(null);
   const [importingVaultId, setImportingVaultId] = useState<string | null>(null);
@@ -55,14 +57,54 @@ export function ExhibitScreenContent() {
   }, [media, searchQuery, selectedCategory]);
 
   const handleOpenVault = (vaultId: string) => {
-    setActiveViewingVaultId(vaultId);
-    setViewingMediaId(null);
+    setSelectedVaultId(vaultId);
   };
 
-  const handleSelectSearchResult = (item: VaultMediaItem) => {
+  const handleSelectMediaCard = (item: VaultMediaItem) => {
     setActiveViewingVaultId(item.vaultId);
     setViewingMediaId(item.id);
   };
+
+  // If a vault is selected, display the vault's items as cards
+  if (selectedVaultId) {
+    return (
+      <View className="flex-1 bg-transparent">
+        <VaultDetailView
+          vaultId={selectedVaultId}
+          onBack={() => setSelectedVaultId(null)}
+          onSelectMedia={handleSelectMediaCard}
+          onOpenImport={(vId) => setImportingVaultId(vId)}
+          onEditCover={(vId) => setEditingCoverVaultId(vId)}
+        />
+
+        {/* Edit Cover Modal */}
+        <EditCoverModal
+          visible={editingCoverVaultId !== null}
+          vaultId={editingCoverVaultId}
+          onClose={() => setEditingCoverVaultId(null)}
+        />
+
+        {/* Import Media (Gallery or Download Link) Modal */}
+        <ImportMediaModal
+          visible={importingVaultId !== null}
+          vaultId={importingVaultId}
+          onClose={() => setImportingVaultId(null)}
+        />
+
+        {/* One-by-One Individual Image Viewer (when image card is clicked) */}
+        <VaultOneByOneViewer
+          visible={activeViewingVaultId !== null}
+          vaultId={activeViewingVaultId}
+          initialMediaId={viewingMediaId}
+          onClose={() => {
+            setActiveViewingVaultId(null);
+            setViewingMediaId(null);
+          }}
+          onOpenImport={(vId) => setImportingVaultId(vId)}
+        />
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-transparent">
@@ -103,7 +145,7 @@ export function ExhibitScreenContent() {
           <MediaSearchResultsGrid
             query={searchQuery}
             results={searchResults}
-            onSelectMedia={handleSelectSearchResult}
+            onSelectMedia={handleSelectMediaCard}
           />
         )}
 
@@ -186,6 +228,7 @@ export function ExhibitScreenContent() {
         visible={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onVaultCreated={(newId) => {
+          setSelectedVaultId(newId);
           setImportingVaultId(newId);
         }}
       />
@@ -204,7 +247,7 @@ export function ExhibitScreenContent() {
         onClose={() => setImportingVaultId(null)}
       />
 
-      {/* One-by-One Individual Image Viewer */}
+      {/* One-by-One Individual Image Viewer (when searching or viewing) */}
       <VaultOneByOneViewer
         visible={activeViewingVaultId !== null}
         vaultId={activeViewingVaultId}
