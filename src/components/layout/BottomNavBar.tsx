@@ -11,11 +11,11 @@ interface BottomNavBarProps {
 }
 
 const tabs: { id: Tab; label: string; IconComponent: React.ElementType }[] = [
-  { id: 'index',   label: 'Exhibits',IconComponent: ExhibitsIcon },
-  { id: 'today',   label: 'Today',   IconComponent: HistoryIcon },
-  { id: 'archive', label: 'Archive', IconComponent: ArchiveIcon },
-  { id: 'wiki',    label: 'Wiki',    IconComponent: WikiIcon },
-  { id: 'saved',   label: 'Saved',   IconComponent: SavedIcon },
+  { id: 'today',   label: 'Today',    IconComponent: HistoryIcon },
+  { id: 'archive', label: 'Archive',  IconComponent: ArchiveIcon },
+  { id: 'exhibits',label: 'Exhibits', IconComponent: ExhibitsIcon },
+  { id: 'wiki',    label: 'Wiki',     IconComponent: WikiIcon },
+  { id: 'saved',   label: 'Saved',    IconComponent: SavedIcon },
 ];
 
 const NavTab = React.memo(function NavTab({
@@ -59,7 +59,7 @@ export function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProps) {
     <View className="flex-row bg-bottombar-bg border-t border-bottombar-border justify-around items-center absolute bottom-0 left-0 right-0 pb-2 pt-1">
       {tabs.map((tab) => {
         const isSelected =
-          activeTab === tab.id || (tab.id === 'index' && activeTab === 'exhibits');
+          activeTab === tab.id || (tab.id === 'exhibits' && activeTab === 'index');
 
         return (
           <NavTab

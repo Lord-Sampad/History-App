@@ -61,7 +61,9 @@ export default function TabLayout() {
           <BottomNavBar 
             activeTab={props.state.routeNames[props.state.index] as any} 
             onTabPress={(tab) => {
-              const isFocused = props.state.routeNames[props.state.index] === tab;
+              const currentRoute = props.state.routeNames[props.state.index];
+              const isFocused =
+                currentRoute === tab || (tab === 'exhibits' && currentRoute === 'index');
               const event = props.navigation.emit({
                 type: 'tabPress',
                 target: props.state.routes.find((r) => r.name === tab)?.key,
@@ -75,7 +77,7 @@ export default function TabLayout() {
                   else if (tab === 'wiki') router.replace('/wiki');
                   else if (tab === 'index') router.replace('/');
                   else if (tab === 'today') router.replace('/today' as any);
-                  else if (tab === 'exhibits') router.replace('/');
+                  else if (tab === 'exhibits') router.replace('/exhibits');
                   else if (tab === 'saved') router.replace('/saved');
                 } else {
                   props.navigation.navigate(tab);
@@ -85,12 +87,12 @@ export default function TabLayout() {
           />
         )}
       >
-        <Tabs.Screen name="index" />
         <Tabs.Screen name="today" />
         <Tabs.Screen name="archive" />
+        <Tabs.Screen name="exhibits" />
         <Tabs.Screen name="wiki" />
         <Tabs.Screen name="saved" />
-        <Tabs.Screen name="exhibits" options={{ href: null }} />
+        <Tabs.Screen name="index" options={{ href: null }} />
       </Tabs>
     </ThemeProvider>
   );
