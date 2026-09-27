@@ -7,6 +7,7 @@ export interface VaultMediaItem {
   type: VaultMediaType;
   source: 'gallery' | 'download' | 'curated';
   addedAt: number;
+  name?: string;
   caption?: string;
   width?: number;
   height?: number;

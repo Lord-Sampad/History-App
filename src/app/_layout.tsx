@@ -15,17 +15,19 @@ import { BottomNavBar } from '../components/layout/BottomNavBar';
 import { FloatingAIAction } from '../components/AIconn/FloatingAIAction';
 import { useAuthStore } from '../store/useAuthStore';
 import { ThemeProvider } from '../context/ThemeContext';
+import { AnimatedSplashScreen } from '../components/splash/AnimatedSplashScreen';
+import { sendWelcomeNotification } from '../services/notificationService';
 
 cssInterop(Animated.View, { className: 'style' });
 cssInterop(LinearGradient, { className: 'style' });
 
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function AppTabBar({ state, navigation }: any) {
   const router = useRouter();
+  const currentRoute = state.routeNames[state.index];
 
   const handleTabPress = useCallback((tab: string) => {
-    const currentRoute = state.routeNames[state.index];
     const isFocused =
       currentRoute === tab || (tab === 'exhibits' && currentRoute === 'index');
     const event = navigation.emit({
@@ -47,11 +49,11 @@ function AppTabBar({ state, navigation }: any) {
         navigation.navigate(tab);
       }
     }
-  }, [state, navigation, router]);
+  }, [currentRoute, state, navigation, router]);
 
   return (
     <BottomNavBar
-      activeTab={state.routeNames[state.index] as any}
+      activeTab={currentRoute as any}
       onTabPress={handleTabPress as any}
     />
   );
@@ -60,7 +62,7 @@ function AppTabBar({ state, navigation }: any) {
 export default function TabLayout() {
   const router = useRouter();
 
-  const [loaded] = useFonts({
+  const [loaded, fontError] = useFonts({
     PlayfairDisplay_600SemiBold,
     PlayfairDisplay_500Medium,
     PlusJakartaSans_400Regular,
@@ -76,14 +78,36 @@ export default function TabLayout() {
     EBGaramond_700Bold,
   });
 
-  useEffect(() => {
-    useAuthStore.getState().initAuth();
-    if (loaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded]);
+  const [fontTimeout, setFontTimeout] = React.useState(false);
+  const [showSplash, setShowSplash] = React.useState(true);
+  const [isAppReady, setIsAppReady] = React.useState(false);
 
-  if (!loaded) return null;
+  useEffect(() => {
+    // 1. Initialize auth and load user profile & settings
+    useAuthStore.getState().initAuth();
+
+    // 2. Hide native splash so our custom animated splash takes over smoothly
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    // Fallback if fonts take more than 1.2s to load over the network
+    const timer = setTimeout(() => {
+      setFontTimeout(true);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const isFontReady = loaded || fontError || fontTimeout;
+    if (isFontReady) {
+      // Keep user on animated splash screen for at least 2.2s so animations play and background loads
+      const timer = setTimeout(() => {
+        setIsAppReady(true);
+      }, 2200);
+      return () => clearTimeout(timer);
+    }
+  }, [loaded, fontError, fontTimeout]);
 
   return (
     <ThemeProvider>
@@ -102,6 +126,25 @@ export default function TabLayout() {
         <Tabs.Screen name="saved" />
         <Tabs.Screen name="index" options={{ href: null }} />
       </Tabs>
+
+      {showSplash && (
+        <AnimatedSplashScreen
+          isReady={isAppReady}
+          onFinish={() => {
+            setShowSplash(false);
+            const state = useAuthStore.getState();
+            const empire = state.favoriteEmpire?.id || 'british';
+            const profile = state.profile;
+            const user = state.user;
+            const userName =
+              profile?.display_name && profile.display_name !== 'Guest Historian'
+                ? profile.display_name
+                : (user?.user_metadata?.full_name || 'Sampad');
+            const greeting = empire === 'british' ? 'Mein Lord' : (empire === 'roman' ? 'Dominus' : 'Esteemed Historian');
+            sendWelcomeNotification(greeting, userName);
+          }}
+        />
+      )}
     </ThemeProvider>
   );
 }

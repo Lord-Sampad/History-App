@@ -15,6 +15,7 @@ export const VaultCard = React.memo(function VaultCard({
   vault,
   onOpenVault,
   onEditCover,
+  onDeleteVault,
 }: VaultCardProps) {
   const itemCount = vault.mediaIds?.length || 0;
 
@@ -25,12 +26,16 @@ export const VaultCard = React.memo(function VaultCard({
       badgeIcon="lock"
       badgeText={vault.badge || 'Private Archive'}
       countText={`${itemCount} ${itemCount === 1 ? 'Relic' : 'Relics'}`}
-      topActionIcon="edit"
-      topActionLabel="Edit Cover"
-      onTopActionPress={(e) => {
-        e?.stopPropagation?.();
-        onEditCover(vault.id);
-      }}
+      topActionIcon={onDeleteVault ? 'delete-outline' : undefined}
+      topActionLabel="Delete vault"
+      onTopActionPress={
+        onDeleteVault
+          ? (e) => {
+              e?.stopPropagation?.();
+              onDeleteVault(vault.id);
+            }
+          : undefined
+      }
       categoryLabel="Curated Vault"
       title={vault.name}
       subtitle={vault.description}
@@ -41,7 +46,9 @@ export const VaultCard = React.memo(function VaultCard({
             e?.stopPropagation?.();
             onEditCover(vault.id);
           }}
-          className="px-2.5 py-1 rounded-lg bg-surface-container/90 border border-primary/40 flex-row items-center gap-1 active:opacity-70"
+          className="px-2.5 py-1 rounded-lg border border-primary/50 flex-row items-center gap-1 active:opacity-70 shadow-md"
+          style={{ backgroundColor: 'rgba(18, 18, 22, 0.90)' }}
+          accessibilityLabel="Edit vault cover image"
         >
           <MaterialIcons name="photo" size={13} color="var(--color-primary)" />
           <Text className="text-[11px] font-semibold text-primary">Cover</Text>

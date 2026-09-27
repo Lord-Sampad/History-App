@@ -42,7 +42,7 @@ export const MediaIdSearchBar = React.memo(function MediaIdSearchBar({
 
         <View className="px-2 py-0.5 rounded-md bg-primary/20 border border-primary/30">
           <Text className="text-[10px] font-semibold text-primary uppercase">
-            {activeCategory}
+            {activeCategory === 'paintings' ? 'PICTURE' : activeCategory}
           </Text>
         </View>
       </View>

@@ -26,9 +26,9 @@ export function CinematicArticleHero({
   const [isViewingCover, setIsViewingCover] = useState(false);
 
   return (
-    <View className="relative w-full -mx-4 -mt-4 mb-6 overflow-hidden">
+    <View className="relative w-full mb-6 overflow-hidden">
       {/* Hero Visual Area */}
-      <View className="relative h-[360px] sm:h-[400px] w-full bg-surface-container-lowest">
+      <View className="relative h-[360px] sm:h-[420px] w-full bg-surface-container-lowest">
         {coverImage ? (
           <TouchableOpacity
             activeOpacity={0.92}

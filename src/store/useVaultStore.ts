@@ -28,6 +28,7 @@ interface VaultStoreState {
   addMediaToVault: (vaultId: string, item: VaultMediaItem) => void;
   addMultipleMediaToVault: (vaultId: string, items: VaultMediaItem[]) => void;
   removeMediaFromVault: (vaultId: string, mediaId: string) => void;
+  updateMedia: (mediaId: string, updates: Partial<VaultMediaItem>) => void;
 }
 
 export const useVaultStore = create<VaultStoreState>()(
@@ -195,6 +196,23 @@ export const useVaultStore = create<VaultStoreState>()(
                 ...vault,
                 mediaIds: updatedMediaIds,
                 updatedAt: Date.now(),
+              },
+            },
+          };
+        });
+      },
+
+      updateMedia: (mediaId, updates) => {
+        set((state) => {
+          const currentItem = state.media[mediaId];
+          if (!currentItem) return state;
+
+          return {
+            media: {
+              ...state.media,
+              [mediaId]: {
+                ...currentItem,
+                ...updates,
               },
             },
           };

@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -6,6 +6,7 @@ import { typography } from '../../constants/typography';
 import { useVaultStore } from '../../store/useVaultStore';
 import { VaultMediaItem } from '../../types/vault';
 import { VaultMediaCard } from './VaultMediaCard';
+import { EditMediaModal } from './EditMediaModal';
 
 interface VaultDetailViewProps {
   vaultId: string;
@@ -25,6 +26,10 @@ export const VaultDetailView = React.memo(function VaultDetailView({
   const vaults = useVaultStore((s) => s.vaults);
   const mediaStore = useVaultStore((s) => s.media);
   const removeMediaFromVault = useVaultStore((s) => s.removeMediaFromVault);
+  const deleteVault = useVaultStore((s) => s.deleteVault);
+  const updateMedia = useVaultStore((s) => s.updateMedia);
+
+  const [editingItem, setEditingItem] = useState<VaultMediaItem | null>(null);
 
   const vault = vaults[vaultId];
 
@@ -51,6 +56,11 @@ export const VaultDetailView = React.memo(function VaultDetailView({
     );
   }
 
+  const handleDeleteVault = () => {
+    deleteVault(vault.id);
+    onBack();
+  };
+
   const handleDeleteItem = useCallback((mediaId: string) => {
     removeMediaFromVault(vaultId, mediaId);
   }, [vaultId, removeMediaFromVault]);
@@ -68,7 +78,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
           <Text className="text-xs font-semibold text-primary">All Vaults</Text>
         </TouchableOpacity>
 
-        <View className="items-center max-w-[200px]">
+        <View className="items-center max-w-[160px]">
           <Text
             className="text-[10px] uppercase tracking-widest text-primary font-semibold truncate"
             style={typography.semiBold}
@@ -84,14 +94,25 @@ export const VaultDetailView = React.memo(function VaultDetailView({
           </Text>
         </View>
 
-        <TouchableOpacity
-          onPress={() => onOpenImport(vault.id)}
-          activeOpacity={0.8}
-          className="flex-row items-center gap-1 px-3 py-1.5 rounded-lg bg-primary shadow-sm"
-        >
-          <MaterialIcons name="add" size={16} color="var(--color-on-primary)" />
-          <Text className="text-xs font-bold text-on-primary">Add</Text>
-        </TouchableOpacity>
+        <View className="flex-row items-center gap-2">
+          <TouchableOpacity
+            onPress={handleDeleteVault}
+            activeOpacity={0.7}
+            className="w-8 h-8 rounded-lg bg-surface-container border border-outline/40 items-center justify-center active:opacity-60"
+            accessibilityLabel="Delete this vault"
+          >
+            <MaterialIcons name="delete-outline" size={17} color="var(--color-primary)" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => onOpenImport(vault.id)}
+            activeOpacity={0.8}
+            className="flex-row items-center gap-1 px-3 py-1.5 rounded-lg bg-primary shadow-sm"
+          >
+            <MaterialIcons name="add" size={16} color="var(--color-on-primary)" />
+            <Text className="text-xs font-bold text-on-primary">Add</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Main Canvas */}
@@ -195,6 +216,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
                   item={item}
                   onPress={onSelectMedia}
                   onDelete={handleDeleteItem}
+                  onEdit={(it) => setEditingItem(it)}
                 />
               </View>
             ))}
@@ -222,6 +244,14 @@ export const VaultDetailView = React.memo(function VaultDetailView({
           </View>
         )}
       </ScrollView>
+
+      {/* Edit Media Modal */}
+      <EditMediaModal
+        visible={!!editingItem}
+        item={editingItem}
+        onClose={() => setEditingItem(null)}
+        onSave={updateMedia}
+      />
     </View>
   );
 });

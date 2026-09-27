@@ -54,11 +54,11 @@ export const MediaSearchResultsGrid = React.memo(function MediaSearchResultsGrid
                   />
                   <View className="absolute bottom-1.5 left-1.5 right-1.5 px-2 py-0.5 rounded-md bg-black/80 border border-primary/40">
                     <Text
-                      className="text-[10px] font-bold text-primary tracking-wider text-center uppercase"
+                      className="text-[10px] font-bold text-primary tracking-wider text-center"
                       numberOfLines={1}
                       style={typography.semiBold}
                     >
-                      {item.id}
+                      {item.name || item.id}
                     </Text>
                   </View>
                 </View>

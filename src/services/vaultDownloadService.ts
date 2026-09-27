@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
+import { sendDownloadCompleteNotification } from './notificationService';
 
 export interface DownloadResult {
   success: boolean;
@@ -40,6 +41,8 @@ export async function downloadMediaToDevice(
 
     const fileUri = `${dir}${sanitizedId}_${Date.now()}${ext}`;
     const downloaded = await FileSystem.downloadAsync(url, fileUri);
+
+    sendDownloadCompleteNotification(sanitizedId);
 
     return { success: true, uri: downloaded.uri };
   } catch (error: any) {

@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import * as FileSystem from 'expo-file-system/legacy';
+import { sendDownloadCompleteNotification } from './notificationService';
 
 const DOWNLOAD_REGISTRY_KEY = '@history_downloaded_images_registry';
 
@@ -124,6 +125,7 @@ export async function downloadImageToGallery(
     }
 
     await markImageAsDownloaded(url, asset.uri || downloaded.uri);
+    sendDownloadCompleteNotification(preferredName || cleanName);
 
     return {
       success: true,

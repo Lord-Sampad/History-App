@@ -14,6 +14,7 @@ import { ImageViewer } from '../components/media/ImageViewer';
 import { typography } from '../constants/typography';
 import { EventItem, getOnThisDay, OnThisDayData } from '../services/wikipedia';
 import { deduplicate } from '../utils/deduplicate';
+import { CustomEventsHeaderSection } from '../components/events/CustomEventsHeaderSection';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
@@ -201,6 +202,12 @@ export default function TodayScreen() {
               )}
             </ScrollView>
           </View>
+
+          {/* Custom User Anniversaries Section (Displayed at Top of On This Day) */}
+          <CustomEventsHeaderSection
+            currentMonth={currentDate.month}
+            currentDay={currentDate.day}
+          />
 
           {/* Modern Events Section */}
           {modernEvents.length > 0 && (

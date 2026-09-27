@@ -20,6 +20,7 @@ import { ImageViewer } from '../media/ImageViewer';
 export function ExhibitScreenContent() {
   const vaults = useVaultStore((s) => s.vaults);
   const media = useVaultStore((s) => s.media);
+  const deleteVault = useVaultStore((s) => s.deleteVault);
   const selectedCategory = useVaultStore((s) => s.selectedCategory);
   const setSelectedCategory = useVaultStore((s) => s.setSelectedCategory);
   const searchQuery = useVaultStore((s) => s.searchQuery);
@@ -46,12 +47,14 @@ export function ExhibitScreenContent() {
     const query = searchQuery.trim().toLowerCase();
 
     return Object.values(media).filter((item) => {
-      const matchesId = item.id.toLowerCase().includes(query);
-      if (selectedCategory === 'all') return matchesId;
-      if (selectedCategory === 'paintings') return matchesId && item.type === 'image';
-      if (selectedCategory === 'videos') return matchesId && item.type === 'video';
-      if (selectedCategory === 'reels') return matchesId && item.type === 'reel';
-      return matchesId;
+      const matchesQuery =
+        item.id.toLowerCase().includes(query) ||
+        (item.name && item.name.toLowerCase().includes(query));
+      if (selectedCategory === 'all') return matchesQuery;
+      if (selectedCategory === 'paintings') return matchesQuery && item.type === 'image';
+      if (selectedCategory === 'videos') return matchesQuery && item.type === 'video';
+      if (selectedCategory === 'reels') return matchesQuery && item.type === 'reel';
+      return matchesQuery;
     });
   }, [media, searchQuery, selectedCategory]);
 
@@ -151,6 +154,7 @@ export function ExhibitScreenContent() {
                 vault={vault}
                 onOpenVault={handleOpenVault}
                 onEditCover={(vId) => setEditingCoverVaultId(vId)}
+                onDeleteVault={(vId) => deleteVault(vId)}
               />
             ))}
           </View>

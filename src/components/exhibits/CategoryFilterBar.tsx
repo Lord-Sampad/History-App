@@ -16,7 +16,7 @@ const CATEGORIES: Array<{
   { id: 'all', label: 'All', icon: '📁' },
   { id: 'reels', label: 'Reels', icon: '🎬' },
   { id: 'videos', label: 'Videos', icon: '🎥' },
-  { id: 'paintings', label: 'Paintings', icon: '🎨' },
+  { id: 'paintings', label: 'Picture', icon: '🖼️' },
 ];
 
 export const CategoryFilterBar = React.memo(function CategoryFilterBar({
