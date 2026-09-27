@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { Paths, File, Directory } from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 
 export interface DownloadResult {
   success: boolean;
@@ -32,15 +32,16 @@ export async function downloadMediaToDevice(
   }
 
   try {
-    const targetDir = new Directory(Paths.document, 'vault_media');
-    if (!targetDir.exists) {
-      targetDir.create();
+    const dir = `${FileSystem.documentDirectory || ''}vault_media/`;
+    const dirInfo = await FileSystem.getInfoAsync(dir);
+    if (!dirInfo.exists) {
+      await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
     }
 
-    const destinationFile = new File(targetDir, `${sanitizedId}_${Date.now()}${ext}`);
-    const downloadedFile = await File.downloadFileAsync(url, destinationFile, { idempotent: true });
+    const fileUri = `${dir}${sanitizedId}_${Date.now()}${ext}`;
+    const downloaded = await FileSystem.downloadAsync(url, fileUri);
 
-    return { success: true, uri: downloadedFile.uri };
+    return { success: true, uri: downloaded.uri };
   } catch (error: any) {
     console.error('Error downloading media to device:', error);
     // Gracefully fallback to remote URL if offline or network issue
