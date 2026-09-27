@@ -1,0 +1,128 @@
+import React from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Image } from 'expo-image';
+import { MaterialIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { typography } from '../../constants/typography';
+
+export interface CuratedArchiveCardProps {
+  coverImage?: string | null;
+  fallbackIcon?: keyof typeof MaterialIcons.glyphMap;
+  badgeIcon: keyof typeof MaterialIcons.glyphMap;
+  badgeText: string;
+  badgeHighlight?: boolean;
+  countText: string;
+  topActionIcon?: keyof typeof MaterialIcons.glyphMap;
+  topActionLabel?: string;
+  onTopActionPress?: (e: any) => void;
+  categoryLabel: string;
+  title: string;
+  subtitle?: string | null;
+  bottomAction?: React.ReactNode;
+  onPress: () => void;
+}
+
+export const CuratedArchiveCard = React.memo(function CuratedArchiveCard({
+  coverImage,
+  fallbackIcon = 'museum',
+  badgeIcon,
+  badgeText,
+  badgeHighlight = false,
+  countText,
+  topActionIcon,
+  topActionLabel,
+  onTopActionPress,
+  categoryLabel,
+  title,
+  subtitle,
+  bottomAction,
+  onPress,
+}: CuratedArchiveCardProps) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.88}
+      className="group rounded-2xl overflow-hidden border border-outline/30 bg-surface-container-low shadow-xl mb-4"
+    >
+      <View className="relative h-44 w-full overflow-hidden bg-surface-container-high">
+        {coverImage ? (
+          <Image
+            source={{ uri: coverImage }}
+            className="w-full h-full"
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            transition={200}
+          />
+        ) : (
+          <View className="w-full h-full items-center justify-center bg-surface-container">
+            <MaterialIcons name={fallbackIcon} size={40} color="var(--color-primary)" />
+          </View>
+        )}
+
+        {/* Gradient overlay from bottom */}
+        <LinearGradient
+          colors={['transparent', 'rgba(10,10,12,0.65)', 'rgba(8,8,10,0.95)']}
+          locations={[0.2, 0.65, 0.95]}
+          className="absolute inset-0"
+        />
+
+        {/* Top Badges */}
+        <View className="absolute top-3 left-3 flex-row items-center gap-2">
+          <View
+            className={`px-2.5 py-1 rounded-full flex-row items-center gap-1 ${
+              badgeHighlight
+                ? 'bg-primary/20 border border-primary/50'
+                : 'bg-surface-container-low border border-primary/40'
+            }`}
+          >
+            <MaterialIcons name={badgeIcon} size={12} color="var(--color-primary)" />
+            <Text className="text-[10px] font-semibold text-primary uppercase tracking-wider">
+              {badgeText}
+            </Text>
+          </View>
+
+          <View className="px-2.5 py-1 rounded-full bg-surface-container-low border border-outline/30">
+            <Text className="text-[10px] text-on-surface font-medium">
+              {countText}
+            </Text>
+          </View>
+        </View>
+
+        {/* Top Right Action Button */}
+        {topActionIcon && onTopActionPress && (
+          <TouchableOpacity
+            onPress={onTopActionPress}
+            activeOpacity={0.7}
+            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-surface-container-low border border-outline/40 items-center justify-center"
+            accessibilityLabel={topActionLabel}
+          >
+            <MaterialIcons name={topActionIcon} size={15} color="var(--color-primary)" />
+          </TouchableOpacity>
+        )}
+
+        {/* Bottom Details */}
+        <View className="absolute bottom-3 left-3 right-3 flex-row items-end justify-between">
+          <View className="flex-1 pr-3">
+            <Text className="text-primary text-[10px] uppercase tracking-wider font-semibold mb-0.5">
+              {categoryLabel}
+            </Text>
+            <Text
+              className="text-lg font-bold text-on-surface leading-tight drop-shadow-sm"
+              style={typography.serif}
+              numberOfLines={1}
+            >
+              {title}
+            </Text>
+            {subtitle ? (
+              <Text className="text-on-surface-variant text-xs mt-0.5" numberOfLines={1}>
+                {subtitle}
+              </Text>
+            ) : null}
+          </View>
+
+          {bottomAction}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+});
