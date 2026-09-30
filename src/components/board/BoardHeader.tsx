@@ -72,7 +72,7 @@ export const BoardHeader = React.memo(function BoardHeader({
           activeOpacity={0.7}
         >
           <View className="w-8 h-8 rounded-lg bg-surface-container items-center justify-center border border-outline/30">
-            <MaterialIcons name="arrow-back" size={18} color="var(--color-on-surface)" />
+            <MaterialIcons name="arrow-back" size={18} color={colors.onSurface} />
           </View>
           <Text className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">
             Feed
@@ -86,7 +86,7 @@ export const BoardHeader = React.memo(function BoardHeader({
             className="w-9 h-9 rounded-lg bg-surface-container/60 border border-outline/20 items-center justify-center"
             activeOpacity={0.7}
           >
-            <MaterialIcons name="headphones" size={19} color="var(--color-on-surface-variant)" />
+            <MaterialIcons name="headphones" size={19} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -94,7 +94,7 @@ export const BoardHeader = React.memo(function BoardHeader({
             className="w-9 h-9 rounded-lg bg-surface-container/60 border border-outline/20 items-center justify-center"
             activeOpacity={0.7}
           >
-            <MaterialIcons name="share" size={19} color="var(--color-on-surface-variant)" />
+            <MaterialIcons name="share" size={19} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -102,7 +102,7 @@ export const BoardHeader = React.memo(function BoardHeader({
             className="w-9 h-9 rounded-lg bg-surface-container/60 border border-outline/20 items-center justify-center"
             activeOpacity={0.7}
           >
-            <MaterialIcons name="edit" size={18} color="var(--color-primary)" />
+            <MaterialIcons name="edit" size={18} color={colors.primary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -117,7 +117,7 @@ export const BoardHeader = React.memo(function BoardHeader({
       {/* Back Button */}
       <IconButton
         icon="arrow-back"
-        color="var(--color-primary)"
+        color={colors.primary}
         onPress={handleBack}
       />
 
@@ -146,7 +146,7 @@ export const BoardHeader = React.memo(function BoardHeader({
           <MaterialIcons
             name={savedFeedback ? 'check' : 'save'}
             size={16}
-            color={savedFeedback ? '#10b981' : 'var(--color-primary)'}
+            color={savedFeedback ? '#10b981' : colors.primary}
           />
           <Text
             className={`text-xs font-semibold ${
@@ -162,7 +162,7 @@ export const BoardHeader = React.memo(function BoardHeader({
           activeOpacity={0.8}
           className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-lg border bg-primary border-primary shadow-sm"
         >
-          <MaterialIcons name="publish" size={15} color="var(--color-on-primary)" />
+          <MaterialIcons name="publish" size={15} color={colors.onPrimary} />
           <Text className="text-xs font-semibold text-on-primary">
             Publish
           </Text>

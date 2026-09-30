@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TextInput } from 'react-native';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { useTheme } from '../../../context/ThemeContext';
 
 interface CalloutBlockProps {
   id: string;
@@ -17,6 +18,7 @@ export const CalloutBlock = React.memo(function CalloutBlock({
   content,
   isCompleted,
 }: CalloutBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
 
   const time = content.time || '11:15 AM • THE SIGNAL';
@@ -47,14 +49,14 @@ export const CalloutBlock = React.memo(function CalloutBlock({
         value={time}
         onChangeText={(val) => updateBlock(id, { ...content, time: val })}
         placeholder="Callout Badge / Timestamp (e.g. 11:15 AM • THE SIGNAL)"
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="text-xs font-bold text-primary uppercase tracking-wider bg-surface-container px-2 py-1 rounded outline-none"
       />
       <TextInput
         value={text}
         onChangeText={(val) => updateBlock(id, { ...content, text: val })}
         placeholder="Enter climax or critical callout text..."
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         multiline
         className="text-xs text-on-surface bg-surface-container p-2 rounded outline-none leading-relaxed"
       />

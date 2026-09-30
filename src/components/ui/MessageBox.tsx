@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, Text, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useTheme } from '../../context/ThemeContext';
 
 export interface MessageBoxAction {
   label: string;
@@ -19,6 +20,8 @@ interface MessageBoxProps {
 }
 
 export const MessageBox = ({ visible, title, message, icon, actions, onClose }: MessageBoxProps) => {
+  const { colors } = useTheme();
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <TouchableOpacity
@@ -33,7 +36,7 @@ export const MessageBox = ({ visible, title, message, icon, actions, onClose }: 
         >
           {icon && (
             <View className="w-14 h-14 rounded-full bg-surface-container flex items-center justify-center border border-outline/30 mb-4 shadow-sm">
-              <MaterialIcons name={icon} size={28} color="var(--color-primary)" />
+              <MaterialIcons name={icon} size={28} color={colors.primary} />
             </View>
           )}
           

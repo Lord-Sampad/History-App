@@ -12,6 +12,7 @@ import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
 import { VaultMediaItem, VaultMediaType } from '../../types/vault';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 interface EditMediaModalProps {
   visible: boolean;
@@ -26,6 +27,7 @@ export function EditMediaModal({
   onClose,
   onSave,
 }: EditMediaModalProps) {
+  const { colors } = useTheme();
   const [name, setName] = useState('');
   const [mediaType, setMediaType] = useState<VaultMediaType>('image');
 
@@ -63,7 +65,7 @@ export function EditMediaModal({
           {/* Header */}
           <View className="flex-row items-center justify-between px-5 py-4 border-b border-outline/30 bg-surface-container-high">
             <View className="flex-row items-center gap-2">
-              <MaterialIcons name="edit" size={18} color="var(--color-primary)" />
+              <MaterialIcons name="edit" size={18} color={colors.primary} />
               <Text className="text-sm font-bold text-on-surface" style={typography.serif}>
                 Edit Media Details
               </Text>
@@ -72,7 +74,7 @@ export function EditMediaModal({
               onPress={onClose}
               className="w-7 h-7 rounded-full bg-surface-container items-center justify-center border border-outline/30 active:opacity-70"
             >
-              <MaterialIcons name="close" size={16} color="var(--color-on-surface-variant)" />
+              <MaterialIcons name="close" size={16} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -97,7 +99,7 @@ export function EditMediaModal({
                 value={name}
                 onChangeText={setName}
                 placeholder="Enter custom title or name..."
-                placeholderTextColor="var(--color-on-surface-subtle)"
+                placeholderTextColor={colors.onSurfaceSubtle}
                 className="w-full h-11 px-3 rounded-xl bg-surface-container-high border border-outline/40 text-xs text-on-surface outline-none"
                 autoFocus
               />
@@ -121,7 +123,7 @@ export function EditMediaModal({
                     <MaterialIcons
                       name="videocam"
                       size={15}
-                      color={mediaType === 'video' ? 'var(--color-on-primary-container)' : 'var(--color-on-surface-variant)'}
+                      color={mediaType === 'video' ? colors.onPrimaryContainer : colors.onSurfaceVariant}
                     />
                     <Text
                       className={`text-xs font-semibold ${
@@ -143,7 +145,7 @@ export function EditMediaModal({
                     <MaterialIcons
                       name="video-library"
                       size={15}
-                      color={mediaType === 'reel' ? 'var(--color-on-primary-container)' : 'var(--color-on-surface-variant)'}
+                      color={mediaType === 'reel' ? colors.onPrimaryContainer : colors.onSurfaceVariant}
                     />
                     <Text
                       className={`text-xs font-semibold ${

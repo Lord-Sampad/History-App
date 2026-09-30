@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { useTheme } from '../../../context/ThemeContext';
 
 interface WikiLinkBlockProps {
   id: string;
@@ -16,6 +17,7 @@ export const WikiLinkBlock = React.memo(function WikiLinkBlock({
   content,
   isCompleted,
 }: WikiLinkBlockProps) {
+  const { colors } = useTheme();
   const router = useRouter();
   const updateBlock = useBoardStore((s) => s.updateBlock);
   const pageTitle = content.pageTitle || '';
@@ -39,7 +41,7 @@ export const WikiLinkBlock = React.memo(function WikiLinkBlock({
       >
         <View className="flex-row items-center gap-2.5 flex-1 pr-2">
           <View className="w-8 h-8 rounded-lg bg-primary/10 items-center justify-center border border-primary/20">
-            <MaterialIcons name="auto-stories" size={18} color="var(--color-primary)" />
+            <MaterialIcons name="auto-stories" size={18} color={colors.primary} />
           </View>
           <View className="flex-1">
             <Text className="text-[10px] uppercase font-semibold text-primary tracking-wider">
@@ -55,7 +57,7 @@ export const WikiLinkBlock = React.memo(function WikiLinkBlock({
           </View>
         </View>
 
-        <MaterialIcons name="arrow-forward-ios" size={14} color="var(--color-primary)" />
+        <MaterialIcons name="arrow-forward-ios" size={14} color={colors.primary} />
       </TouchableOpacity>
     );
   }
@@ -70,7 +72,7 @@ export const WikiLinkBlock = React.memo(function WikiLinkBlock({
         value={pageTitle}
         onChangeText={(val) => updateBlock(id, { pageTitle: val })}
         placeholder="Exact Wikipedia Article Title (e.g. Julius Caesar)..."
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="text-xs text-on-surface bg-surface-container px-3 py-2 rounded-lg border border-outline/50 outline-none"
       />
 
@@ -78,7 +80,7 @@ export const WikiLinkBlock = React.memo(function WikiLinkBlock({
         value={displayText}
         onChangeText={(val) => updateBlock(id, { displayText: val })}
         placeholder="Custom Display Text (optional, e.g. Read about Julius Caesar)..."
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="text-xs text-on-surface bg-surface-container px-3 py-2 rounded-lg border border-outline/40 outline-none"
       />
     </View>

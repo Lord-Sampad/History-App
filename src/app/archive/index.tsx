@@ -13,12 +13,14 @@ import { ArticleViewer } from '../../components/wiki/ArticleViewer';
 import { typography } from '../../constants/typography';
 import { useSavedMessages } from '../../hooks/useSavedMessages';
 import { useChatStore } from '../../store/useChatStore';
+import { useTheme } from '../../context/ThemeContext';
 
 import { CompactCard } from '../../components/cards/CompactCard';
 import { ItemCard } from '../../components/cards/ItemCard';
 
 export default function ArchiveEmptyState() {
   const router = useRouter();
+  const { colors } = useTheme();
   const [inputText, setInputText] = useState('');
   const [isHistoryVisible, setIsHistoryVisible] = useState(false);
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
@@ -53,7 +55,7 @@ export default function ArchiveEmptyState() {
             <View className="absolute w-16 h-16 rounded-full bg-primary opacity-10" />
             <View className="w-12 h-12 rounded-2xl bg-surface-container-low border border-primary/40 flex items-center justify-center">
               <View className="w-9 h-9 rounded-xl bg-surface-container flex items-center justify-center border border-outline">
-                <MaterialIcons name="explore" size={20} color="var(--color-primary)" />
+                <MaterialIcons name="explore" size={20} color={colors.primary} />
               </View>
             </View>
           </View>
@@ -77,7 +79,7 @@ export default function ArchiveEmptyState() {
             onPress={() => router.push('/archive/images')}
             className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline"
           >
-            <MaterialIcons name="image" size={20} color="var(--color-primary)" />
+            <MaterialIcons name="image" size={20} color={colors.primary} />
             <Text className="text-on-surface text-[13px]" style={typography.semiBold}>Images</Text>
           </TouchableOpacity>
 
@@ -85,7 +87,7 @@ export default function ArchiveEmptyState() {
             onPress={() => router.push('/archive/videos')}
             className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline"
           >
-            <MaterialIcons name="smart-display" size={20} color="var(--color-primary)" />
+            <MaterialIcons name="smart-display" size={20} color={colors.primary} />
             <Text className="text-on-surface text-[13px]" style={typography.semiBold}>Videos</Text>
           </TouchableOpacity>
 
@@ -93,7 +95,7 @@ export default function ArchiveEmptyState() {
             onPress={() => router.push('/archive/map')}
             className="flex-1 flex-row items-center justify-center gap-2 py-3 bg-surface-container-high rounded-xl border border-outline"
           >
-            <MaterialIcons name="public" size={20} color="var(--color-primary)" />
+            <MaterialIcons name="public" size={20} color={colors.primary} />
             <Text className="text-on-surface text-[13px]" style={typography.semiBold}>Map</Text>
           </TouchableOpacity>
         </View>
@@ -194,7 +196,7 @@ export default function ArchiveEmptyState() {
                     {new Date(session.timestamp).toLocaleDateString()}
                   </Text>
                 </View>
-                <MaterialIcons name="chevron-right" size={16} color="var(--color-on-surface-variant)" />
+                <MaterialIcons name="chevron-right" size={16} color={colors.onSurfaceVariant} />
               </TouchableOpacity>
             ))
           )}

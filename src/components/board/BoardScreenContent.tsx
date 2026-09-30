@@ -40,7 +40,7 @@ export function BoardScreenContent({ boardId }: BoardScreenContentProps) {
         className="flex-1 items-center justify-center"
         style={{ backgroundColor: colors.background }}
       >
-        <ActivityIndicator size="large" color="var(--color-primary)" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -84,7 +84,7 @@ export function BoardScreenContent({ boardId }: BoardScreenContentProps) {
           {currentBoard.blocks.length === 0 && !isCompleted && (
             <View className="py-10 items-center justify-center border border-dashed border-outline/50 rounded-2xl bg-surface-container-low p-6 my-4">
               <View className="w-12 h-12 rounded-full bg-surface-container items-center justify-center border border-outline mb-3">
-                <MaterialIcons name="dashboard-customize" size={24} color="var(--color-primary)" />
+                <MaterialIcons name="dashboard-customize" size={24} color={colors.primary} />
               </View>
               <Text className="text-base font-semibold text-on-surface text-center" style={typography.serif}>
                 Clean Presentation Board
@@ -112,7 +112,7 @@ export function BoardScreenContent({ boardId }: BoardScreenContentProps) {
                 activeOpacity={0.8}
                 className="w-full py-3.5 rounded-xl border border-dashed border-primary bg-primary/10 items-center justify-center flex-row gap-2"
               >
-                <MaterialIcons name="add-circle-outline" size={20} color="var(--color-primary)" />
+                <MaterialIcons name="add-circle-outline" size={20} color={colors.primary} />
                 <Text className="text-sm font-semibold text-primary">
                   Add Content Block
                 </Text>
@@ -126,7 +126,7 @@ export function BoardScreenContent({ boardId }: BoardScreenContentProps) {
                 activeOpacity={0.8}
                 className="w-full py-3.5 rounded-xl bg-primary items-center justify-center flex-row gap-2 shadow-lg"
               >
-                <MaterialIcons name="lock-outline" size={18} color="var(--color-on-primary)" />
+                <MaterialIcons name="lock-outline" size={18} color={colors.onPrimary} />
                 <Text className="text-sm font-bold text-on-primary">
                   Publish / Lock Presentation
                 </Text>
@@ -145,7 +145,7 @@ export function BoardScreenContent({ boardId }: BoardScreenContentProps) {
                 onPress={unlockPresentation}
                 className="mt-2 px-4 py-2 rounded-full bg-surface-container border border-outline flex-row items-center gap-1.5"
               >
-                <MaterialIcons name="edit" size={14} color="var(--color-primary)" />
+                <MaterialIcons name="edit" size={14} color={colors.primary} />
                 <Text className="text-xs font-semibold text-primary">
                   Edit Presentation
                 </Text>

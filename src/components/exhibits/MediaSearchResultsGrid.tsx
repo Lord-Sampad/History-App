@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { VaultMediaItem } from '../../types/vault';
+import { useTheme } from '../../context/ThemeContext';
 
 interface MediaSearchResultsGridProps {
   query: string;
@@ -15,13 +16,15 @@ export const MediaSearchResultsGrid = React.memo(function MediaSearchResultsGrid
   results,
   onSelectMedia,
 }: MediaSearchResultsGridProps) {
+  const { colors } = useTheme();
+
   if (!query.trim()) return null;
 
   return (
     <View className="my-4 p-4 rounded-2xl bg-surface-container-low border border-primary/40">
       <View className="flex-row items-center justify-between mb-3 pb-2 border-b border-outline/30">
         <View className="flex-row items-center gap-1.5">
-          <MaterialIcons name="filter-list" size={16} color="var(--color-primary)" />
+          <MaterialIcons name="filter-list" size={16} color={colors.primary} />
           <Text className="text-xs font-bold text-primary uppercase tracking-wider">
             ID Search Results ({results.length})
           </Text>

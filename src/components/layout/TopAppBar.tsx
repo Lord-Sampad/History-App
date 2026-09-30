@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { HistoryIcon } from '../ui/Icons';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface TopAppBarProps {
   title: string | React.ReactNode;
@@ -24,6 +25,7 @@ export function TopAppBar({
 }: TopAppBarProps) {
   const router = useRouter();
   const { user, profile, favoriteEmpire, historicalAvatar } = useAuthStore();
+  const { colors } = useTheme();
   const showDefaultIcon = leftIcon === undefined;
 
   // Retrieve avatar from Google OAuth metadata or saved user profile
@@ -33,7 +35,7 @@ export function TopAppBar({
   return (
     <View className={containerClassName || "h-16 flex-row items-center justify-between px-4 bg-appbar-bg border-b border-appbar-border z-40"}>
       <View className="flex-row items-center gap-3 flex-1 min-w-0">
-        {showDefaultIcon && <HistoryIcon size={22} color="var(--color-primary)" />}
+        {showDefaultIcon && <HistoryIcon size={22} color={colors.primary} />}
         {leftIcon !== undefined && leftIcon !== null && leftIcon}
         <View className="flex-shrink flex-col justify-center">
           {typeof title === 'string' ? (
@@ -58,7 +60,7 @@ export function TopAppBar({
             activeOpacity={0.75}
             className="w-8 h-8 rounded-full items-center justify-center border ml-1 overflow-hidden"
             style={{
-              borderColor: 'var(--color-primary)',
+              borderColor: colors.primary,
               backgroundColor: 'rgba(0,0,0,0.3)',
             }}
           >
@@ -72,7 +74,7 @@ export function TopAppBar({
               <MaterialIcons
                 name={historicalAvatar.icon}
                 size={16}
-                color="var(--color-primary)"
+                color={colors.primary}
               />
             )}
           </TouchableOpacity>

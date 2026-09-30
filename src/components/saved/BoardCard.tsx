@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { PresentationBoard, useBoardStore } from '../../store/useBoardStore';
 import { CuratedArchiveCard } from '../cards/CuratedArchiveCard';
+import { useTheme } from '../../context/ThemeContext';
 
 interface BoardCardProps {
   board: PresentationBoard;
@@ -12,6 +13,7 @@ interface BoardCardProps {
 export const BoardCard = React.memo(function BoardCard({ board }: BoardCardProps) {
   const router = useRouter();
   const deleteBoard = useBoardStore((s) => s.deleteBoard);
+  const { colors } = useTheme();
 
   const formattedDate = new Date(board.updatedAt || board.createdAt).toLocaleDateString(
     undefined,
@@ -44,7 +46,7 @@ export const BoardCard = React.memo(function BoardCard({ board }: BoardCardProps
           <MaterialIcons
             name={isArticle ? 'chrome-reader-mode' : 'edit'}
             size={13}
-            color="var(--color-primary)"
+            color={colors.primary}
           />
           <Text className="text-[11px] font-semibold text-primary">
             {isArticle ? 'Read' : 'Edit'}

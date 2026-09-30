@@ -5,6 +5,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { typography } from '../../constants/typography';
 import { usePulseAnimation } from '../../hooks/usePulseAnimation';
+import { useTheme } from '../../context/ThemeContext';
 
 interface AnimatedEmptyStateProps {
   /** expo-image compatible source — require(...) or { uri: '...' } */
@@ -30,6 +31,7 @@ export const AnimatedEmptyState = React.memo(function AnimatedEmptyState({
   icon,
   size = 140,
 }: AnimatedEmptyStateProps) {
+  const { colors } = useTheme();
   const animatedStyle = usePulseAnimation(1.04);
 
   return (
@@ -59,7 +61,7 @@ export const AnimatedEmptyState = React.memo(function AnimatedEmptyState({
             onPress={onAction}
             className="flex-row items-center gap-1.5 bg-surface-container-high px-4 py-2.5 rounded-full border border-primary/30 self-start"
           >
-            {icon && <MaterialIcons name={icon} size={16} color="var(--color-primary)" />}
+            {icon && <MaterialIcons name={icon} size={16} color={colors.primary} />}
             <Text className="text-primary uppercase tracking-widest text-[11px] font-semibold" style={typography.semiBold}>
               {actionLabel}
             </Text>

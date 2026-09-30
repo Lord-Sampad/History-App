@@ -7,6 +7,7 @@ import { useVaultStore } from '../../store/useVaultStore';
 import { VaultMediaItem } from '../../types/vault';
 import { VaultMediaCard } from './VaultMediaCard';
 import { EditMediaModal } from './EditMediaModal';
+import { useTheme } from '../../context/ThemeContext';
 
 interface VaultDetailViewProps {
   vaultId: string;
@@ -23,6 +24,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
   onOpenImport,
   onEditCover,
 }: VaultDetailViewProps) {
+  const { colors } = useTheme();
   const vaults = useVaultStore((s) => s.vaults);
   const mediaStore = useVaultStore((s) => s.media);
   const removeMediaFromVault = useVaultStore((s) => s.removeMediaFromVault);
@@ -74,7 +76,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
           activeOpacity={0.7}
           className="flex-row items-center gap-1.5 py-1 px-2.5 rounded-lg bg-surface-container border border-outline/40"
         >
-          <MaterialIcons name="arrow-back" size={18} color="var(--color-primary)" />
+          <MaterialIcons name="arrow-back" size={18} color={colors.primary} />
           <Text className="text-xs font-semibold text-primary">All Vaults</Text>
         </TouchableOpacity>
 
@@ -101,7 +103,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
             className="w-8 h-8 rounded-lg bg-surface-container border border-outline/40 items-center justify-center active:opacity-60"
             accessibilityLabel="Delete this vault"
           >
-            <MaterialIcons name="delete-outline" size={17} color="var(--color-primary)" />
+            <MaterialIcons name="delete-outline" size={17} color={colors.primary} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -109,7 +111,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
             activeOpacity={0.8}
             className="flex-row items-center gap-1 px-3 py-1.5 rounded-lg bg-primary shadow-sm"
           >
-            <MaterialIcons name="add" size={16} color="var(--color-on-primary)" />
+            <MaterialIcons name="add" size={16} color={colors.onPrimary} />
             <Text className="text-xs font-bold text-on-primary">Add</Text>
           </TouchableOpacity>
         </View>
@@ -132,7 +134,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
               />
             ) : (
               <View className="w-full h-full items-center justify-center bg-surface-container">
-                <MaterialIcons name="museum" size={40} color="var(--color-primary)" />
+                <MaterialIcons name="museum" size={40} color={colors.primary} />
               </View>
             )}
 
@@ -145,7 +147,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
             {/* Badges */}
             <View className="absolute top-3 left-3 flex-row items-center gap-2">
               <View className="px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-primary/40 flex-row items-center gap-1">
-                <MaterialIcons name="lock" size={12} color="var(--color-primary)" />
+                <MaterialIcons name="lock" size={12} color={colors.primary} />
                 <Text className="text-[10px] font-semibold text-primary uppercase tracking-wider">
                   {vault.badge || 'Private Archive'}
                 </Text>
@@ -163,7 +165,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
               onPress={() => onEditCover(vault.id)}
               className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface-container-lowest/85 border border-outline/40 flex-row items-center gap-1 active:opacity-70"
             >
-              <MaterialIcons name="edit" size={13} color="var(--color-primary)" />
+              <MaterialIcons name="edit" size={13} color={colors.primary} />
               <Text className="text-[10px] font-semibold text-primary">Edit Cover</Text>
             </TouchableOpacity>
 
@@ -202,7 +204,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
             onPress={() => onOpenImport(vault.id)}
             className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline/40"
           >
-            <MaterialIcons name="add-photo-alternate" size={14} color="var(--color-primary)" />
+            <MaterialIcons name="add-photo-alternate" size={14} color={colors.primary} />
             <Text className="text-xs font-semibold text-primary">Import</Text>
           </TouchableOpacity>
         </View>
@@ -224,7 +226,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
         ) : (
           <View className="items-center justify-center p-8 bg-surface-container-low rounded-2xl border border-dashed border-outline my-4">
             <View className="w-14 h-14 rounded-full bg-surface-container items-center justify-center border border-outline mb-3">
-              <MaterialIcons name="photo-library" size={28} color="var(--color-primary)" />
+              <MaterialIcons name="photo-library" size={28} color={colors.primary} />
             </View>
             <Text className="text-base font-semibold text-on-surface" style={typography.serif}>
               No Relics in this Vault
@@ -236,7 +238,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
               onPress={() => onOpenImport(vault.id)}
               className="px-4 py-2.5 rounded-xl bg-primary flex-row items-center gap-1.5"
             >
-              <MaterialIcons name="add" size={18} color="var(--color-on-primary)" />
+              <MaterialIcons name="add" size={18} color={colors.onPrimary} />
               <Text className="text-xs font-bold text-on-primary uppercase tracking-wider">
                 Import Media
               </Text>

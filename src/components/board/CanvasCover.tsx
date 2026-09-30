@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import { useBoardStore } from '../../store/useBoardStore';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 import { CinematicArticleHero } from './CinematicArticleHero';
 
@@ -15,6 +16,7 @@ interface CanvasCoverProps {
 export const CanvasCover = React.memo(function CanvasCover({
   isCompleted,
 }: CanvasCoverProps) {
+  const { colors } = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
   const setTitle = useBoardStore((s) => s.setTitle);
   const setCoverImage = useBoardStore((s) => s.setCoverImage);
@@ -90,7 +92,7 @@ export const CanvasCover = React.memo(function CanvasCover({
       <View className="px-4 space-y-3">
         {!coverImage && (
           <View className="w-full rounded-xl border-2 border-dashed border-outline/60 p-4 items-center justify-center bg-surface-container-low/50">
-            <MaterialIcons name="add-photo-alternate" size={28} color="var(--color-primary)" />
+            <MaterialIcons name="add-photo-alternate" size={28} color={colors.primary} />
             <Text className="text-xs font-semibold text-on-surface mt-1 mb-2.5">
               Add Presentation Cover Image
             </Text>
@@ -99,7 +101,7 @@ export const CanvasCover = React.memo(function CanvasCover({
                 onPress={handlePickImage}
                 className="px-3 py-1.5 rounded-md bg-surface-container border border-outline flex-row items-center gap-1 active:opacity-70"
               >
-                <MaterialIcons name="photo-library" size={14} color="var(--color-primary)" />
+                <MaterialIcons name="photo-library" size={14} color={colors.primary} />
                 <Text className="text-xs text-on-surface">Upload Photo</Text>
               </TouchableOpacity>
 
@@ -107,7 +109,7 @@ export const CanvasCover = React.memo(function CanvasCover({
                 onPress={() => setIsUrlModal(true)}
                 className="px-3 py-1.5 rounded-md bg-surface-container border border-outline flex-row items-center gap-1 active:opacity-70"
               >
-                <MaterialIcons name="link" size={14} color="var(--color-primary)" />
+                <MaterialIcons name="link" size={14} color={colors.primary} />
                 <Text className="text-xs text-on-surface">Paste URL</Text>
               </TouchableOpacity>
             </View>
@@ -122,7 +124,7 @@ export const CanvasCover = React.memo(function CanvasCover({
               value={urlInput}
               onChangeText={setUrlInput}
               placeholder="https://images.unsplash.com/..."
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="bg-surface-container-high text-on-surface px-3 py-2 rounded-lg border border-outline text-xs outline-none"
               autoCapitalize="none"
             />
@@ -148,7 +150,7 @@ export const CanvasCover = React.memo(function CanvasCover({
           value={title}
           onChangeText={setTitle}
           placeholder="Presentation Title (e.g. The Bronze Age Collapse)..."
-          placeholderTextColor="var(--color-on-surface-subtle)"
+          placeholderTextColor={colors.onSurfaceSubtle}
           className="text-2xl sm:text-3xl font-extrabold text-on-surface bg-surface-container-low px-3.5 py-3 rounded-xl border border-outline outline-none leading-tight"
           style={typography.serif as any}
         />

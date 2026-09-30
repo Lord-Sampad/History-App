@@ -15,6 +15,7 @@ import { downloadMediaToDevice } from '../../services/vaultDownloadService';
 import { useVaultStore } from '../../store/useVaultStore';
 import { VaultMediaItem, VaultMediaType } from '../../types/vault';
 import { MediaNamingCard, MediaImportDraft } from './MediaNamingCard';
+import { useTheme } from '../../context/ThemeContext';
 
 interface ImportMediaModalProps {
   visible: boolean;
@@ -29,6 +30,7 @@ export function ImportMediaModal({
   onClose,
   onImportComplete,
 }: ImportMediaModalProps) {
+  const { colors } = useTheme();
   const addMediaToVault = useVaultStore((s) => s.addMediaToVault);
   const addMultipleMediaToVault = useVaultStore((s) => s.addMultipleMediaToVault);
   const vaults = useVaultStore((s) => s.vaults);
@@ -182,7 +184,7 @@ export function ImportMediaModal({
               onPress={handleClose}
               className="w-8 h-8 rounded-full bg-surface-container-high items-center justify-center border border-outline/40"
             >
-              <MaterialIcons name="close" size={18} color="var(--color-on-surface)" />
+              <MaterialIcons name="close" size={18} color={colors.onSurface} />
             </TouchableOpacity>
           </View>
 
@@ -225,7 +227,7 @@ export function ImportMediaModal({
                           : 'border-outline/40 bg-surface-container-high'
                       }`}
                     >
-                      <MaterialIcons name="arrow-back" size={16} color="var(--color-on-surface)" />
+                      <MaterialIcons name="arrow-back" size={16} color={colors.onSurface} />
                       <Text className="text-xs font-semibold text-on-surface">Previous</Text>
                     </TouchableOpacity>
 
@@ -235,14 +237,14 @@ export function ImportMediaModal({
                         className="flex-1 py-2.5 rounded-xl border border-primary bg-primary/10 flex-row items-center justify-center gap-1"
                       >
                         <Text className="text-xs font-semibold text-primary">Next Item</Text>
-                        <MaterialIcons name="arrow-forward" size={16} color="var(--color-primary)" />
+                        <MaterialIcons name="arrow-forward" size={16} color={colors.primary} />
                       </TouchableOpacity>
                     ) : (
                       <TouchableOpacity
                         onPress={handleSaveAllDrafts}
                         className="flex-1 py-2.5 rounded-xl bg-primary flex-row items-center justify-center gap-1 shadow-md"
                       >
-                        <MaterialIcons name="check" size={16} color="var(--color-on-primary)" />
+                        <MaterialIcons name="check" size={16} color={colors.onPrimary} />
                         <Text className="text-xs font-bold text-on-primary">Finish & Add All</Text>
                       </TouchableOpacity>
                     )}
@@ -255,7 +257,7 @@ export function ImportMediaModal({
                   activeOpacity={0.85}
                   className="w-full py-3.5 rounded-xl bg-primary items-center justify-center flex-row gap-2 shadow-lg mt-1"
                 >
-                  <MaterialIcons name="check-circle" size={18} color="var(--color-on-primary)" />
+                  <MaterialIcons name="check-circle" size={18} color={colors.onPrimary} />
                   <Text className="text-xs font-bold text-on-primary uppercase tracking-wider">
                     {draftItems.length > 1
                       ? `Save & Add All (${draftItems.length}) to Vault`
@@ -329,7 +331,7 @@ export function ImportMediaModal({
                         value={galleryPrefix}
                         onChangeText={setGalleryPrefix}
                         placeholder="RELIC"
-                        placeholderTextColor="var(--color-on-surface-subtle)"
+                        placeholderTextColor={colors.onSurfaceSubtle}
                         className="bg-surface-container-low text-on-surface px-3.5 py-2.5 rounded-xl border border-outline text-xs outline-none"
                         autoCapitalize="characters"
                       />
@@ -345,10 +347,10 @@ export function ImportMediaModal({
                       className="w-full py-3.5 rounded-xl bg-primary items-center justify-center flex-row gap-2 shadow-lg mt-2"
                     >
                       {isImporting ? (
-                        <ActivityIndicator size="small" color="var(--color-on-primary)" />
+                        <ActivityIndicator size="small" color={colors.onPrimary} />
                       ) : (
                         <>
-                          <MaterialIcons name="photo-library" size={20} color="var(--color-on-primary)" />
+                          <MaterialIcons name="photo-library" size={20} color={colors.onPrimary} />
                           <Text className="text-xs font-bold text-on-primary uppercase tracking-wider">
                             Browse Gallery & Import
                           </Text>
@@ -379,7 +381,7 @@ export function ImportMediaModal({
                           <MaterialIcons
                             name="photo"
                             size={14}
-                            color={downloadType === 'image' ? 'var(--color-on-primary-container)' : 'var(--color-on-surface-variant)'}
+                            color={downloadType === 'image' ? colors.onPrimaryContainer : colors.onSurfaceVariant}
                           />
                           <Text
                             className={`text-xs font-semibold ${
@@ -401,7 +403,7 @@ export function ImportMediaModal({
                           <MaterialIcons
                             name="videocam"
                             size={14}
-                            color={downloadType === 'video' ? 'var(--color-on-primary-container)' : 'var(--color-on-surface-variant)'}
+                            color={downloadType === 'video' ? colors.onPrimaryContainer : colors.onSurfaceVariant}
                           />
                           <Text
                             className={`text-xs font-semibold ${
@@ -423,7 +425,7 @@ export function ImportMediaModal({
                           <MaterialIcons
                             name="video-library"
                             size={14}
-                            color={downloadType === 'reel' ? 'var(--color-on-primary-container)' : 'var(--color-on-surface-variant)'}
+                            color={downloadType === 'reel' ? colors.onPrimaryContainer : colors.onSurfaceVariant}
                           />
                           <Text
                             className={`text-xs font-semibold ${
@@ -449,7 +451,7 @@ export function ImportMediaModal({
                             ? 'e.g. Marble Bust of Caesar'
                             : 'e.g. Roman Coliseum 4K Reconstruction'
                         }
-                        placeholderTextColor="var(--color-on-surface-subtle)"
+                        placeholderTextColor={colors.onSurfaceSubtle}
                         className="bg-surface-container-low text-on-surface px-3.5 py-2.5 rounded-xl border border-outline text-xs outline-none"
                         autoCapitalize="words"
                       />
@@ -464,7 +466,7 @@ export function ImportMediaModal({
                         value={customId}
                         onChangeText={setCustomId}
                         placeholder="e.g. RELIC-9021"
-                        placeholderTextColor="var(--color-on-surface-subtle)"
+                        placeholderTextColor={colors.onSurfaceSubtle}
                         className="bg-surface-container-low text-on-surface px-3.5 py-2.5 rounded-xl border border-outline text-xs outline-none"
                         autoCapitalize="characters"
                       />
@@ -479,7 +481,7 @@ export function ImportMediaModal({
                         value={linkUrl}
                         onChangeText={setLinkUrl}
                         placeholder="https://... direct image or video URL"
-                        placeholderTextColor="var(--color-on-surface-subtle)"
+                        placeholderTextColor={colors.onSurfaceSubtle}
                         className="bg-surface-container-low text-on-surface px-3.5 py-2.5 rounded-xl border border-outline text-xs outline-none"
                         autoCapitalize="none"
                       />
@@ -494,10 +496,10 @@ export function ImportMediaModal({
                       }`}
                     >
                       {isDownloading ? (
-                        <ActivityIndicator size="small" color="var(--color-on-primary)" />
+                        <ActivityIndicator size="small" color={colors.onPrimary} />
                       ) : (
                         <>
-                          <MaterialIcons name="file-download" size={20} color="var(--color-on-primary)" />
+                          <MaterialIcons name="file-download" size={20} color={colors.onPrimary} />
                           <Text className="text-xs font-bold text-on-primary uppercase tracking-wider">
                             Download to Device & Save
                           </Text>

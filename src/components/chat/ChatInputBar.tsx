@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, TextInput, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
-import { getActiveThemeColors } from '../../services/themeEngine';
+import { useTheme } from '../../context/ThemeContext';
 import { ActionChipRow } from './ActionChipRow';
 import { ReferenceContextBadge } from './ReferenceContextBadge';
 
@@ -44,15 +44,13 @@ export const ChatInputBar = ({
 }: ChatInputBarProps) => {
   const [isFocused, setIsFocused] = useState(false);
   const [inputHeight, setInputHeight] = useState(40);
-  const themePreference = useAuthStore((s) => s.themePreference);
-  const favoriteEmpire = useAuthStore((s) => s.favoriteEmpire);
+  const { colors: activeThemeColors } = useTheme();
 
   const colors = useMemo(() => {
     if (gradientColors) return gradientColors;
-    const active = getActiveThemeColors(themePreference, favoriteEmpire);
-    const bg = active.background;
+    const bg = activeThemeColors.background;
     return [hexToRgba(bg, 0), hexToRgba(bg, 0.95), bg] as const;
-  }, [gradientColors, themePreference, favoriteEmpire]);
+  }, [gradientColors, activeThemeColors]);
 
   return (
     <LinearGradient
@@ -72,7 +70,7 @@ export const ChatInputBar = ({
         <View
           className={`flex-row items-end gap-2 bg-surface-container-low rounded-xl p-1.5 border ${isFocused ? 'border-primary' : 'border-outline'}`}
           style={isFocused ? {
-            shadowColor: 'var(--color-primary)',
+            shadowColor: activeThemeColors.primary,
             shadowOffset: { width: 0, height: 0 },
             shadowOpacity: 0.4,
             shadowRadius: 12,
@@ -80,7 +78,7 @@ export const ChatInputBar = ({
           } : {}}
         >
           <View className="pl-2 pb-2.5 flex items-center justify-center">
-            <MaterialIcons name="auto-awesome" size={20} color="var(--color-primary)" />
+            <MaterialIcons name="auto-awesome" size={20} color={activeThemeColors.primary} />
           </View>
           <TextInput
             className="flex-1 bg-transparent text-on-surface px-2 py-2 outline-none"
@@ -90,7 +88,7 @@ export const ChatInputBar = ({
             }}
             style={[{ outlineStyle: 'none', textAlignVertical: 'top', height: value ? inputHeight : 40 } as any, typography.regular]}
             placeholder="Ask about any historical event..."
-            placeholderTextColor="var(--color-on-surface-subtle)"
+            placeholderTextColor={activeThemeColors.onSurfaceSubtle}
             value={value}
             onChangeText={onChangeText}
             onFocus={() => setIsFocused(true)}
@@ -100,11 +98,11 @@ export const ChatInputBar = ({
           <View className="flex-row items-center gap-1 pb-0.5">
             {onAddContext && (
               <TouchableOpacity onPress={onAddContext} className="w-9 h-9 rounded-lg flex items-center justify-center">
-                <MaterialIcons name="add-circle-outline" size={22} color="var(--color-primary)" />
+                <MaterialIcons name="add-circle-outline" size={22} color={activeThemeColors.primary} />
               </TouchableOpacity>
             )}
             <TouchableOpacity className="w-9 h-9 rounded-lg flex items-center justify-center">
-              <MaterialIcons name="mic" size={20} color="var(--color-on-surface-variant)" />
+              <MaterialIcons name="mic" size={20} color={activeThemeColors.onSurfaceVariant} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={onSubmit}
@@ -112,9 +110,9 @@ export const ChatInputBar = ({
               className={`w-10 h-10 rounded-xl flex items-center justify-center shadow-sm transition-all ${isThinking ? 'bg-surface-container border border-outline' : 'bg-surface-container-high border border-primary/40'}`}
             >
               {isThinking ? (
-                <ActivityIndicator size="small" color="var(--color-primary)" />
+                <ActivityIndicator size="small" color={activeThemeColors.primary} />
               ) : (
-                <MaterialIcons name="arrow-upward" size={20} color="var(--color-primary)" />
+                <MaterialIcons name="arrow-upward" size={20} color={activeThemeColors.primary} />
               )}
             </TouchableOpacity>
           </View>

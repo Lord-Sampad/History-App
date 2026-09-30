@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing, interpolateColor } from 'react-native-reanimated';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useTheme } from '../../context/ThemeContext';
 
 interface Props {
   isSaved: boolean;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function AnimatedSaveButton({ isSaved, onPress, disabled, className }: Props) {
+  const { colors } = useTheme();
   const width = useSharedValue(isSaved ? 95 : 40);
   const textOpacity = useSharedValue(isSaved ? 1 : 0);
   const borderRadius = useSharedValue(isSaved ? 8 : 20);
@@ -74,7 +76,7 @@ export function AnimatedSaveButton({ isSaved, onPress, disabled, className }: Pr
           <MaterialIcons 
             name={isSaved ? "bookmark" : "bookmark-outline"} 
             size={24} 
-            color={isSaved ? "rgba(180,155,105,1)" : "var(--color-primary)"} 
+            color={colors.primary} 
           />
           <Animated.Text style={textStyle} numberOfLines={1}>
             Saved

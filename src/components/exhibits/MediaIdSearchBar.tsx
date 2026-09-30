@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TextInput, TouchableOpacity, Text } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { ExhibitCategory } from '../../types/vault';
+import { useTheme } from '../../context/ThemeContext';
 
 interface MediaIdSearchBarProps {
   value: string;
@@ -14,17 +15,19 @@ export const MediaIdSearchBar = React.memo(function MediaIdSearchBar({
   onChangeText,
   activeCategory,
 }: MediaIdSearchBarProps) {
+  const { colors } = useTheme();
+
   return (
     <View className="relative flex-row items-center w-full">
       <View className="absolute left-3 z-10 pointer-events-none">
-        <MaterialIcons name="search" size={20} color="var(--color-primary)" />
+        <MaterialIcons name="search" size={20} color={colors.primary} />
       </View>
 
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder="Search by Image / Relic ID (e.g. RELIC-8041)..."
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="w-full h-12 bg-surface-container-low border border-outline/40 rounded-xl pl-10 pr-24 text-xs text-on-surface shadow-sm outline-none"
         autoCapitalize="characters"
         autoCorrect={false}
@@ -36,7 +39,7 @@ export const MediaIdSearchBar = React.memo(function MediaIdSearchBar({
             onPress={() => onChangeText('')}
             className="w-6 h-6 rounded-full bg-surface-container-high items-center justify-center"
           >
-            <MaterialIcons name="close" size={14} color="var(--color-on-surface-variant)" />
+            <MaterialIcons name="close" size={14} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
         )}
 

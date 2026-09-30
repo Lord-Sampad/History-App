@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { typography } from '../../constants/typography';
 import { HISTORICAL_AVATARS, HistoricalAvatar } from '../../constants/historicalAvatars';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface HistoricalAvatarModalProps {
   visible: boolean;
@@ -13,6 +14,7 @@ interface HistoricalAvatarModalProps {
 
 export function HistoricalAvatarModal({ visible, onClose }: HistoricalAvatarModalProps) {
   const { user, profile, historicalAvatar, setHistoricalAvatar, updateProfileData, favoriteEmpire } = useAuthStore();
+  const { colors } = useTheme();
 
   const googleAvatarUrl = user?.user_metadata?.avatar_url;
   const isGoogleActive = profile?.avatar_url && profile.avatar_url === googleAvatarUrl;
@@ -54,7 +56,7 @@ export function HistoricalAvatarModal({ visible, onClose }: HistoricalAvatarModa
               onPress={onClose}
               className="w-8 h-8 rounded-full bg-surface-container items-center justify-center border border-outline"
             >
-              <MaterialIcons name="close" size={18} color="var(--color-on-surface)" />
+              <MaterialIcons name="close" size={18} color={colors.onSurface} />
             </TouchableOpacity>
           </View>
 
@@ -109,7 +111,7 @@ export function HistoricalAvatarModal({ visible, onClose }: HistoricalAvatarModa
                         : 'border-outline bg-surface-container'
                     }`}
                     style={{
-                      borderColor: isSelected ? favoriteEmpire.primaryColor : 'var(--color-outline)',
+                      borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
                     }}
                   >
                     {/* Background Subtle Gradient */}
@@ -169,7 +171,7 @@ export function HistoricalAvatarModal({ visible, onClose }: HistoricalAvatarModa
                         className="absolute top-2 right-2 w-5 h-5 rounded-full items-center justify-center"
                         style={{ backgroundColor: favoriteEmpire.primaryColor }}
                       >
-                        <MaterialIcons name="check" size={13} color="var(--color-on-primary)" />
+                        <MaterialIcons name="check" size={13} color={colors.onPrimary} />
                       </View>
                     )}
                   </TouchableOpacity>

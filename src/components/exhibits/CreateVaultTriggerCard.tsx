@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 interface CreateVaultTriggerCardProps {
   onPress: () => void;
@@ -10,6 +11,8 @@ interface CreateVaultTriggerCardProps {
 export const CreateVaultTriggerCard = React.memo(function CreateVaultTriggerCard({
   onPress,
 }: CreateVaultTriggerCardProps) {
+  const { colors } = useTheme();
+
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -18,7 +21,7 @@ export const CreateVaultTriggerCard = React.memo(function CreateVaultTriggerCard
     >
       <View className="flex-row items-center gap-3 flex-1 pr-2">
         <View className="w-12 h-12 rounded-xl bg-surface-container-high border border-outline/40 items-center justify-center">
-          <MaterialIcons name="add-photo-alternate" size={24} color="var(--color-primary)" />
+          <MaterialIcons name="add-photo-alternate" size={24} color={colors.primary} />
         </View>
 
         <View className="flex-1">

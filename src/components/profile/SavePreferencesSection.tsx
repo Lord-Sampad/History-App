@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 export function SavePreferencesSection() {
   const {
@@ -13,6 +14,7 @@ export function SavePreferencesSection() {
     isSavingPreferences,
     user,
   } = useAuthStore();
+  const { colors } = useTheme();
 
   const [feedbackMessage, setFeedbackMessage] = useState<{ text: string; type: 'success' | 'info' | 'error' } | null>(null);
 
@@ -62,8 +64,8 @@ export function SavePreferencesSection() {
         <View
           className="px-2.5 py-0.5 rounded-full border flex-row items-center gap-1.5"
           style={{
-            borderColor: hasChanges ? 'var(--color-primary)' : 'var(--color-outline)',
-            backgroundColor: hasChanges ? 'rgba(252, 207, 124, 0.12)' : 'var(--color-surface-container)',
+            borderColor: hasChanges ? favoriteEmpire.primaryColor : colors.outline,
+            backgroundColor: hasChanges ? 'rgba(252, 207, 124, 0.12)' : colors.surfaceContainer,
           }}
         >
           <View
@@ -75,7 +77,7 @@ export function SavePreferencesSection() {
           <Text
             className="text-[10px] font-medium"
             style={{
-              color: hasChanges ? favoriteEmpire.primaryColor : 'var(--color-on-surface-variant)',
+              color: hasChanges ? favoriteEmpire.primaryColor : colors.onSurfaceVariant,
             }}
           >
             {hasChanges ? 'Unsaved Changes' : 'Synced'}
@@ -96,7 +98,7 @@ export function SavePreferencesSection() {
           disabled={isSavingPreferences}
           className="flex-1 py-3 px-3 rounded-xl border border-outline bg-surface-container flex-row items-center justify-center gap-2"
         >
-          <MaterialIcons name="undo" size={18} color="var(--color-on-surface-variant)" />
+          <MaterialIcons name="undo" size={18} color={colors.onSurfaceVariant} />
           <Text className="text-xs text-on-surface font-semibold" style={typography.medium}>
             Revert
           </Text>
@@ -113,9 +115,9 @@ export function SavePreferencesSection() {
           }}
         >
           {isSavingPreferences ? (
-            <ActivityIndicator size="small" color="var(--color-on-primary)" />
+            <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
-            <MaterialIcons name="cloud-done" size={18} color="var(--color-on-primary)" />
+            <MaterialIcons name="cloud-done" size={18} color={colors.onPrimary} />
           )}
           <Text
             className="text-xs font-bold text-on-primary"
@@ -161,7 +163,7 @@ export function SavePreferencesSection() {
                   ? '#34d399'
                   : feedbackMessage.type === 'error'
                     ? '#f87171'
-                    : 'var(--color-on-surface)',
+                    : colors.onSurface,
             }}
           >
             {feedbackMessage.text}

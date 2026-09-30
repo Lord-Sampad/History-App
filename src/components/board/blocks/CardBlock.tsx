@@ -6,6 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
 import { ImageViewer } from '../../media/ImageViewer';
+import { useTheme } from '../../../context/ThemeContext';
 
 type CardStyle = 'text-only' | 'image-text' | 'sub-parts';
 
@@ -26,6 +27,7 @@ export const CardBlock = React.memo(function CardBlock({
   content,
   isCompleted,
 }: CardBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
   const cardStyle: CardStyle = content.style || 'text-only';
   const title = content.title || '';
@@ -167,7 +169,7 @@ export const CardBlock = React.memo(function CardBlock({
         value={title}
         onChangeText={(val) => updateBlock(id, { title: val })}
         placeholder="Card Title (e.g. Key Treaties, Military Formations)..."
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="text-base font-semibold text-on-surface bg-surface-container px-3 py-2 rounded-lg border border-outline/50 outline-none"
         style={typography.semiBold as any}
       />
@@ -196,7 +198,7 @@ export const CardBlock = React.memo(function CardBlock({
               onPress={handlePickImage}
               className="py-2.5 px-3 rounded-lg bg-surface-container border border-dashed border-outline items-center justify-center flex-row gap-1.5"
             >
-              <MaterialIcons name="add-photo-alternate" size={16} color="var(--color-primary)" />
+              <MaterialIcons name="add-photo-alternate" size={16} color={colors.primary} />
               <Text className="text-xs text-on-surface font-medium">Add Card Image</Text>
             </TouchableOpacity>
           )}
@@ -209,7 +211,7 @@ export const CardBlock = React.memo(function CardBlock({
           value={body}
           onChangeText={(val) => updateBlock(id, { body: val })}
           placeholder="Card narrative description or analysis..."
-          placeholderTextColor="var(--color-on-surface-subtle)"
+          placeholderTextColor={colors.onSurfaceSubtle}
           multiline
           numberOfLines={3}
           textAlignVertical="top"
@@ -235,7 +237,7 @@ export const CardBlock = React.memo(function CardBlock({
                   updateBlock(id, { items: updated });
                 }}
                 placeholder={`Point ${idx + 1}...`}
-                placeholderTextColor="var(--color-on-surface-subtle)"
+                placeholderTextColor={colors.onSurfaceSubtle}
                 className="flex-1 text-xs text-on-surface bg-surface-container-high px-2 py-1.5 rounded border border-outline/40 outline-none"
               />
               <TouchableOpacity onPress={() => removeItem(idx)} className="p-1">
@@ -250,7 +252,7 @@ export const CardBlock = React.memo(function CardBlock({
               value={newItemText}
               onChangeText={setNewItemText}
               placeholder="Add another bullet point..."
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="flex-1 text-xs text-on-surface bg-surface-container-high px-2.5 py-1.5 rounded border border-outline/40 outline-none"
               onSubmitEditing={addItem}
             />

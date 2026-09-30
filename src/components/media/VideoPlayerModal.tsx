@@ -13,6 +13,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { WebView } from 'react-native-webview';
 import { typography } from '../../constants/typography';
 import { YouTubeVideo } from '../../services/youtubeService';
+import { useTheme } from '../../context/ThemeContext';
 
 interface VideoPlayerModalProps {
   video: YouTubeVideo | null;
@@ -20,6 +21,7 @@ interface VideoPlayerModalProps {
 }
 
 export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const [showFullDesc, setShowFullDesc] = useState(false);
 
@@ -62,7 +64,7 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
               onPress={onClose}
               className="w-8 h-8 rounded-full bg-surface-container border border-outline items-center justify-center"
             >
-              <MaterialIcons name="close" size={18} color="var(--color-on-surface-variant)" />
+              <MaterialIcons name="close" size={18} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -113,7 +115,7 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
 
             <View className="flex-row items-center justify-between mb-4 pb-3 border-b border-outline/20">
               <View className="flex-row items-center gap-1.5 flex-1 mr-2">
-                <MaterialIcons name="account-circle" size={18} color="var(--color-primary)" />
+                <MaterialIcons name="account-circle" size={18} color={colors.primary} />
                 <Text className="text-primary text-xs" style={typography.medium} numberOfLines={1}>
                   {video.channelTitle}
                 </Text>
@@ -123,7 +125,7 @@ export function VideoPlayerModal({ video, onClose }: VideoPlayerModalProps) {
                 onPress={handleOpenExternal}
                 className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline/30"
               >
-                <MaterialIcons name="open-in-new" size={14} color="var(--color-primary)" />
+                <MaterialIcons name="open-in-new" size={14} color={colors.primary} />
                 <Text className="text-primary text-xs" style={typography.medium}>
                   Open in YouTube
                 </Text>

@@ -11,6 +11,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
 import { GoogleGenAI } from '@google/genai';
+import { useTheme } from '../../../context/ThemeContext';
 
 interface ParagraphBlockProps {
   id: string;
@@ -31,6 +32,7 @@ export const ParagraphBlock = React.memo(function ParagraphBlock({
   content,
   isCompleted,
 }: ParagraphBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
   const text = content.text || '';
 
@@ -103,7 +105,7 @@ export const ParagraphBlock = React.memo(function ParagraphBlock({
           value={text}
           onChangeText={(val) => updateBlock(id, { text: val })}
           placeholder="Write your historical narrative, analysis, or primary source notes..."
-          placeholderTextColor="var(--color-on-surface-subtle)"
+          placeholderTextColor={colors.onSurfaceSubtle}
           multiline
           numberOfLines={4}
           textAlignVertical="top"
@@ -117,7 +119,7 @@ export const ParagraphBlock = React.memo(function ParagraphBlock({
           className="absolute top-2 right-2 flex-row items-center gap-1 px-2.5 py-1 rounded-md bg-primary-container border border-primary/40 active:opacity-70 shadow-sm"
           hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
         >
-          <MaterialIcons name="auto-awesome" size={13} color="var(--color-on-primary-container)" />
+          <MaterialIcons name="auto-awesome" size={13} color={colors.onPrimaryContainer} />
           <Text className="text-[11px] font-semibold text-on-primary-container">
             AI Assistant
           </Text>
@@ -135,13 +137,13 @@ export const ParagraphBlock = React.memo(function ParagraphBlock({
           <View className="w-full max-w-sm bg-surface-container rounded-2xl p-5 border border-outline space-y-4 shadow-2xl">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <MaterialIcons name="auto-awesome" size={20} color="var(--color-primary)" />
+                <MaterialIcons name="auto-awesome" size={20} color={colors.primary} />
                 <Text className="text-base font-semibold text-on-surface" style={typography.serif}>
                   Historical AI Draft
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setIsAiModalOpen(false)} className="p-1">
-                <MaterialIcons name="close" size={20} color="var(--color-on-surface-variant)" />
+                <MaterialIcons name="close" size={20} color={colors.onSurfaceVariant} />
               </TouchableOpacity>
             </View>
 
@@ -153,7 +155,7 @@ export const ParagraphBlock = React.memo(function ParagraphBlock({
               value={topicInput}
               onChangeText={setTopicInput}
               placeholder="e.g. Battle of Marathon, Pax Romana, Silk Road..."
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               autoFocus
               className="bg-surface-container-high text-on-surface px-3 py-2.5 rounded-lg border border-outline outline-none text-sm"
               onSubmitEditing={handleGenerateAI}
@@ -175,10 +177,10 @@ export const ParagraphBlock = React.memo(function ParagraphBlock({
                 }`}
               >
                 {isGenerating ? (
-                  <ActivityIndicator size="small" color="var(--color-on-primary)" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <>
-                    <MaterialIcons name="bolt" size={16} color="var(--color-on-primary)" />
+                    <MaterialIcons name="bolt" size={16} color={colors.onPrimary} />
                     <Text className="text-xs font-semibold text-on-primary">Generate</Text>
                   </>
                 )}

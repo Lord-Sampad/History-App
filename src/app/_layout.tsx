@@ -24,32 +24,30 @@ cssInterop(LinearGradient, { className: 'style' });
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function AppTabBar({ state, navigation }: any) {
-  const router = useRouter();
   const currentRoute = state.routeNames[state.index];
 
   const handleTabPress = useCallback((tab: string) => {
     const isFocused =
       currentRoute === tab || (tab === 'exhibits' && currentRoute === 'index');
+    const targetRoute = state.routes.find((r: any) => r.name === tab);
     const event = navigation.emit({
       type: 'tabPress',
-      target: state.routes.find((r: any) => r.name === tab)?.key,
+      target: targetRoute?.key,
       canPreventDefault: true,
     });
 
     if (!event.defaultPrevented) {
       if (isFocused) {
-        // Reset stack to its root if tapping the active tab
-        if (tab === 'archive') router.replace('/archive');
-        else if (tab === 'wiki') router.replace('/wiki');
-        else if (tab === 'index') router.replace('/');
-        else if (tab === 'today') router.replace('/today' as any);
-        else if (tab === 'exhibits') router.replace('/exhibits');
-        else if (tab === 'saved') router.replace('/saved');
+        if (tab === 'archive') {
+          navigation.navigate('archive', { screen: 'index' });
+        } else if (tab === 'wiki') {
+          navigation.navigate('wiki', { screen: 'index' });
+        }
       } else {
         navigation.navigate(tab);
       }
     }
-  }, [currentRoute, state, navigation, router]);
+  }, [currentRoute, state, navigation]);
 
   return (
     <BottomNavBar

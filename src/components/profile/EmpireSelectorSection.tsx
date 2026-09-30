@@ -14,6 +14,7 @@ import { typography } from '../../constants/typography';
 import { HISTORICAL_EMPIRES, EmpireTheme } from '../../constants/empires';
 import { HISTORICAL_FLAGS, HistoricalFlagOption } from '../../constants/flags';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface ConcentricCirclesProps {
   primaryColor: string;
@@ -78,6 +79,7 @@ export function EmpireSelectorSection() {
     backgroundFlag,
     setBackgroundFlag,
   } = useAuthStore();
+  const { colors } = useTheme();
 
   const [isEmpireDropdownOpen, setIsEmpireDropdownOpen] = useState(false);
   const flagScrollRef = useRef<ScrollView>(null);
@@ -159,7 +161,7 @@ export function EmpireSelectorSection() {
           activeOpacity={0.8}
           className="flex-row items-center justify-between p-3.5 rounded-xl bg-surface-container border"
           style={{
-            borderColor: isEmpireDropdownOpen ? favoriteEmpire.primaryColor : 'var(--color-outline)',
+            borderColor: isEmpireDropdownOpen ? favoriteEmpire.primaryColor : colors.outline,
           }}
         >
           <View className="flex-row items-center gap-3 flex-1 pr-2">
@@ -199,7 +201,7 @@ export function EmpireSelectorSection() {
             <MaterialIcons
               name={isEmpireDropdownOpen ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
               size={22}
-              color="var(--color-on-surface-variant)"
+              color={colors.onSurfaceVariant}
             />
           </View>
         </TouchableOpacity>
@@ -263,7 +265,7 @@ export function EmpireSelectorSection() {
                       className="w-5 h-5 rounded-full items-center justify-center"
                       style={{ backgroundColor: empire.primaryColor }}
                     >
-                      <MaterialIcons name="check" size={13} color="var(--color-on-primary)" />
+                      <MaterialIcons name="check" size={13} color={colors.onPrimary} />
                     </View>
                   ) : (
                     <View
@@ -315,7 +317,7 @@ export function EmpireSelectorSection() {
               accessibilityLabel="Scroll flags left"
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
-              <MaterialIcons name="chevron-left" size={18} color="var(--color-on-surface)" />
+              <MaterialIcons name="chevron-left" size={18} color={colors.onSurface} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={scrollRight}
@@ -323,7 +325,7 @@ export function EmpireSelectorSection() {
               accessibilityLabel="Scroll flags right"
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
-              <MaterialIcons name="chevron-right" size={18} color="var(--color-on-surface)" />
+              <MaterialIcons name="chevron-right" size={18} color={colors.onSurface} />
             </TouchableOpacity>
 
             {backgroundFlag && backgroundFlag !== 'none' && (
@@ -364,7 +366,7 @@ export function EmpireSelectorSection() {
                     : 'border-outline bg-surface-container'
                 }`}
                 style={{
-                  borderColor: isSelected ? favoriteEmpire.primaryColor : 'var(--color-outline)',
+                  borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
                 }}
               >
                 {/* Flag Thumbnail or None Icon */}
@@ -376,7 +378,7 @@ export function EmpireSelectorSection() {
                       resizeMode="cover"
                     />
                   ) : (
-                    <MaterialIcons name="layers-clear" size={24} color="var(--color-on-surface-variant)" />
+                    <MaterialIcons name="layers-clear" size={24} color={colors.onSurfaceVariant} />
                   )}
                 </View>
 
@@ -399,7 +401,7 @@ export function EmpireSelectorSection() {
                     className="absolute top-1 right-1 w-4 h-4 rounded-full items-center justify-center"
                     style={{ backgroundColor: favoriteEmpire.primaryColor }}
                   >
-                    <MaterialIcons name="check" size={11} color="var(--color-on-primary)" />
+                    <MaterialIcons name="check" size={11} color={colors.onPrimary} />
                   </View>
                 )}
               </TouchableOpacity>

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TextInput } from 'react-native';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { useTheme } from '../../../context/ThemeContext';
 
 interface HeadingBlockProps {
   id: string;
@@ -14,6 +15,7 @@ export const HeadingBlock = React.memo(function HeadingBlock({
   content,
   isCompleted,
 }: HeadingBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
   const text = content.text || '';
   const act = content.act || '';
@@ -51,14 +53,14 @@ export const HeadingBlock = React.memo(function HeadingBlock({
         value={act}
         onChangeText={(val) => updateBlock(id, { ...content, act: val })}
         placeholder="Act / Era Marker (e.g. Act I • 45–44 BCE)"
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="text-xs font-semibold text-primary uppercase tracking-wider bg-surface-container px-3 py-1.5 rounded-lg border border-outline/40 outline-none"
       />
       <TextInput
         value={text}
         onChangeText={(val) => updateBlock(id, { ...content, text: val })}
         placeholder="Section Heading..."
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="text-xl font-bold text-on-surface bg-surface-container px-3 py-2.5 rounded-lg border border-outline/50 outline-none"
         style={typography.serif as any}
       />

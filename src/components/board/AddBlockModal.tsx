@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useBoardStore, BlockType } from '../../store/useBoardStore';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 interface AddBlockModalProps {
   visible: boolean;
@@ -126,6 +127,7 @@ export const AddBlockModal = React.memo(function AddBlockModal({
   visible,
   onClose,
 }: AddBlockModalProps) {
+  const { colors } = useTheme();
   const addBlock = useBoardStore((s) => s.addBlock);
 
   const handleSelectOption = (opt: BlockOption) => {
@@ -157,7 +159,7 @@ export const AddBlockModal = React.memo(function AddBlockModal({
               onPress={onClose}
               className="w-8 h-8 rounded-full bg-surface-container-high items-center justify-center border border-outline/50"
             >
-              <MaterialIcons name="close" size={18} color="var(--color-on-surface)" />
+              <MaterialIcons name="close" size={18} color={colors.onSurface} />
             </TouchableOpacity>
           </View>
 
@@ -177,7 +179,7 @@ export const AddBlockModal = React.memo(function AddBlockModal({
                     className="p-3 rounded-xl bg-surface-container-low border border-outline hover:border-primary/50 active:bg-surface-container-high space-y-1.5"
                   >
                     <View className="w-9 h-9 rounded-lg bg-primary/10 items-center justify-center border border-primary/20">
-                      <MaterialIcons name={opt.icon} size={20} color="var(--color-primary)" />
+                      <MaterialIcons name={opt.icon} size={20} color={colors.primary} />
                     </View>
                     <Text className="text-xs font-semibold text-on-surface" style={typography.semiBold}>
                       {opt.label}

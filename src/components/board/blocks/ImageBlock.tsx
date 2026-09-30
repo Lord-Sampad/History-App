@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
 import { ImageViewer } from '../../media/ImageViewer';
+import { useTheme } from '../../../context/ThemeContext';
 
 interface ImageBlockProps {
   id: string;
@@ -17,6 +18,7 @@ export const ImageBlock = React.memo(function ImageBlock({
   content,
   isCompleted,
 }: ImageBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
   const uri = content.uri || '';
   const caption = content.caption || '';
@@ -110,7 +112,7 @@ export const ImageBlock = React.memo(function ImageBlock({
             onPress={handlePickImage}
             className="flex-1 py-3 px-2 rounded-lg bg-surface-container border border-dashed border-outline items-center justify-center flex-row gap-1.5 active:opacity-70"
           >
-            <MaterialIcons name="photo-library" size={18} color="var(--color-primary)" />
+            <MaterialIcons name="photo-library" size={18} color={colors.primary} />
             <Text className="text-xs font-semibold text-on-surface">Upload Image</Text>
           </TouchableOpacity>
 
@@ -121,7 +123,7 @@ export const ImageBlock = React.memo(function ImageBlock({
             }}
             className="flex-1 py-3 px-2 rounded-lg bg-surface-container border border-dashed border-outline items-center justify-center flex-row gap-1.5 active:opacity-70"
           >
-            <MaterialIcons name="link" size={18} color="var(--color-primary)" />
+            <MaterialIcons name="link" size={18} color={colors.primary} />
             <Text className="text-xs font-semibold text-on-surface">Paste URL</Text>
           </TouchableOpacity>
         </View>
@@ -135,7 +137,7 @@ export const ImageBlock = React.memo(function ImageBlock({
             value={tempUrl}
             onChangeText={setTempUrl}
             placeholder="https://images.unsplash.com/..."
-            placeholderTextColor="var(--color-on-surface-subtle)"
+            placeholderTextColor={colors.onSurfaceSubtle}
             className="bg-surface-container-high text-on-surface px-3 py-2 rounded border border-outline text-xs outline-none"
             autoCapitalize="none"
           />
@@ -161,7 +163,7 @@ export const ImageBlock = React.memo(function ImageBlock({
         value={caption}
         onChangeText={(val) => updateBlock(id, { caption: val })}
         placeholder="Photo caption or historical archive source..."
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="text-xs text-on-surface bg-surface-container px-3 py-2 rounded-lg border border-outline/40 outline-none italic"
       />
     </View>

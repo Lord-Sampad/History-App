@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
 import { VaultMediaType } from '../../types/vault';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 export interface MediaImportDraft {
   id: string;
@@ -31,6 +32,7 @@ export const MediaNamingCard = React.memo(function MediaNamingCard({
   onChangeType,
   onChangeId,
 }: MediaNamingCardProps) {
+  const { colors } = useTheme();
   const isVideoOrReel = item.type === 'video' || item.type === 'reel';
 
   return (
@@ -64,7 +66,7 @@ export const MediaNamingCard = React.memo(function MediaNamingCard({
                 : 'photo'
             }
             size={13}
-            color="var(--color-primary)"
+            color={colors.primary}
           />
           <Text className="text-[10px] font-semibold text-primary uppercase">
             {item.type}
@@ -87,7 +89,7 @@ export const MediaNamingCard = React.memo(function MediaNamingCard({
                 ? 'e.g. Roman Forum Walkthrough, Battle Analysis...'
                 : 'e.g. Marble Bust of Caesar, Victory Coin...'
             }
-            placeholderTextColor="var(--color-on-surface-subtle)"
+            placeholderTextColor={colors.onSurfaceSubtle}
             className="w-full h-11 px-3 rounded-xl bg-surface-container-high border border-outline/40 text-xs text-on-surface outline-none"
             autoCapitalize="words"
           />
@@ -112,7 +114,7 @@ export const MediaNamingCard = React.memo(function MediaNamingCard({
                 <MaterialIcons
                   name="videocam"
                   size={15}
-                  color={item.type === 'video' ? 'var(--color-on-primary-container)' : 'var(--color-on-surface-variant)'}
+                  color={item.type === 'video' ? colors.onPrimaryContainer : colors.onSurfaceVariant}
                 />
                 <Text
                   className={`text-xs font-semibold ${
@@ -135,7 +137,7 @@ export const MediaNamingCard = React.memo(function MediaNamingCard({
                 <MaterialIcons
                   name="video-library"
                   size={15}
-                  color={item.type === 'reel' ? 'var(--color-on-primary-container)' : 'var(--color-on-surface-variant)'}
+                  color={item.type === 'reel' ? colors.onPrimaryContainer : colors.onSurfaceVariant}
                 />
                 <Text
                   className={`text-xs font-semibold ${
@@ -158,7 +160,7 @@ export const MediaNamingCard = React.memo(function MediaNamingCard({
             value={item.id}
             onChangeText={onChangeId}
             placeholder="RELIC-0001"
-            placeholderTextColor="var(--color-on-surface-subtle)"
+            placeholderTextColor={colors.onSurfaceSubtle}
             className="w-full h-9 px-3 rounded-lg bg-surface-container-high border border-outline/30 text-xs text-on-surface-variant uppercase outline-none font-mono"
             autoCapitalize="characters"
           />

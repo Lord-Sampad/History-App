@@ -13,6 +13,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { pickCoverFromGallery } from '../../services/vaultGalleryService';
 import { useVaultStore } from '../../store/useVaultStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface CreateVaultModalProps {
   visible: boolean;
@@ -25,6 +26,7 @@ export function CreateVaultModal({
   onClose,
   onVaultCreated,
 }: CreateVaultModalProps) {
+  const { colors } = useTheme();
   const createVault = useVaultStore((s) => s.createVault);
 
   const [name, setName] = useState('');
@@ -89,7 +91,7 @@ export function CreateVaultModal({
               onPress={onClose}
               className="w-8 h-8 rounded-full bg-surface-container-high items-center justify-center border border-outline/50"
             >
-              <MaterialIcons name="close" size={18} color="var(--color-on-surface)" />
+              <MaterialIcons name="close" size={18} color={colors.onSurface} />
             </TouchableOpacity>
           </View>
 
@@ -103,7 +105,7 @@ export function CreateVaultModal({
                 value={name}
                 onChangeText={setName}
                 placeholder="e.g. Hellenistic Bronze & Statuary"
-                placeholderTextColor="var(--color-on-surface-subtle)"
+                placeholderTextColor={colors.onSurfaceSubtle}
                 className="bg-surface-container-low text-on-surface px-3.5 py-3 rounded-xl border border-outline text-sm outline-none"
               />
             </View>
@@ -117,7 +119,7 @@ export function CreateVaultModal({
                 value={description}
                 onChangeText={setDescription}
                 placeholder="e.g. Lost-wax cast masterpieces, temple bronzes"
-                placeholderTextColor="var(--color-on-surface-subtle)"
+                placeholderTextColor={colors.onSurfaceSubtle}
                 className="bg-surface-container-low text-on-surface px-3.5 py-2.5 rounded-xl border border-outline text-xs outline-none"
               />
             </View>
@@ -147,10 +149,10 @@ export function CreateVaultModal({
                   className="flex-1 py-2.5 px-3 rounded-xl bg-surface-container-low border border-outline items-center justify-center flex-row gap-2 active:opacity-70"
                 >
                   {isPickingImage ? (
-                    <ActivityIndicator size="small" color="var(--color-primary)" />
+                    <ActivityIndicator size="small" color={colors.primary} />
                   ) : (
                     <>
-                      <MaterialIcons name="photo-library" size={18} color="var(--color-primary)" />
+                      <MaterialIcons name="photo-library" size={18} color={colors.primary} />
                       <Text className="text-xs font-semibold text-on-surface">Gallery</Text>
                     </>
                   )}
@@ -162,7 +164,7 @@ export function CreateVaultModal({
                   value={urlInput}
                   onChangeText={setUrlInput}
                   placeholder="Or paste cover image URL..."
-                  placeholderTextColor="var(--color-on-surface-subtle)"
+                  placeholderTextColor={colors.onSurfaceSubtle}
                   className="flex-1 bg-surface-container-low text-on-surface px-3 py-2 rounded-xl border border-outline text-xs outline-none"
                   autoCapitalize="none"
                 />
@@ -184,7 +186,7 @@ export function CreateVaultModal({
                 name.trim() ? 'bg-primary' : 'bg-surface-container-high opacity-50'
               }`}
             >
-              <MaterialIcons name="check" size={18} color="var(--color-on-primary)" />
+              <MaterialIcons name="check" size={18} color={colors.onPrimary} />
               <Text className="text-sm font-bold text-on-primary">
                 Establish Vault
               </Text>

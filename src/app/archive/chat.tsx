@@ -16,9 +16,11 @@ import { typography } from '../../constants/typography';
 import { generateHistoricalResponse } from '../../services/geminiService';
 import { fetchArtifact } from '../../services/metMuseumService';
 import { useChatStore } from '../../store/useChatStore';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function ArchiveChat() {
   const router = useRouter();
+  const { colors } = useTheme();
   const { openWikiArticle } = useWikiRouting();
 
   // Selective store subscriptions to prevent re-rendering entire screen on store mutations
@@ -160,7 +162,7 @@ export default function ArchiveChat() {
         leftIcon={
           <IconButton
             icon="arrow-back"
-            color="var(--color-primary)"
+            color={colors.primary}
             onPress={() => {
               if (router.canGoBack()) {
                 router.back();

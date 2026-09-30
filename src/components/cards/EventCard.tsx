@@ -9,6 +9,7 @@ import { EventItem } from '../../services/wikipedia';
 import { ExhibitsIcon, MuseumIcon, PlayIcon } from '../ui/Icons';
 import { typography } from '../../constants/typography';
 import { SelectableAIText } from '../AIconn/SelectableAIText';
+import { useTheme } from '../../context/ThemeContext';
 
 interface EventCardProps {
   item: EventItem;
@@ -26,6 +27,7 @@ export const EventCard = React.memo(function EventCard({
   onImagePress,
 }: EventCardProps) {
   const router = useRouter();
+  const { colors } = useTheme();
   const [isExpanded, setIsExpanded] = useState(false);
   const description = item.extract || item.text;
 
@@ -44,7 +46,7 @@ export const EventCard = React.memo(function EventCard({
   return (
     <Animated.View
       className="bg-surface-container-low rounded-lg border border-outline overflow-hidden mb-10"
-      style={{ boxShadow: '0px 10px 30px rgba(0, 0, 0, 0.8)', elevation: 8 }}
+      style={{ elevation: 8 }}
       entering={FadeInUp.duration(400)}
     >
       {/* Category badge */}
@@ -75,15 +77,15 @@ export const EventCard = React.memo(function EventCard({
             cachePolicy="memory-disk"
           />
           <LinearGradient
-            colors={['transparent', 'rgba(21, 21, 21, 0.4)', 'var(--color-surface-container-low)']}
+            colors={['transparent', 'rgba(21, 21, 21, 0.4)', colors.surfaceContainerLow]}
             locations={[0, 0.6, 1]}
             className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
           />
           <View
             className="absolute bottom-3 left-4 flex-row items-center bg-surface-container-high px-3.5 py-2 rounded-full border border-surface-container-low-border gap-2"
-            style={{ boxShadow: '0px 4px 12px rgba(0,0,0,0.6)' }}
+            style={{ elevation: 4 }}
           >
-            <ExhibitsIcon size={16} color="var(--color-primary)" />
+            <ExhibitsIcon size={16} color={colors.primary} />
             <Text
               className="text-base text-primary tracking-wide"
               style={typography.semiBold}
@@ -100,18 +102,18 @@ export const EventCard = React.memo(function EventCard({
       ) : (
         <View className="h-48 sm:h-56 w-full relative bg-surface-container-lowest overflow-hidden">
           <View className="w-full h-full bg-surface-container justify-center items-center">
-            <MuseumIcon size={48} color="var(--color-outline)" />
+            <MuseumIcon size={48} color={colors.outline} />
           </View>
           <LinearGradient
-            colors={['transparent', 'rgba(21, 21, 21, 0.4)', 'var(--color-surface-container-low)']}
+            colors={['transparent', 'rgba(21, 21, 21, 0.4)', colors.surfaceContainerLow]}
             locations={[0, 0.6, 1]}
             className="absolute bottom-0 left-0 right-0 h-28 pointer-events-none"
           />
           <View
             className="absolute bottom-3 left-4 flex-row items-center bg-surface-container-high px-3.5 py-2 rounded-full border border-surface-container-low-border gap-2"
-            style={{ boxShadow: '0px 4px 12px rgba(0,0,0,0.6)' }}
+            style={{ elevation: 4 }}
           >
-            <ExhibitsIcon size={16} color="var(--color-primary)" />
+            <ExhibitsIcon size={16} color={colors.primary} />
             <Text
               className="text-base text-primary tracking-wide"
               style={typography.semiBold}
@@ -157,7 +159,7 @@ export const EventCard = React.memo(function EventCard({
           className="flex-1 flex-row justify-center items-center bg-primary px-[16px] py-[10px] rounded-[8px] gap-[6px]"
           onPress={handleSearchVideo}
         >
-          <PlayIcon size={20} color="var(--color-on-primary)" />
+          <PlayIcon size={20} color={colors.onPrimary} />
           <Text
             className="text-on-primary text-[14px]"
             style={typography.semiBold}

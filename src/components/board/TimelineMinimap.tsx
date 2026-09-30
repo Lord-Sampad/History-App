@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Platform } from 'react-native';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 export interface TimelineNodeItem {
   id: string;
@@ -27,6 +28,7 @@ export function TimelineMinimap({
   activeId,
   onNodePress,
 }: TimelineMinimapProps) {
+  const { colors } = useTheme();
   const currentActive = activeId || nodes[2]?.id;
 
   return (
@@ -61,7 +63,7 @@ export function TimelineMinimap({
                 style={
                   isActive
                     ? {
-                        shadowColor: 'var(--color-primary)',
+                        shadowColor: colors.primary,
                         shadowOffset: { width: 0, height: 0 },
                         shadowOpacity: 0.6,
                         shadowRadius: 4,

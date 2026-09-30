@@ -13,9 +13,11 @@ import { SearchingLoadingState } from '../../components/states/SearchingLoadingS
 import { ImageViewer } from '../../components/media/ImageViewer';
 import { ImageCard } from '../../components/cards/ImageCard';
 import { IconButton } from '../../components/ui/IconButton';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function ImagesSearch() {
   const router = useRouter();
+  const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
@@ -49,7 +51,7 @@ export default function ImagesSearch() {
         leftIcon={
           <IconButton
             icon="arrow-back"
-            color="var(--color-primary)"
+            color={colors.primary}
             onPress={() => {
               if (router.canGoBack()) {
                 router.back();
@@ -72,7 +74,7 @@ export default function ImagesSearch() {
               onPress={() => router.replace('/archive/videos')}
               className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="smart-display" size={14} color="var(--color-primary)" />
+              <MaterialIcons name="smart-display" size={14} color={colors.primary} />
               <Text className="text-primary text-[11px]" style={typography.medium}>
                 Videos
               </Text>
@@ -82,7 +84,7 @@ export default function ImagesSearch() {
               onPress={() => router.replace('/archive/map')}
               className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="public" size={14} color="var(--color-primary)" />
+              <MaterialIcons name="public" size={14} color={colors.primary} />
               <Text className="text-primary text-[11px]" style={typography.medium}>
                 Map
               </Text>
@@ -91,11 +93,11 @@ export default function ImagesSearch() {
         </View>
         
         <View className="flex-row items-center gap-2 bg-surface-container rounded-xl p-2 border border-outline mb-4">
-          <MaterialIcons name="search" size={20} color="var(--color-on-surface-variant)" className="ml-2" />
+          <MaterialIcons name="search" size={20} color={colors.onSurfaceVariant} className="ml-2" />
           <TextInput
             className="flex-1 text-on-surface text-base outline-none h-10"
             placeholder="Search for historical paintings, photographs..."
-            placeholderTextColor="var(--color-on-surface-subtle)"
+            placeholderTextColor={colors.onSurfaceSubtle}
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={performGoogleImageSearch}
@@ -103,7 +105,7 @@ export default function ImagesSearch() {
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery('')} className="p-2">
-              <MaterialIcons name="close" size={16} color="var(--color-on-surface-variant)" />
+              <MaterialIcons name="close" size={16} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           )}
         </View>
@@ -115,10 +117,10 @@ export default function ImagesSearch() {
             className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl ${loading || !query.trim() ? 'bg-surface-container border border-outline' : 'bg-primary'}`}
           >
             {loading ? (
-              <ActivityIndicator size="small" color="var(--color-on-primary)" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
               <>
-                <MaterialIcons name="image-search" size={18} color={!query.trim() ? 'var(--color-on-surface-variant)' : 'var(--color-on-primary)'} />
+                <MaterialIcons name="image-search" size={18} color={!query.trim() ? colors.onSurfaceVariant : colors.onPrimary} />
                 <Text className={!query.trim() ? 'text-on-surface-variant font-medium' : 'text-on-primary font-semibold'} style={typography.semiBold}>
                   Google Images
                 </Text>
@@ -132,10 +134,10 @@ export default function ImagesSearch() {
             className={`flex-1 flex-row items-center justify-center gap-2 py-3 rounded-xl border border-outline ${loading || !query.trim() ? 'bg-surface-container-low opacity-50' : 'bg-surface-container-high'}`}
           >
             {loading ? (
-              <ActivityIndicator size="small" color="var(--color-primary)" />
+              <ActivityIndicator size="small" color={colors.primary} />
             ) : (
               <>
-                <MaterialIcons name="travel-explore" size={18} color="var(--color-primary)" />
+                <MaterialIcons name="travel-explore" size={18} color={colors.primary} />
                 <Text className="text-primary font-semibold" style={typography.semiBold}>
                   Wikipedia
                 </Text>

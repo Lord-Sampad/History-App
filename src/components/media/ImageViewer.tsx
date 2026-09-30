@@ -17,6 +17,7 @@ import {
   isImageDownloaded,
   downloadImageToGallery,
 } from '../../services/imageDownloadService';
+import { useTheme } from '../../context/ThemeContext';
 
 interface ImageViewerProps {
   url: string | null;
@@ -59,6 +60,7 @@ export function ImageViewer({
   title,
   showDownload = false,
 }: ImageViewerProps) {
+  const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const [loading, setLoading] = useState(true);
   const [useFallback, setUseFallback] = useState(false);
@@ -132,7 +134,7 @@ export function ImageViewer({
         {loading && (
           <ActivityIndicator
             size="large"
-            color="var(--color-primary)"
+            color={colors.primary}
             style={{ position: 'absolute' }}
           />
         )}
@@ -213,9 +215,9 @@ export function ImageViewer({
                 accessibilityLabel="Save image to device gallery"
               >
                 {downloading ? (
-                  <ActivityIndicator size="small" color="var(--color-on-primary)" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
-                  <MaterialIcons name="file-download" size={19} color="var(--color-on-primary)" />
+                  <MaterialIcons name="file-download" size={19} color={colors.onPrimary} />
                 )}
                 <Text className="text-xs font-bold text-on-primary uppercase tracking-wider">
                   {downloading ? 'Saving to Gallery...' : 'Save to Gallery'}

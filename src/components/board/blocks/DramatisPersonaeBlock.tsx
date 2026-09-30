@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { useTheme } from '../../../context/ThemeContext';
 
 export interface PersonaProfile {
   initials: string;
@@ -26,6 +27,7 @@ export const DramatisPersonaeBlock = React.memo(function DramatisPersonaeBlock({
   content,
   isCompleted,
 }: DramatisPersonaeBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
 
   const title = content.title || 'Dramatis Personae • Key Figures';
@@ -51,7 +53,7 @@ export const DramatisPersonaeBlock = React.memo(function DramatisPersonaeBlock({
       <View className="bg-surface-container-low rounded-xl p-4 border border-outline/30 space-y-3 my-3 shadow-md">
         <View className="flex-row items-center justify-between border-b border-outline/20 pb-2">
           <View className="flex-row items-center gap-2">
-            <MaterialIcons name="groups" size={18} color="var(--color-primary)" />
+            <MaterialIcons name="groups" size={18} color={colors.primary} />
             <Text
               className="text-xs uppercase tracking-wider text-primary font-bold"
               style={typography.medium}
@@ -110,7 +112,7 @@ export const DramatisPersonaeBlock = React.memo(function DramatisPersonaeBlock({
     <View className="bg-surface-container-low p-3.5 rounded-xl border border-outline/40 space-y-3">
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-1.5">
-          <MaterialIcons name="groups" size={18} color="var(--color-primary)" />
+          <MaterialIcons name="groups" size={18} color={colors.primary} />
           <Text className="text-xs uppercase tracking-wider text-primary font-semibold">
             Dramatis Personae Profiles
           </Text>
@@ -124,7 +126,7 @@ export const DramatisPersonaeBlock = React.memo(function DramatisPersonaeBlock({
         value={title}
         onChangeText={(text) => updateBlock(id, { ...content, title: text })}
         placeholder="Section Title"
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="w-full bg-surface-container text-on-surface px-3 py-1.5 rounded-lg border border-outline text-xs outline-none font-semibold"
       />
 
@@ -139,7 +141,7 @@ export const DramatisPersonaeBlock = React.memo(function DramatisPersonaeBlock({
                   updateBlock(id, { ...content, profiles: updated });
                 }}
               >
-                <MaterialIcons name="delete-outline" size={16} color="var(--color-error)" />
+                <MaterialIcons name="delete-outline" size={16} color={colors.error} />
               </TouchableOpacity>
             </View>
 
@@ -152,7 +154,7 @@ export const DramatisPersonaeBlock = React.memo(function DramatisPersonaeBlock({
                   updateBlock(id, { ...content, profiles: updated });
                 }}
                 placeholder="Initials"
-                placeholderTextColor="var(--color-on-surface-subtle)"
+                placeholderTextColor={colors.onSurfaceSubtle}
                 className="w-16 bg-surface-container-high text-on-surface px-2 py-1 rounded border border-outline text-xs text-center font-bold"
               />
               <TextInput
@@ -163,7 +165,7 @@ export const DramatisPersonaeBlock = React.memo(function DramatisPersonaeBlock({
                   updateBlock(id, { ...content, profiles: updated });
                 }}
                 placeholder="Full Name"
-                placeholderTextColor="var(--color-on-surface-subtle)"
+                placeholderTextColor={colors.onSurfaceSubtle}
                 className="flex-1 bg-surface-container-high text-on-surface px-2 py-1 rounded border border-outline text-xs font-semibold"
               />
             </View>
@@ -177,7 +179,7 @@ export const DramatisPersonaeBlock = React.memo(function DramatisPersonaeBlock({
                   updateBlock(id, { ...content, profiles: updated });
                 }}
                 placeholder="Role / Title"
-                placeholderTextColor="var(--color-on-surface-subtle)"
+                placeholderTextColor={colors.onSurfaceSubtle}
                 className="flex-1 bg-surface-container-high text-on-surface px-2 py-1 rounded border border-outline text-xs"
               />
               <TextInput
@@ -188,7 +190,7 @@ export const DramatisPersonaeBlock = React.memo(function DramatisPersonaeBlock({
                   updateBlock(id, { ...content, profiles: updated });
                 }}
                 placeholder="Badge (Leader/Target)"
-                placeholderTextColor="var(--color-on-surface-subtle)"
+                placeholderTextColor={colors.onSurfaceSubtle}
                 className="w-28 bg-surface-container-high text-on-surface px-2 py-1 rounded border border-outline text-xs"
               />
             </View>

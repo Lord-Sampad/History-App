@@ -2,9 +2,11 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 export function AuthActionCard() {
   const { user, session, isLoading, errorNotice, signInWithGoogle, signInAsGuest, signOut, favoriteEmpire, clearError } = useAuthStore();
+  const { colors } = useTheme();
 
   const isAuthenticated = !!session || (user && user.id !== 'guest-traveler');
   const isGuest = user && user.id === 'guest-traveler';
@@ -17,7 +19,7 @@ export function AuthActionCard() {
           <MaterialIcons
             name={isAuthenticated ? 'verified-user' : 'cloud-sync'}
             size={18}
-            color="var(--color-primary)"
+            color={colors.primary}
           />
           <Text className="text-sm text-on-surface font-semibold">
             {isAuthenticated ? 'Cloud Temporal Sync Active' : 'Cloud Vault'}
@@ -46,7 +48,7 @@ export function AuthActionCard() {
             {errorNotice}
           </Text>
           <TouchableOpacity onPress={clearError}>
-            <MaterialIcons name="close" size={16} color="var(--color-error)" />
+            <MaterialIcons name="close" size={16} color={colors.error} />
           </TouchableOpacity>
         </View>
       )}
@@ -69,10 +71,10 @@ export function AuthActionCard() {
             className="py-2.5 rounded-xl border border-red-500/30 bg-red-950/20 flex-row items-center justify-center gap-2"
           >
             {isLoading ? (
-              <ActivityIndicator size="small" color="var(--color-error)" />
+              <ActivityIndicator size="small" color={colors.error} />
             ) : (
               <>
-                <MaterialIcons name="logout" size={16} color="var(--color-error)" />
+                <MaterialIcons name="logout" size={16} color={colors.error} />
                 <Text className="text-xs text-red-400 font-semibold">
                   Sign Out of Account
                 </Text>
@@ -94,10 +96,10 @@ export function AuthActionCard() {
             className="py-3 px-4 rounded-xl flex-row items-center justify-center gap-2.5 bg-surface-container border border-primary/50 shadow-md"
           >
             {isLoading ? (
-              <ActivityIndicator size="small" color="var(--color-primary)" />
+              <ActivityIndicator size="small" color={colors.primary} />
             ) : (
               <>
-                <MaterialIcons name="account-circle" size={18} color="var(--color-primary)" />
+                <MaterialIcons name="account-circle" size={18} color={colors.primary} />
                 <Text className="text-xs text-on-surface font-semibold" style={typography.medium}>
                   Sign In with Google
                 </Text>

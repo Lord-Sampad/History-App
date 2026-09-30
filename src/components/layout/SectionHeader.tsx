@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 interface SectionHeaderProps {
   label: string;
@@ -11,6 +12,8 @@ interface SectionHeaderProps {
  * Extracted from the repeated "NOTABLE BIRTHS / DEATHS" pattern in index.tsx.
  */
 export const SectionHeader = React.memo(function SectionHeader({ label }: SectionHeaderProps) {
+  const { colors } = useTheme();
+
   return (
     <View className="flex-row items-center mb-4 gap-3">
       <Text
@@ -19,7 +22,7 @@ export const SectionHeader = React.memo(function SectionHeader({ label }: Sectio
       >
         {label}
       </Text>
-      <View className="flex-1 h-px bg-[var(--color-surface-container-low-border)]" />
+      <View className="flex-1 h-px" style={{ backgroundColor: colors.surfaceContainerLowBorder }} />
     </View>
   );
 });

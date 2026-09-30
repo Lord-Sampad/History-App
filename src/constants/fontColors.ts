@@ -11,8 +11,8 @@ export const FONT_COLOR_OPTIONS: FontColorOption[] = [
   {
     id: 'default',
     name: 'Theme Adaptive',
-    color: 'var(--color-on-surface)',
-    variantColor: 'var(--color-on-surface-variant)',
+    color: '#EEEEEE',
+    variantColor: '#A3A3A3',
     previewColor: '#e5e7eb',
     description: 'Dynamic contrast adapting to dark, parchment, or light mode',
   },

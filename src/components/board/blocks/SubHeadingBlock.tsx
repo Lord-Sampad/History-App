@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TextInput } from 'react-native';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { useTheme } from '../../../context/ThemeContext';
 
 interface SubHeadingBlockProps {
   id: string;
@@ -14,6 +15,7 @@ export const SubHeadingBlock = React.memo(function SubHeadingBlock({
   content,
   isCompleted,
 }: SubHeadingBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
   const text = content.text || '';
 
@@ -34,7 +36,7 @@ export const SubHeadingBlock = React.memo(function SubHeadingBlock({
       value={text}
       onChangeText={(val) => updateBlock(id, { text: val })}
       placeholder="Sub-heading..."
-      placeholderTextColor="var(--color-on-surface-subtle)"
+      placeholderTextColor={colors.onSurfaceSubtle}
       className="text-base text-on-surface bg-surface-container px-3 py-2 rounded-lg border border-outline/50 outline-none"
       style={typography.medium as any}
     />

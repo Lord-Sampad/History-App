@@ -16,6 +16,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { DateSelectorCalendar } from './DateSelectorCalendar';
 import { useCustomEventStore } from '../../store/useCustomEventStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface CreateCustomEventModalProps {
   visible: boolean;
@@ -30,6 +31,7 @@ export function CreateCustomEventModal({
   initialMonth,
   initialDay,
 }: CreateCustomEventModalProps) {
+  const { colors } = useTheme();
   const addEvent = useCustomEventStore((s) => s.addEvent);
 
   const [title, setTitle] = useState('');
@@ -131,7 +133,7 @@ export function CreateCustomEventModal({
               onPress={onClose}
               className="w-8 h-8 rounded-full bg-surface-container-high items-center justify-center border border-outline/40"
             >
-              <MaterialIcons name="close" size={18} color="var(--color-on-surface)" />
+              <MaterialIcons name="close" size={18} color={colors.onSurface} />
             </TouchableOpacity>
           </View>
 
@@ -163,7 +165,7 @@ export function CreateCustomEventModal({
                       onPress={handlePickCover}
                       className="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-black/80 border border-white/30 flex-row items-center gap-1"
                     >
-                      <MaterialIcons name="photo-camera" size={14} color="var(--color-primary)" />
+                      <MaterialIcons name="photo-camera" size={14} color={colors.primary} />
                       <Text className="text-[11px] font-semibold text-primary">Change Photo</Text>
                     </TouchableOpacity>
                   </View>
@@ -173,7 +175,7 @@ export function CreateCustomEventModal({
                     activeOpacity={0.8}
                     className="w-full py-6 rounded-2xl border-2 border-dashed border-primary/50 bg-primary/5 items-center justify-center"
                   >
-                    <MaterialIcons name="add-photo-alternate" size={32} color="var(--color-primary)" />
+                    <MaterialIcons name="add-photo-alternate" size={32} color={colors.primary} />
                     <Text className="text-xs font-semibold text-on-surface mt-1.5">
                       Select Cover Photo from Gallery
                     </Text>
@@ -204,7 +206,7 @@ export function CreateCustomEventModal({
                     value={year}
                     onChangeText={setYear}
                     placeholder="e.g. 1945"
-                    placeholderTextColor="var(--color-on-surface-subtle)"
+                    placeholderTextColor={colors.onSurfaceSubtle}
                     className="bg-surface-container-low text-on-surface px-3 py-2.5 rounded-xl border border-outline text-xs outline-none font-bold"
                   />
                 </View>
@@ -217,7 +219,7 @@ export function CreateCustomEventModal({
                     value={title}
                     onChangeText={setTitle}
                     placeholder="e.g. Apollo 11 Lunar Landing"
-                    placeholderTextColor="var(--color-on-surface-subtle)"
+                    placeholderTextColor={colors.onSurfaceSubtle}
                     className="bg-surface-container-low text-on-surface px-3.5 py-2.5 rounded-xl border border-outline text-xs outline-none"
                     autoCapitalize="words"
                   />
@@ -233,7 +235,7 @@ export function CreateCustomEventModal({
                   value={description}
                   onChangeText={setDescription}
                   placeholder="Describe the significance, participants, and historical background..."
-                  placeholderTextColor="var(--color-on-surface-subtle)"
+                  placeholderTextColor={colors.onSurfaceSubtle}
                   className="bg-surface-container-low text-on-surface p-3 rounded-xl border border-outline text-xs outline-none min-h-[90px]"
                   multiline
                   textAlignVertical="top"
@@ -242,7 +244,7 @@ export function CreateCustomEventModal({
 
               {/* Push Notification Alert Info Banner */}
               <View className="p-3 rounded-xl bg-primary/10 border border-primary/30 flex-row items-center gap-2.5">
-                <MaterialIcons name="notifications-active" size={20} color="var(--color-primary)" />
+                <MaterialIcons name="notifications-active" size={20} color={colors.primary} />
                 <View className="flex-1">
                   <Text className="text-xs font-bold text-primary">
                     Device Notification Bar Scheduled
@@ -261,10 +263,10 @@ export function CreateCustomEventModal({
                 className="w-full py-3.5 rounded-xl bg-primary items-center justify-center flex-row gap-2 shadow-lg mt-2"
               >
                 {isSubmitting ? (
-                  <ActivityIndicator size="small" color="var(--color-on-primary)" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <>
-                    <MaterialIcons name="event-available" size={20} color="var(--color-on-primary)" />
+                    <MaterialIcons name="event-available" size={20} color={colors.onPrimary} />
                     <Text className="text-xs font-bold text-on-primary uppercase tracking-wider">
                       Save to Timeline & Schedule Notification
                     </Text>

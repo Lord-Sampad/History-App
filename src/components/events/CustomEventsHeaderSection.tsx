@@ -5,6 +5,7 @@ import { useCustomEventStore } from '../../store/useCustomEventStore';
 import { CustomEventCard } from './CustomEventCard';
 import { CreateCustomEventModal } from './CreateCustomEventModal';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 interface CustomEventsHeaderSectionProps {
   currentMonth: number;
@@ -15,6 +16,7 @@ export const CustomEventsHeaderSection = React.memo(function CustomEventsHeaderS
   currentMonth,
   currentDay,
 }: CustomEventsHeaderSectionProps) {
+  const { colors } = useTheme();
   const events = useCustomEventStore((s) => s.events);
   const deleteEvent = useCustomEventStore((s) => s.deleteEvent);
 
@@ -33,7 +35,7 @@ export const CustomEventsHeaderSection = React.memo(function CustomEventsHeaderS
       {/* Section Header & Create Button */}
       <View className="flex-row items-center justify-between mb-3 px-1">
         <View className="flex-row items-center gap-1.5">
-          <MaterialIcons name="bookmarks" size={18} color="var(--color-primary)" />
+          <MaterialIcons name="bookmarks" size={18} color={colors.primary} />
           <Text
             className="text-xs uppercase tracking-widest text-primary font-bold"
             style={typography.semiBold}
@@ -47,7 +49,7 @@ export const CustomEventsHeaderSection = React.memo(function CustomEventsHeaderS
           activeOpacity={0.8}
           className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/20 border border-primary/40"
         >
-          <MaterialIcons name="add" size={15} color="var(--color-primary)" />
+          <MaterialIcons name="add" size={15} color={colors.primary} />
           <Text className="text-xs font-bold text-primary">New Event</Text>
         </TouchableOpacity>
       </View>
@@ -62,7 +64,7 @@ export const CustomEventsHeaderSection = React.memo(function CustomEventsHeaderS
             <MaterialIcons
               name={showAllDates ? 'filter-list' : 'visibility'}
               size={13}
-              color="var(--color-primary)"
+              color={colors.primary}
             />
             <Text className="text-[11px] font-semibold text-primary">
               {showAllDates ? `Show Only This Date (${dateEvents.length})` : `Show All My Anniversaries (${events.length})`}
@@ -90,7 +92,7 @@ export const CustomEventsHeaderSection = React.memo(function CustomEventsHeaderS
         >
           <View className="flex-row items-center gap-3 flex-1 pr-2">
             <View className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/30 items-center justify-center">
-              <MaterialIcons name="add-photo-alternate" size={20} color="var(--color-primary)" />
+              <MaterialIcons name="add-photo-alternate" size={20} color={colors.primary} />
             </View>
             <View className="flex-1">
               <Text className="text-xs font-bold text-on-surface" style={typography.serif}>

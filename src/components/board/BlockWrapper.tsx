@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useBoardStore, BlockType } from '../../store/useBoardStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface BlockWrapperProps {
   id: string;
@@ -33,6 +34,7 @@ export const BlockWrapper = React.memo(function BlockWrapper({
   isCompleted,
   children,
 }: BlockWrapperProps) {
+  const { colors } = useTheme();
   const removeBlock = useBoardStore((s) => s.removeBlock);
   const moveBlock = useBoardStore((s) => s.moveBlock);
 
@@ -59,7 +61,7 @@ export const BlockWrapper = React.memo(function BlockWrapper({
             accessibilityLabel="Move block up"
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           >
-            <MaterialIcons name="keyboard-arrow-up" size={16} color="var(--color-on-surface-variant)" />
+            <MaterialIcons name="keyboard-arrow-up" size={16} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -68,7 +70,7 @@ export const BlockWrapper = React.memo(function BlockWrapper({
             accessibilityLabel="Move block down"
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
           >
-            <MaterialIcons name="keyboard-arrow-down" size={16} color="var(--color-on-surface-variant)" />
+            <MaterialIcons name="keyboard-arrow-down" size={16} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
 
           <TouchableOpacity

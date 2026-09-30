@@ -2,6 +2,9 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { Switch, Text, TouchableOpacity, View } from 'react-native';
 import { ERA_FONTS, typography } from '../../constants/typography';
 import { EraPreference, ReadingPace, useAuthStore } from '../../store/useAuthStore';
+import { THEME_PALETTES, AppTheme } from '../../constants/themeColors';
+import { FONT_COLOR_OPTIONS } from '../../constants/fontColors';
+import { useTheme } from '../../context/ThemeContext';
 
 export function CustomizationSettingsSection() {
   const {
@@ -10,6 +13,8 @@ export function CustomizationSettingsSection() {
     favoriteEmpire,
     eraPreference,
     setEraPreference,
+    fontColorPreference,
+    setFontColorPreference,
     readingPace,
     setReadingPace,
     dailyBriefingEnabled,
@@ -19,6 +24,34 @@ export function CustomizationSettingsSection() {
     hapticsEnabled,
     setHapticsEnabled,
   } = useAuthStore();
+
+  const { colors } = useTheme();
+
+  const themeOptions: {
+    id: AppTheme;
+    label: string;
+    icon: keyof typeof MaterialIcons.glyphMap;
+    description: string;
+  }[] = [
+    {
+      id: 'dark',
+      label: 'Obsidian Dark',
+      icon: 'dark-mode',
+      description: 'Deeper obsidian blacks with cinematic gold accents.',
+    },
+    {
+      id: 'parchment',
+      label: 'Parchment',
+      icon: 'menu-book',
+      description: 'Antique papyrus tone for long-form archive reading.',
+    },
+    {
+      id: 'light',
+      label: 'Classical Light',
+      icon: 'light-mode',
+      description: 'Clean classical museum placard marble aesthetics.',
+    },
+  ];
 
   return (
     <View className="space-y-4">
@@ -36,72 +69,60 @@ export function CustomizationSettingsSection() {
           E-Reader Atmosphere & Parchment Mode
         </Text>
         <View className="flex-row gap-2">
-          {/* Dark Mode */}
-          <TouchableOpacity
-            onPress={() => setThemePreference('dark')}
-            activeOpacity={0.8}
-            className={`flex-1 py-3 px-2 rounded-xl items-center border ${themePreference === 'dark'
-              ? 'bg-primary/15 border-primary'
-              : 'bg-surface-container border-outline'
-              }`}
-          >
-            <MaterialIcons
-              name="dark-mode"
-              size={20}
-              color={themePreference === 'dark' ? favoriteEmpire.primaryColor : 'var(--color-on-surface-variant)'}
-            />
-            <Text
-              className={`text-xs mt-1.5 ${themePreference === 'dark' ? 'text-primary font-semibold' : 'text-on-surface-variant'}`}
-              style={typography.medium}
-            >
-              Obsidian Dark
-            </Text>
-          </TouchableOpacity>
+          {themeOptions.map((opt) => {
+            const isSelected = themePreference === opt.id;
+            const palette = THEME_PALETTES[opt.id];
 
-          {/* Parchment Mode */}
-          <TouchableOpacity
-            onPress={() => setThemePreference('parchment')}
-            activeOpacity={0.8}
-            className={`flex-1 py-3 px-2 rounded-xl items-center border ${themePreference === 'parchment'
-              ? 'bg-primary/15 border-primary'
-              : 'bg-surface-container border-outline'
-              }`}
-          >
-            <MaterialIcons
-              name="menu-book"
-              size={20}
-              color={themePreference === 'parchment' ? favoriteEmpire.primaryColor : 'var(--color-on-surface-variant)'}
-            />
-            <Text
-              className={`text-xs mt-1.5 ${themePreference === 'parchment' ? 'text-primary font-semibold' : 'text-on-surface-variant'}`}
-              style={typography.medium}
-            >
-              Parchment
-            </Text>
-          </TouchableOpacity>
+            return (
+              <TouchableOpacity
+                key={opt.id}
+                onPress={() => setThemePreference(opt.id)}
+                activeOpacity={0.8}
+                className={`flex-1 py-3 px-2 rounded-xl items-center border ${
+                  isSelected ? 'border-primary' : 'border-outline'
+                }`}
+                style={{
+                  backgroundColor: isSelected ? `${favoriteEmpire.primaryColor}20` : palette.surfaceContainer,
+                  borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
+                }}
+              >
+                {/* Palette Color Swatch Dots */}
+                <View className="flex-row items-center gap-1 mb-2">
+                  <View
+                    className="w-3.5 h-3.5 rounded-full border border-white/20"
+                    style={{ backgroundColor: palette.background }}
+                  />
+                  <View
+                    className="w-3.5 h-3.5 rounded-full border border-white/20"
+                    style={{ backgroundColor: palette.surface }}
+                  />
+                  <View
+                    className="w-3.5 h-3.5 rounded-full border border-white/20"
+                    style={{ backgroundColor: palette.primary }}
+                  />
+                </View>
 
-          {/* Light Mode */}
-          <TouchableOpacity
-            onPress={() => setThemePreference('light')}
-            activeOpacity={0.8}
-            className={`flex-1 py-3 px-2 rounded-xl items-center border ${themePreference === 'light'
-              ? 'bg-primary/15 border-primary'
-              : 'bg-surface-container border-outline'
-              }`}
-          >
-            <MaterialIcons
-              name="light-mode"
-              size={20}
-              color={themePreference === 'light' ? favoriteEmpire.primaryColor : 'var(--color-on-surface-variant)'}
-            />
-            <Text
-              className={`text-xs mt-1.5 ${themePreference === 'light' ? 'text-primary font-semibold' : 'text-on-surface-variant'}`}
-              style={typography.medium}
-            >
-              Classical Light
-            </Text>
-          </TouchableOpacity>
+                <MaterialIcons
+                  name={opt.icon}
+                  size={20}
+                  color={isSelected ? favoriteEmpire.primaryColor : colors.onSurfaceVariant}
+                />
+                <Text
+                  className={`text-xs mt-1.5 ${
+                    isSelected ? 'font-semibold' : 'text-on-surface-variant'
+                  }`}
+                  style={{
+                    color: isSelected ? favoriteEmpire.primaryColor : colors.onSurfaceVariant,
+                    ...typography.medium,
+                  }}
+                >
+                  {opt.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
+
         <Text className="text-[11px] text-on-surface-variant mt-2.5 leading-relaxed">
           {themePreference === 'parchment'
             ? 'Parchment mode mimics antique papyrus contrast for comfortable long-form archive reading.'
@@ -111,7 +132,70 @@ export function CustomizationSettingsSection() {
         </Text>
       </View>
 
-      {/* 2. Era Timeline Focus & Dynamic Typography */}
+      {/* 2. Inscription Ink & Text Contrast Palette */}
+      <View className="bg-surface-container-low rounded-xl p-4 border border-outline">
+        <View className="flex-row items-center justify-between mb-1.5">
+          <Text className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">
+            Inscribed Ink & Script Color
+          </Text>
+          <View className="px-2 py-0.5 rounded-full bg-primary/15 border border-primary/30">
+            <Text className="text-[10px] text-primary font-medium">
+              {FONT_COLOR_OPTIONS.find((f) => f.id === fontColorPreference)?.name || 'Theme Adaptive'}
+            </Text>
+          </View>
+        </View>
+
+        <Text className="text-[11px] text-on-surface-variant mb-3 leading-relaxed">
+          Fine-tune the contrast and hue of inscriptions, bookmarked manuscripts, and historical dossier text.
+        </Text>
+
+        <View className="flex-row flex-wrap gap-2">
+          {FONT_COLOR_OPTIONS.map((opt) => {
+            const isSelected = (fontColorPreference || 'default') === opt.id;
+            return (
+              <TouchableOpacity
+                key={opt.id}
+                onPress={() => setFontColorPreference(opt.id)}
+                activeOpacity={0.7}
+                className={`py-2 px-3 rounded-lg border flex-row items-center gap-2 ${
+                  isSelected
+                    ? 'bg-primary/15 border-primary'
+                    : 'bg-surface-container border-outline'
+                }`}
+                style={{
+                  borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
+                }}
+              >
+                <View
+                  className="w-4 h-4 rounded-full border border-white/20 items-center justify-center"
+                  style={{ backgroundColor: opt.previewColor }}
+                >
+                  {isSelected && (
+                    <MaterialIcons
+                      name="check"
+                      size={10}
+                      color={opt.id === 'ivory' || opt.id === 'default' ? '#000000' : '#ffffff'}
+                    />
+                  )}
+                </View>
+                <Text
+                  className={`text-xs ${
+                    isSelected ? 'font-semibold' : 'text-on-surface'
+                  }`}
+                  style={{
+                    color: isSelected ? favoriteEmpire.primaryColor : colors.onSurface,
+                    ...typography.medium,
+                  }}
+                >
+                  {opt.name}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* 3. Era Timeline Focus & Dynamic Typography */}
       <View className="bg-surface-container-low rounded-xl p-4 border border-outline">
         <View className="flex-row items-center justify-between mb-1.5">
           <Text className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">
@@ -141,10 +225,14 @@ export function CustomizationSettingsSection() {
                 key={era.id}
                 onPress={() => setEraPreference(era.id as EraPreference)}
                 activeOpacity={0.7}
-                className={`py-2 px-3 rounded-lg border flex-grow ${isSelected
-                  ? 'bg-primary/15 border-primary'
-                  : 'bg-surface-container border-outline'
-                  }`}
+                className={`py-2 px-3 rounded-lg border flex-grow ${
+                  isSelected
+                    ? 'bg-primary/15 border-primary'
+                    : 'bg-surface-container border-outline'
+                }`}
+                style={{
+                  borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
+                }}
               >
                 <View className="flex-row items-center justify-between">
                   <Text
@@ -154,7 +242,7 @@ export function CustomizationSettingsSection() {
                     {era.label}
                   </Text>
                   {isSelected && (
-                    <MaterialIcons name="check" size={14} color="var(--color-primary)" />
+                    <MaterialIcons name="check" size={14} color={favoriteEmpire.primaryColor} />
                   )}
                 </View>
                 <Text className="text-[10px] text-on-surface-variant mt-0.5">
@@ -183,15 +271,19 @@ export function CustomizationSettingsSection() {
                 key={pace.id}
                 onPress={() => setReadingPace(pace.id as ReadingPace)}
                 activeOpacity={0.7}
-                className={`flex-1 py-2.5 px-2 rounded-lg items-center border ${isSelected
-                  ? 'bg-primary/15 border-primary'
-                  : 'bg-surface-container border-outline'
-                  }`}
+                className={`flex-1 py-2.5 px-2 rounded-lg items-center border ${
+                  isSelected
+                    ? 'bg-primary/15 border-primary'
+                    : 'bg-surface-container border-outline'
+                }`}
+                style={{
+                  borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
+                }}
               >
                 <MaterialIcons
                   name={pace.icon as any}
                   size={18}
-                  color={isSelected ? favoriteEmpire.primaryColor : 'var(--color-on-surface-variant)'}
+                  color={isSelected ? favoriteEmpire.primaryColor : colors.onSurfaceVariant}
                 />
                 <Text
                   className={`text-[11px] text-center mt-1 ${isSelected ? 'text-primary font-semibold' : 'text-on-surface-variant font-medium'}`}
@@ -223,8 +315,8 @@ export function CustomizationSettingsSection() {
           <Switch
             value={dailyBriefingEnabled}
             onValueChange={setDailyBriefingEnabled}
-            trackColor={{ false: 'var(--color-outline)', true: favoriteEmpire.primaryColor }}
-            thumbColor={dailyBriefingEnabled ? 'var(--color-surface-container-high)' : 'var(--color-on-surface-variant)'}
+            trackColor={{ false: colors.outline, true: favoriteEmpire.primaryColor }}
+            thumbColor={dailyBriefingEnabled ? colors.surfaceContainerHigh : colors.onSurfaceVariant}
           />
         </View>
 
@@ -240,8 +332,8 @@ export function CustomizationSettingsSection() {
           <Switch
             value={hapticsEnabled}
             onValueChange={setHapticsEnabled}
-            trackColor={{ false: 'var(--color-outline)', true: favoriteEmpire.primaryColor }}
-            thumbColor={hapticsEnabled ? 'var(--color-surface-container-high)' : 'var(--color-on-surface-variant)'}
+            trackColor={{ false: colors.outline, true: favoriteEmpire.primaryColor }}
+            thumbColor={hapticsEnabled ? colors.surfaceContainerHigh : colors.onSurfaceVariant}
           />
         </View>
 
@@ -257,8 +349,8 @@ export function CustomizationSettingsSection() {
           <Switch
             value={soundscapeEnabled}
             onValueChange={setSoundscapeEnabled}
-            trackColor={{ false: 'var(--color-outline)', true: favoriteEmpire.primaryColor }}
-            thumbColor={soundscapeEnabled ? 'var(--color-surface-container-high)' : 'var(--color-on-surface-variant)'}
+            trackColor={{ false: colors.outline, true: favoriteEmpire.primaryColor }}
+            thumbColor={soundscapeEnabled ? colors.surfaceContainerHigh : colors.onSurfaceVariant}
           />
         </View>
       </View>

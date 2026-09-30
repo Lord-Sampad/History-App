@@ -12,6 +12,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { pickCoverFromGallery } from '../../services/vaultGalleryService';
 import { useVaultStore } from '../../store/useVaultStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface EditCoverModalProps {
   visible: boolean;
@@ -20,6 +21,7 @@ interface EditCoverModalProps {
 }
 
 export function EditCoverModal({ visible, vaultId, onClose }: EditCoverModalProps) {
+  const { colors } = useTheme();
   const vaults = useVaultStore((s) => s.vaults);
   const updateVaultCover = useVaultStore((s) => s.updateVaultCover);
 
@@ -75,7 +77,7 @@ export function EditCoverModal({ visible, vaultId, onClose }: EditCoverModalProp
               onPress={onClose}
               className="w-7 h-7 rounded-full bg-surface-container-high items-center justify-center border border-outline/40"
             >
-              <MaterialIcons name="close" size={16} color="var(--color-on-surface)" />
+              <MaterialIcons name="close" size={16} color={colors.onSurface} />
             </TouchableOpacity>
           </View>
 
@@ -98,10 +100,10 @@ export function EditCoverModal({ visible, vaultId, onClose }: EditCoverModalProp
             className="w-full py-3 rounded-xl bg-surface-container-low border border-outline items-center justify-center flex-row gap-2 mb-3"
           >
             {isPickingImage ? (
-              <ActivityIndicator size="small" color="var(--color-primary)" />
+              <ActivityIndicator size="small" color={colors.primary} />
             ) : (
               <>
-                <MaterialIcons name="photo-library" size={18} color="var(--color-primary)" />
+                <MaterialIcons name="photo-library" size={18} color={colors.primary} />
                 <Text className="text-xs font-semibold text-on-surface">
                   Choose from Gallery
                 </Text>
@@ -118,7 +120,7 @@ export function EditCoverModal({ visible, vaultId, onClose }: EditCoverModalProp
               value={urlInput}
               onChangeText={setUrlInput}
               placeholder="https://..."
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="flex-1 bg-surface-container-low text-on-surface px-3 py-2 rounded-xl border border-outline text-xs outline-none"
               autoCapitalize="none"
             />

@@ -1,6 +1,7 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 import { SelectableAIText } from '../AIconn/SelectableAIText';
 
 interface ArticleViewerProps {
@@ -11,6 +12,8 @@ interface ArticleViewerProps {
 }
 
 export const ArticleViewer = ({ visible, content, title = "Archival Record", onClose }: ArticleViewerProps) => {
+  const { colors } = useTheme();
+
   const renderFormattedText = (text: string) => {
     return text.split('\n').map((line, index) => {
       if (line.startsWith('### ')) {
@@ -30,13 +33,13 @@ export const ArticleViewer = ({ visible, content, title = "Archival Record", onC
         {/* Header */}
         <View className="h-16 flex-row items-center justify-between px-4 border-b border-outline bg-surface-container">
           <View className="flex-row items-center gap-2">
-            <MaterialIcons name="auto-stories" size={24} color="var(--color-primary)" />
+            <MaterialIcons name="auto-stories" size={24} color={colors.primary} />
             <Text className="text-lg text-primary tracking-wide" style={typography.serif}>
               {title}
             </Text>
           </View>
           <TouchableOpacity onPress={onClose} className="p-2 rounded-full bg-surface-container-high border border-outline">
-            <MaterialIcons name="close" size={20} color="var(--color-on-surface-variant)" />
+            <MaterialIcons name="close" size={20} color={colors.onSurfaceVariant} />
           </TouchableOpacity>
         </View>
 

@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
 import { ImageViewer } from '../../media/ImageViewer';
+import { useTheme } from '../../../context/ThemeContext';
 
 export interface ArtifactItem {
   title: string;
@@ -28,6 +29,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
   content,
   isCompleted,
 }: ArtifactCarouselBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
 
   const [viewingArtifact, setViewingArtifact] = useState<ArtifactItem | null>(null);
@@ -40,7 +42,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
       <View className="my-3 space-y-2">
         <View className="flex-row items-center justify-between px-1">
           <View className="flex-row items-center gap-1.5">
-            <MaterialIcons name="museum" size={18} color="var(--color-primary)" />
+            <MaterialIcons name="museum" size={18} color={colors.primary} />
             <Text
               className="text-xs uppercase tracking-wider text-primary font-bold"
               style={typography.medium}
@@ -106,7 +108,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
                   <Text className="text-[11px] text-tertiary font-medium" style={typography.medium}>
                     {art.museum}
                   </Text>
-                  <MaterialIcons name="arrow-forward" size={14} color="var(--color-primary)" />
+                  <MaterialIcons name="arrow-forward" size={14} color={colors.primary} />
                 </View>
               </View>
             </View>
@@ -127,7 +129,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
     <View className="bg-surface-container-low p-3.5 rounded-xl border border-outline/40 space-y-3">
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-1.5">
-          <MaterialIcons name="museum" size={18} color="var(--color-primary)" />
+          <MaterialIcons name="museum" size={18} color={colors.primary} />
           <Text className="text-xs uppercase tracking-wider text-primary font-semibold">
             Artifact Archive Carousel
           </Text>
@@ -141,7 +143,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
         value={title}
         onChangeText={(text) => updateBlock(id, { ...content, title: text })}
         placeholder="Section Title"
-        placeholderTextColor="var(--color-on-surface-subtle)"
+        placeholderTextColor={colors.onSurfaceSubtle}
         className="w-full bg-surface-container text-on-surface px-3 py-2 rounded-lg border border-outline text-xs outline-none font-semibold"
       />
 
@@ -156,7 +158,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
                   updateBlock(id, { ...content, artifacts: updated });
                 }}
               >
-                <MaterialIcons name="delete-outline" size={16} color="var(--color-error)" />
+                <MaterialIcons name="delete-outline" size={16} color={colors.error} />
               </TouchableOpacity>
             </View>
 
@@ -168,7 +170,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
                 updateBlock(id, { ...content, artifacts: updated });
               }}
               placeholder="Artifact Name"
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="bg-surface-container-high text-on-surface px-2.5 py-1 rounded border border-outline text-xs"
             />
             <TextInput
@@ -179,7 +181,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
                 updateBlock(id, { ...content, artifacts: updated });
               }}
               placeholder="Period (e.g. 42 BCE)"
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="bg-surface-container-high text-on-surface px-2.5 py-1 rounded border border-outline text-xs"
             />
             <TextInput
@@ -190,7 +192,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
                 updateBlock(id, { ...content, artifacts: updated });
               }}
               placeholder="Museum / Location"
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="bg-surface-container-high text-on-surface px-2.5 py-1 rounded border border-outline text-xs"
             />
             <TextInput
@@ -201,7 +203,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
                 updateBlock(id, { ...content, artifacts: updated });
               }}
               placeholder="Snippet description..."
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="bg-surface-container-high text-on-surface px-2.5 py-1 rounded border border-outline text-xs"
             />
             <TextInput
@@ -212,7 +214,7 @@ export const ArtifactCarouselBlock = React.memo(function ArtifactCarouselBlock({
                 updateBlock(id, { ...content, artifacts: updated });
               }}
               placeholder="Image URL"
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="bg-surface-container-high text-on-surface px-2.5 py-1 rounded border border-outline text-xs"
             />
           </View>

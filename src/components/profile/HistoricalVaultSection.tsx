@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface SavedArticleItem {
   title: string;
@@ -41,6 +42,7 @@ const FEATURED_ARCHIVES = [
 export function HistoricalVaultSection() {
   const router = useRouter();
   const { favoriteEmpire, refreshMetrics } = useAuthStore();
+  const { colors } = useTheme();
   const [savedArticles, setSavedArticles] = useState<SavedArticleItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<'all' | 'manuscripts' | 'codices'>('all');
 
@@ -156,7 +158,7 @@ export function HistoricalVaultSection() {
                       activeOpacity={0.7}
                       className="p-1 -mr-1"
                     >
-                      <MaterialIcons name="close" size={14} color="var(--color-on-surface-variant)" />
+                      <MaterialIcons name="close" size={14} color={colors.onSurfaceVariant} />
                     </TouchableOpacity>
                   </View>
 

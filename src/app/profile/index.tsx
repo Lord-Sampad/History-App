@@ -6,10 +6,12 @@ import { typography } from '../../constants/typography';
 import { TopAppBar } from '../../components/layout/TopAppBar';
 import { ProfileDashboard } from '../../components/profile/ProfileDashboard';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function ProfileScreen() {
   const router = useRouter();
   const { favoriteEmpire, backgroundFlag } = useAuthStore();
+  const { colors } = useTheme();
   const hasFlag = backgroundFlag && backgroundFlag !== 'none';
 
   return (
@@ -40,7 +42,7 @@ export default function ProfileScreen() {
             activeOpacity={0.7}
             className="p-1 -ml-1 rounded"
           >
-            <MaterialIcons name="arrow-back" size={24} color="var(--color-on-surface)" />
+            <MaterialIcons name="arrow-back" size={24} color={colors.onSurface} />
           </TouchableOpacity>
         }
         rightAction={

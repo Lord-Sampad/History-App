@@ -8,9 +8,11 @@ import { ImageViewer } from '../../components/media/ImageViewer';
 import { FloatingIconButton } from '../../components/ui/FloatingIconButton';
 import { IconButton } from '../../components/ui/IconButton';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function HistoricalMapScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const mapRef = useRef<HistoricalMapViewRef>(null);
 
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export default function HistoricalMapScreen() {
         leftIcon={
           <IconButton
             icon="arrow-back"
-            color="var(--color-primary)"
+            color={colors.primary}
             onPress={() => {
               if (router.canGoBack()) {
                 router.back();
@@ -54,7 +56,7 @@ export default function HistoricalMapScreen() {
               onPress={() => router.replace('/archive/images')}
               className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="photo-library" size={13} color="var(--color-primary)" />
+              <MaterialIcons name="photo-library" size={13} color={colors.primary} />
               <Text className="text-primary text-[10px]" style={typography.medium}>
                 Images
               </Text>
@@ -64,7 +66,7 @@ export default function HistoricalMapScreen() {
               onPress={() => router.replace('/archive/videos')}
               className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="smart-display" size={13} color="var(--color-primary)" />
+              <MaterialIcons name="smart-display" size={13} color={colors.primary} />
               <Text className="text-primary text-[10px]" style={typography.medium}>
                 Videos
               </Text>

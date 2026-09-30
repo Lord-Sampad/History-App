@@ -3,6 +3,7 @@ import { TouchableOpacity, Text } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Vault } from '../../types/vault';
 import { CuratedArchiveCard } from '../cards/CuratedArchiveCard';
+import { useTheme } from '../../context/ThemeContext';
 
 interface VaultCardProps {
   vault: Vault;
@@ -17,6 +18,7 @@ export const VaultCard = React.memo(function VaultCard({
   onEditCover,
   onDeleteVault,
 }: VaultCardProps) {
+  const { colors } = useTheme();
   const itemCount = vault.mediaIds?.length || 0;
 
   return (
@@ -50,7 +52,7 @@ export const VaultCard = React.memo(function VaultCard({
           style={{ backgroundColor: 'rgba(18, 18, 22, 0.90)' }}
           accessibilityLabel="Edit vault cover image"
         >
-          <MaterialIcons name="photo" size={13} color="var(--color-primary)" />
+          <MaterialIcons name="photo" size={13} color={colors.primary} />
           <Text className="text-[11px] font-semibold text-primary">Cover</Text>
         </TouchableOpacity>
       }

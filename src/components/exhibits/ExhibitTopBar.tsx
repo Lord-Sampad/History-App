@@ -19,7 +19,7 @@ export const ExhibitTopBar = React.memo(function ExhibitTopBar({
       style={{ backgroundColor: colors.background }}
     >
       <View className="w-9 h-9 items-center justify-center rounded-lg bg-surface-container border border-outline/40">
-        <MaterialIcons name="museum" size={20} color="var(--color-primary)" />
+        <MaterialIcons name="museum" size={20} color={colors.primary} />
       </View>
 
       <View className="items-center">
@@ -42,7 +42,7 @@ export const ExhibitTopBar = React.memo(function ExhibitTopBar({
         className="w-9 h-9 items-center justify-center rounded-lg bg-primary/10 border border-primary/40 active:opacity-70"
         accessibilityLabel="Create Vault"
       >
-        <MaterialIcons name="add" size={20} color="var(--color-primary)" />
+        <MaterialIcons name="add" size={20} color={colors.primary} />
       </TouchableOpacity>
     </View>
   );

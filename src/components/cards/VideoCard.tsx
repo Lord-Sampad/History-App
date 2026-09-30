@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { YouTubeVideo } from '../../services/youtubeService';
+import { useTheme } from '../../context/ThemeContext';
 
 interface VideoCardProps {
   video: YouTubeVideo;
@@ -21,6 +22,7 @@ function formatPublishDate(dateString: string): string {
 }
 
 export const VideoCard = React.memo(function VideoCard({ video, onPress }: VideoCardProps) {
+  const { colors } = useTheme();
   const formattedDate = formatPublishDate(video.publishedAt);
 
   return (
@@ -45,7 +47,7 @@ export const VideoCard = React.memo(function VideoCard({ video, onPress }: Video
         {/* Play Icon Badge */}
         <View className="absolute inset-0 items-center justify-center">
           <View className="w-12 h-12 rounded-full bg-black/60 border border-primary/60 items-center justify-center backdrop-blur-md">
-            <MaterialIcons name="play-arrow" size={28} color="var(--color-primary)" className="ml-0.5" />
+            <MaterialIcons name="play-arrow" size={28} color={colors.primary} className="ml-0.5" />
           </View>
         </View>
 
@@ -81,7 +83,7 @@ export const VideoCard = React.memo(function VideoCard({ video, onPress }: Video
           >
             {video.channelTitle}
           </Text>
-          <MaterialIcons name="check-circle" size={13} color="var(--color-primary)" />
+          <MaterialIcons name="check-circle" size={13} color={colors.primary} />
         </View>
 
         {video.description ? (

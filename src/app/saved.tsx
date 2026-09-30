@@ -6,8 +6,10 @@ import { TopAppBar } from '../components/layout/TopAppBar';
 import { BoardCard } from '../components/saved/BoardCard';
 import { useBoardStore } from '../store/useBoardStore';
 import { typography } from '../constants/typography';
+import { useTheme } from '../context/ThemeContext';
 
 export default function Saved() {
+  const { colors } = useTheme();
   const router = useRouter();
   const boards = useBoardStore((s) => s.boards);
   const createNewBoard = useBoardStore((s) => s.createNewBoard);
@@ -54,7 +56,7 @@ export default function Saved() {
           </View>
 
           <View className="w-11 h-11 rounded-full bg-primary items-center justify-center shadow-lg">
-            <MaterialIcons name="add" size={24} color="var(--color-on-primary)" />
+            <MaterialIcons name="add" size={24} color={colors.onPrimary} />
           </View>
         </TouchableOpacity>
 
@@ -79,7 +81,7 @@ export default function Saved() {
         ) : (
           <View className="items-center justify-center p-8 bg-surface-container-low rounded-2xl border border-outline mt-2">
             <View className="w-14 h-14 rounded-full bg-surface-container items-center justify-center border border-outline mb-3">
-              <MaterialIcons name="dashboard-customize" size={28} color="var(--color-primary)" />
+              <MaterialIcons name="dashboard-customize" size={28} color={colors.primary} />
             </View>
             <Text className="text-base font-semibold text-on-surface" style={typography.serif}>
               No Presentations Created Yet
@@ -91,7 +93,7 @@ export default function Saved() {
               onPress={handleCreateNewBoard}
               className="mt-4 px-4 py-2 rounded-lg bg-primary flex-row items-center gap-1.5"
             >
-              <MaterialIcons name="add" size={16} color="var(--color-on-primary)" />
+              <MaterialIcons name="add" size={16} color={colors.onPrimary} />
               <Text className="text-xs font-semibold text-on-primary">
                 Create Presentation
               </Text>

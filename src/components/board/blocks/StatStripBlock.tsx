@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { useTheme } from '../../../context/ThemeContext';
 
 interface StatItem {
   value: string;
@@ -23,6 +24,7 @@ export const StatStripBlock = React.memo(function StatStripBlock({
   content,
   isCompleted,
 }: StatStripBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
 
   const stats: StatItem[] = content.stats && content.stats.length > 0 ? content.stats : [
@@ -89,7 +91,7 @@ export const StatStripBlock = React.memo(function StatStripBlock({
     <View className="bg-surface-container-low p-3.5 rounded-xl border border-outline/40 space-y-3">
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-1.5">
-          <MaterialIcons name="analytics" size={16} color="var(--color-primary)" />
+          <MaterialIcons name="analytics" size={16} color={colors.primary} />
           <Text className="text-xs uppercase tracking-wider text-primary font-semibold">
             Metric Stat Strip
           </Text>
@@ -108,26 +110,26 @@ export const StatStripBlock = React.memo(function StatStripBlock({
               value={stat.value}
               onChangeText={(text) => updateStatItem(idx, 'value', text)}
               placeholder="e.g. ~900"
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="w-20 text-on-surface font-bold text-sm bg-surface-container-high px-2 py-1 rounded border border-outline text-center"
             />
             <TextInput
               value={stat.label}
               onChangeText={(text) => updateStatItem(idx, 'label', text)}
               placeholder="Label"
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="flex-1 text-on-surface text-xs bg-surface-container-high px-2 py-1 rounded border border-outline"
             />
             <TextInput
               value={stat.sub || ''}
               onChangeText={(text) => updateStatItem(idx, 'sub', text)}
               placeholder="Subtitle"
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="flex-1 text-on-surface text-xs bg-surface-container-high px-2 py-1 rounded border border-outline"
             />
             {stats.length > 1 && (
               <TouchableOpacity onPress={() => removeStatItem(idx)} className="p-1">
-                <MaterialIcons name="close" size={16} color="var(--color-error)" />
+                <MaterialIcons name="close" size={16} color={colors.error} />
               </TouchableOpacity>
             )}
           </View>

@@ -6,8 +6,10 @@ import { useRouter } from 'expo-router';
 import { typography } from '../../constants/typography';
 import { useUIStore } from '../../store/useUIStore';
 import { useChatStore } from '../../store/useChatStore';
+import { useTheme } from '../../context/ThemeContext';
 
 export const FloatingAIAction = () => {
+  const { colors } = useTheme();
   const router = useRouter();
   const selectedTextForAI = useUIStore((state) => state.selectedTextForAI);
   const setSelectedTextForAI = useUIStore((state) => state.setSelectedTextForAI);
@@ -35,7 +37,7 @@ export const FloatingAIAction = () => {
     >
       <View className="flex-1 mr-3">
         <View className="flex-row items-center gap-2 mb-1">
-          <MaterialIcons name="auto-awesome" size={16} color="var(--color-primary)" />
+          <MaterialIcons name="auto-awesome" size={16} color={colors.primary} />
           <Text className="text-primary text-xs tracking-widest uppercase" style={typography.semiBold}>Text Selected</Text>
         </View>
         <Text className="text-on-surface-variant text-[11px]" style={typography.regular} numberOfLines={2}>
@@ -48,14 +50,14 @@ export const FloatingAIAction = () => {
           onPress={handleClose}
           className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center border border-outline/30"
         >
-          <MaterialIcons name="close" size={20} color="var(--color-on-surface-variant)" />
+          <MaterialIcons name="close" size={20} color={colors.onSurfaceVariant} />
         </TouchableOpacity>
         <TouchableOpacity 
           onPress={handleAskAI}
           className="h-10 px-4 rounded-full bg-primary flex-row items-center justify-center gap-1.5"
         >
           <Text className="text-on-primary text-xs tracking-wide" style={typography.semiBold}>Ask AI</Text>
-          <MaterialIcons name="arrow-forward" size={16} color="var(--color-on-primary)" />
+          <MaterialIcons name="arrow-forward" size={16} color={colors.onPrimary} />
         </TouchableOpacity>
       </View>
     </Animated.View>

@@ -4,6 +4,7 @@ import { Image } from 'expo-image';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { VaultMediaItem } from '../../types/vault';
+import { useTheme } from '../../context/ThemeContext';
 
 interface VaultMediaCardProps {
   item: VaultMediaItem;
@@ -18,6 +19,7 @@ export const VaultMediaCard = React.memo(function VaultMediaCard({
   onDelete,
   onEdit,
 }: VaultMediaCardProps) {
+  const { colors } = useTheme();
   const isVideo = item.type === 'video';
   const isReel = item.type === 'reel';
 
@@ -41,7 +43,7 @@ export const VaultMediaCard = React.memo(function VaultMediaCard({
           <MaterialIcons
             name={isReel ? 'video-library' : isVideo ? 'videocam' : 'photo'}
             size={12}
-            color="var(--color-primary)"
+            color={colors.primary}
           />
           <Text className="text-[10px] font-semibold text-primary uppercase">
             {isReel ? 'Reel' : isVideo ? 'Video' : 'Picture'}
@@ -96,7 +98,7 @@ export const VaultMediaCard = React.memo(function VaultMediaCard({
                 </>
               ) : (
                 <View className="px-2 py-0.5 rounded-md bg-black/80 border border-primary/50 self-start flex-row items-center gap-1">
-                  <MaterialIcons name="tag" size={12} color="var(--color-primary)" />
+                  <MaterialIcons name="tag" size={12} color={colors.primary} />
                   <Text
                     className="text-[11px] font-bold text-primary tracking-wider uppercase font-mono"
                     numberOfLines={1}
@@ -108,7 +110,7 @@ export const VaultMediaCard = React.memo(function VaultMediaCard({
             </View>
 
             <View className="w-6 h-6 rounded-full bg-surface-container items-center justify-center border border-outline/30 shadow-sm">
-              <MaterialIcons name="zoom-in" size={14} color="var(--color-on-surface-variant)" />
+              <MaterialIcons name="zoom-in" size={14} color={colors.onSurfaceVariant} />
             </View>
           </View>
         </View>

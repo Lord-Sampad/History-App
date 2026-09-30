@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, Modal, Platform } from 'react
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface BadgeItem {
   id: string;
@@ -78,6 +79,7 @@ const BADGES: BadgeItem[] = [
 
 export function AchievementsBadgeRow() {
   const { favoriteEmpire } = useAuthStore();
+  const { colors } = useTheme();
   const [selectedBadge, setSelectedBadge] = useState<BadgeItem | null>(null);
 
   return (
@@ -148,12 +150,12 @@ export function AchievementsBadgeRow() {
                 <MaterialIcons
                   name={badge.icon}
                   size={24}
-                  color={isUnlocked ? favoriteEmpire.primaryColor : 'var(--color-on-surface-variant)'}
+                  color={isUnlocked ? favoriteEmpire.primaryColor : colors.onSurfaceVariant}
                 />
 
                 {!isUnlocked && (
                   <View className="absolute bottom-0 right-0 w-4 h-4 bg-surface-container-high rounded-full items-center justify-center border border-outline">
-                    <MaterialIcons name="lock" size={10} color="var(--color-on-surface-variant)" />
+                    <MaterialIcons name="lock" size={10} color={colors.onSurfaceVariant} />
                   </View>
                 )}
               </View>
@@ -173,7 +175,7 @@ export function AchievementsBadgeRow() {
               <Text
                 className="text-[10px] mt-1 font-semibold"
                 style={{
-                  color: isUnlocked ? favoriteEmpire.primaryColor : 'var(--color-on-surface-variant)',
+                  color: isUnlocked ? favoriteEmpire.primaryColor : colors.onSurfaceVariant,
                   ...typography.medium,
                 }}
               >
@@ -203,7 +205,7 @@ export function AchievementsBadgeRow() {
                   <MaterialIcons
                     name={selectedBadge.icon}
                     size={40}
-                    color={selectedBadge.isUnlocked ? favoriteEmpire.primaryColor : 'var(--color-on-surface-variant)'}
+                    color={selectedBadge.isUnlocked ? favoriteEmpire.primaryColor : colors.onSurfaceVariant}
                   />
                 </View>
 
@@ -214,14 +216,14 @@ export function AchievementsBadgeRow() {
                 <View
                   className="px-3 py-0.5 rounded-full border mb-4"
                   style={{
-                    borderColor: selectedBadge.isUnlocked ? favoriteEmpire.primaryColor : 'var(--color-outline)',
+                    borderColor: selectedBadge.isUnlocked ? favoriteEmpire.primaryColor : colors.outline,
                     backgroundColor: selectedBadge.isUnlocked ? `${favoriteEmpire.primaryColor}20` : 'transparent',
                   }}
                 >
                   <Text
                     className="text-xs"
                     style={{
-                      color: selectedBadge.isUnlocked ? favoriteEmpire.primaryColor : 'var(--color-on-surface-variant)',
+                      color: selectedBadge.isUnlocked ? favoriteEmpire.primaryColor : colors.onSurfaceVariant,
                       ...typography.semiBold,
                     }}
                   >

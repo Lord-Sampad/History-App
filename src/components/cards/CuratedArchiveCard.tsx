@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 export interface CuratedArchiveCardProps {
   coverImage?: string | null;
@@ -38,6 +39,7 @@ export const CuratedArchiveCard = React.memo(function CuratedArchiveCard({
   bottomAction,
   onPress,
 }: CuratedArchiveCardProps) {
+  const { colors } = useTheme();
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -55,7 +57,7 @@ export const CuratedArchiveCard = React.memo(function CuratedArchiveCard({
           />
         ) : (
           <View className="w-full h-full items-center justify-center bg-surface-container">
-            <MaterialIcons name={fallbackIcon} size={40} color="var(--color-primary)" />
+            <MaterialIcons name={fallbackIcon} size={40} color={colors.primary} />
           </View>
         )}
 
@@ -77,7 +79,7 @@ export const CuratedArchiveCard = React.memo(function CuratedArchiveCard({
               backgroundColor: badgeHighlight ? 'rgba(212, 175, 55, 0.25)' : 'rgba(18, 18, 22, 0.92)',
             }}
           >
-            <MaterialIcons name={badgeIcon} size={12} color="var(--color-primary)" />
+            <MaterialIcons name={badgeIcon} size={12} color={colors.primary} />
             <Text className="text-[10px] font-semibold text-primary uppercase tracking-wider">
               {badgeText}
             </Text>
@@ -102,7 +104,7 @@ export const CuratedArchiveCard = React.memo(function CuratedArchiveCard({
             style={{ backgroundColor: 'rgba(18, 18, 22, 0.92)' }}
             accessibilityLabel={topActionLabel}
           >
-            <MaterialIcons name={topActionIcon} size={15} color="var(--color-primary)" />
+            <MaterialIcons name={topActionIcon} size={15} color={colors.primary} />
           </TouchableOpacity>
         )}
 

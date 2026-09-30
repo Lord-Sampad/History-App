@@ -21,6 +21,7 @@ import { useWikiRouting } from '../../hooks/useWikiRouting';
 import { useUIStore } from '../../store/useUIStore';
 import { useAuthStore } from '../../store/useAuthStore';
 import { getActiveThemeColors, ThemeColors } from '../../services/themeEngine';
+import { useTheme } from '../../context/ThemeContext';
 
 // HTML/CSS/JS shell dynamically adapting to active theme and allegiance colors
 function buildHtmlPage(title: string, content: string, colors: ThemeColors): string {
@@ -240,6 +241,7 @@ function buildHtmlPage(title: string, content: string, colors: ThemeColors): str
 }
 
 export default function WikiArticle() {
+  const { colors } = useTheme();
   const { title } = useLocalSearchParams<{ title: string }>();
   const router = useRouter();
   const { openWikiArticle } = useWikiRouting();
@@ -369,8 +371,8 @@ export default function WikiArticle() {
   // Memoized HTML template: re-computes if title, content, or theme changes
   const htmlTemplate = useMemo(() => {
     if (!content || !title) return '';
-    return buildHtmlPage(title, content, themeColors);
-  }, [title, content, themeColors]);
+    return buildHtmlPage(title, content, colors as any);
+  }, [title, content, colors]);
 
   // WebView Link Interception and Messages
   const handleShouldStartLoadWithRequest = (request: any) => {
@@ -484,7 +486,7 @@ export default function WikiArticle() {
             }}
             className="p-1 -ml-1 rounded"
           >
-            <MaterialIcons name="arrow-back" size={24} color="var(--color-on-surface)" />
+            <MaterialIcons name="arrow-back" size={24} color={colors.onSurface} />
           </TouchableOpacity>
         }
         rightAction={
@@ -501,7 +503,7 @@ export default function WikiArticle() {
               className="p-2"
               disabled={loading || !content}
             >
-              <MaterialIcons name="chat-bubble-outline" size={24} color={(!loading && content) ? "var(--color-primary)" : "var(--color-outline)"} />
+              <MaterialIcons name="chat-bubble-outline" size={24} color={(!loading && content) ? colors.primary : colors.outline} />
             </TouchableOpacity>
             <AnimatedSaveButton 
               isSaved={isSaved} 

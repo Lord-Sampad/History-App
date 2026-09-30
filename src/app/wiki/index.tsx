@@ -13,6 +13,7 @@ import { TopAppBar } from '../../components/layout/TopAppBar';
 import { typography } from '../../constants/typography';
 import { EventItem } from '../../services/wikipedia';
 import { useWikiStore } from '../../store/useWikiStore';
+import { useTheme } from '../../context/ThemeContext';
 
 const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 const ai = new GoogleGenAI({ apiKey: apiKey || '' });
@@ -52,6 +53,7 @@ async function searchWikipediaDirect(searchQuery: string): Promise<EventItem[]> 
 }
 
 export default function WikiSearch() {
+  const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -175,7 +177,7 @@ export default function WikiSearch() {
         rightAction={
           <View className="flex-row items-center gap-4 pr-2">
             <TouchableOpacity onPress={() => setShowHistoryModal(true)}>
-              <MaterialIcons name="history" size={24} color="var(--color-on-surface-variant)" />
+              <MaterialIcons name="history" size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
             <MaterialIcons
               name={isConnected ? 'wifi' : 'wifi-off'}
@@ -193,7 +195,7 @@ export default function WikiSearch() {
             className="flex-1 h-12 bg-surface-container rounded-xl px-4 text-on-surface border border-outline"
             style={typography.regular}
             placeholder="Search for concepts..."
-            placeholderTextColor="var(--color-on-surface-subtle)"
+            placeholderTextColor={colors.onSurfaceSubtle}
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={handleSearch}
@@ -244,7 +246,7 @@ export default function WikiSearch() {
                 <View className="mb-4">
                   <View className="flex-row items-center justify-between mb-3 px-1">
                     <View className="flex-row items-center gap-2">
-                      <MaterialIcons name="bookmark" size={18} color="var(--color-primary)" />
+                      <MaterialIcons name="bookmark" size={18} color={colors.primary} />
                       <Text className="text-xs uppercase tracking-wider text-primary font-semibold">
                         Saved Codices ({savedArticles.length})
                       </Text>
@@ -313,7 +315,7 @@ export default function WikiSearch() {
                   router.push({ pathname: '/wiki/[title]', params: { title: page } } as any);
                 }}
               >
-                <MaterialIcons name="history" size={20} color="var(--color-on-surface-variant)" />
+                <MaterialIcons name="history" size={20} color={colors.onSurfaceVariant} />
                 <Text
                   className="text-on-surface ml-4 text-base flex-1"
                   style={typography.medium}
@@ -321,7 +323,7 @@ export default function WikiSearch() {
                 >
                   {page?.replace(/_/g, ' ')}
                 </Text>
-                <MaterialIcons name="chevron-right" size={20} color="var(--color-on-surface-variant)" />
+                <MaterialIcons name="chevron-right" size={20} color={colors.onSurfaceVariant} />
               </TouchableOpacity>
             ))
           )}

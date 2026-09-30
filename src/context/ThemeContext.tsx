@@ -1,8 +1,11 @@
 import React, { createContext, useContext, useEffect, useMemo } from 'react';
+import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { vars } from 'nativewind';
 import { useAuthStore, EraPreference } from '../store/useAuthStore';
 import { EmpireTheme } from '../constants/empires';
 import { AppTheme, ThemeColors, applyTheme, getActiveThemeColors } from '../services/themeEngine';
+import { getNativeWindVars } from '../constants/themeColors';
 import { AppBackground } from '../components/layout/AppBackground';
 
 export interface ThemeContextValue {
@@ -46,6 +49,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   const isDark = themePreference === 'dark';
 
+  // Apply CSS variables to NativeWind runtime via vars() so Tailwind classes function on Native Android/iOS
+  const nativeWindVariables = useMemo(() => vars(getNativeWindVars(colors)), [colors]);
+
   // Synchronize CSS variables, fonts, and root dataset whenever theme, empire, font color, era, or background flag changes
   useEffect(() => {
     applyTheme(themePreference, favoriteEmpire, fontColorPreference, eraPreference, backgroundFlag);
@@ -84,9 +90,11 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
 
   return (
     <ThemeContext.Provider value={value}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
-      <AppBackground />
-      {children}
+      <View style={[{ flex: 1, backgroundColor: colors.background }, nativeWindVariables]}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+        <AppBackground />
+        {children}
+      </View>
     </ThemeContext.Provider>
   );
 }

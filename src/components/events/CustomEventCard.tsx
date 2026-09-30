@@ -6,6 +6,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { CustomHistoryEvent } from '../../types/customEvent';
 import { typography } from '../../constants/typography';
 import { ImageViewer } from '../media/ImageViewer';
+import { useTheme } from '../../context/ThemeContext';
 
 const MONTH_SHORT = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -21,6 +22,7 @@ export const CustomEventCard = React.memo(function CustomEventCard({
   event,
   onDelete,
 }: CustomEventCardProps) {
+  const { colors } = useTheme();
   const [isViewingImage, setIsViewingImage] = useState(false);
 
   const handleDelete = () => {
@@ -68,7 +70,7 @@ export const CustomEventCard = React.memo(function CustomEventCard({
           {/* Badges on Cover Image */}
           <View className="absolute top-3 left-3 flex-row items-center gap-1.5">
             <View className="px-2.5 py-1 rounded-full bg-primary flex-row items-center gap-1 shadow-md">
-              <MaterialIcons name="star" size={12} color="var(--color-on-primary)" />
+              <MaterialIcons name="star" size={12} color={colors.onPrimary} />
               <Text className="text-[10px] font-bold text-on-primary uppercase tracking-wider">
                 Custom Anniversary
               </Text>
@@ -92,7 +94,7 @@ export const CustomEventCard = React.memo(function CustomEventCard({
         <View className="p-3.5 pb-0 flex-row items-center justify-between border-b border-outline/20">
           <View className="flex-row items-center gap-1.5">
             <View className="px-2.5 py-1 rounded-full bg-primary/20 border border-primary/40 flex-row items-center gap-1">
-              <MaterialIcons name="star" size={12} color="var(--color-primary)" />
+              <MaterialIcons name="star" size={12} color={colors.primary} />
               <Text className="text-[10px] font-bold text-primary uppercase tracking-wider">
                 Custom Anniversary
               </Text>
@@ -126,7 +128,7 @@ export const CustomEventCard = React.memo(function CustomEventCard({
         {/* Footer info: Notification scheduled pill and Delete action */}
         <View className="flex-row items-center justify-between pt-2 mt-1 border-t border-outline/30">
           <View className="flex-row items-center gap-1">
-            <MaterialIcons name="notifications-active" size={14} color="var(--color-primary)" />
+            <MaterialIcons name="notifications-active" size={14} color={colors.primary} />
             <Text className="text-[10px] text-primary font-semibold">
               Notification Scheduled ({monthLabel} {event.day})
             </Text>
@@ -137,7 +139,7 @@ export const CustomEventCard = React.memo(function CustomEventCard({
             activeOpacity={0.7}
             className="flex-row items-center gap-1 py-1 px-2 rounded-lg bg-surface-container-high border border-outline/30 active:opacity-60"
           >
-            <MaterialIcons name="delete-outline" size={14} color="var(--color-primary)" />
+            <MaterialIcons name="delete-outline" size={14} color={colors.primary} />
             <Text className="text-[11px] font-semibold text-primary">Delete</Text>
           </TouchableOpacity>
         </View>

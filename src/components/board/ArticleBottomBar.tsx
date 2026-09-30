@@ -44,7 +44,7 @@ export function ArticleBottomBar({
           className="flex-1 h-12 rounded-xl bg-primary-container items-center justify-center flex-row gap-2 shadow-lg"
           style={{ elevation: 4 }}
         >
-          <MaterialIcons name="explore" size={20} color="var(--color-on-primary-container)" />
+          <MaterialIcons name="explore" size={20} color={colors.onPrimaryContainer} />
           <Text
             className="text-sm font-bold text-on-primary-container tracking-wide"
             style={typography.medium}
@@ -67,7 +67,7 @@ export function ArticleBottomBar({
           <MaterialIcons
             name={bookmarked ? 'bookmark' : 'bookmark-border'}
             size={22}
-            color={bookmarked ? 'var(--color-on-primary-container)' : 'var(--color-primary)'}
+            color={bookmarked ? colors.onPrimaryContainer : colors.primary}
           />
         </TouchableOpacity>
       </View>

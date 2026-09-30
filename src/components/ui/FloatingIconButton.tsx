@@ -2,6 +2,7 @@ import React from 'react';
 import { TouchableOpacity, ActivityIndicator, ViewStyle, Platform } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import { useTheme } from '../../context/ThemeContext';
 
 interface FloatingIconButtonProps {
   icon: keyof typeof MaterialIcons.glyphMap;
@@ -24,6 +25,7 @@ export const FloatingIconButton = ({
   style,
   accessibilityLabel,
 }: FloatingIconButtonProps) => {
+  const { colors } = useTheme();
   return (
     <Animated.View
       entering={FadeIn.duration(200)}
@@ -51,9 +53,9 @@ export const FloatingIconButton = ({
         }}
       >
         {loading ? (
-          <ActivityIndicator size="small" color="var(--color-on-primary)" />
+          <ActivityIndicator size="small" color={colors.onPrimary} />
         ) : (
-          <MaterialIcons name={icon} size={size} color="var(--color-on-primary)" />
+          <MaterialIcons name={icon} size={size} color={colors.onPrimary} />
         )}
       </TouchableOpacity>
     </Animated.View>

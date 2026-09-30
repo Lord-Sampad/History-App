@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface ProfileHeroCardProps {
   onEditAvatar: () => void;
@@ -16,6 +17,7 @@ const STITCH_DEFAULT_AVATAR =
 
 export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCardProps) {
   const { user, profile, favoriteEmpire, historicalAvatar, streakDays, metrics, historicalRank } = useAuthStore();
+  const { colors } = useTheme();
 
   const displayName = profile?.display_name || user?.user_metadata?.full_name || 'Marcus Vance';
   const customAvatarUrl = profile?.avatar_url || user?.user_metadata?.avatar_url;
@@ -59,7 +61,7 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
               cx={size / 2}
               cy={size / 2}
               r={radius}
-              stroke="var(--color-outline)"
+              stroke={colors.outline}
               strokeWidth={strokeWidth}
               fill="none"
             />
@@ -132,7 +134,7 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
           >
             {displayName}
           </Text>
-          <MaterialIcons name="edit-note" size={20} color="var(--color-on-surface-variant)" />
+          <MaterialIcons name="edit-note" size={20} color={colors.onSurfaceVariant} />
         </TouchableOpacity>
 
         {/* Bio or Quote */}

@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { EventItem } from '../../services/wikipedia';
 import { typography } from '../../constants/typography';
 import { SelectableAIText } from '../AIconn/SelectableAIText';
+import { useTheme } from '../../context/ThemeContext';
 
 interface CompactCardProps {
   item: EventItem;
@@ -17,6 +18,7 @@ export const CompactCard = React.memo(function CompactCard({
   onReadMore,
   buttonText = 'Action',
 }: CompactCardProps) {
+  const { colors } = useTheme();
   const [isExpanded, setIsExpanded] = useState(false);
   const description = item.extract || item.text;
 
@@ -80,7 +82,7 @@ export const CompactCard = React.memo(function CompactCard({
           >
             {buttonText}
           </Text>
-          <MaterialIcons name="arrow-forward" size={13} color="var(--color-on-primary-container)" />
+          <MaterialIcons name="arrow-forward" size={13} color={colors.onPrimaryContainer} />
         </TouchableOpacity>
       </View>
     </Animated.View>

@@ -3,6 +3,7 @@ import { View, Text, TextInput } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useBoardStore } from '../../../store/useBoardStore';
 import { typography } from '../../../constants/typography';
+import { useTheme } from '../../../context/ThemeContext';
 
 interface YearSlotBlockProps {
   id: string;
@@ -15,6 +16,7 @@ export const YearSlotBlock = React.memo(function YearSlotBlock({
   content,
   isCompleted,
 }: YearSlotBlockProps) {
+  const { colors } = useTheme();
   const updateBlock = useBoardStore((s) => s.updateBlock);
   const fromYear = content.fromYear || '';
   const toYear = content.toYear || '';
@@ -26,7 +28,7 @@ export const YearSlotBlock = React.memo(function YearSlotBlock({
     return (
       <View className="my-3 items-center justify-center">
         <View className="flex-row items-center gap-2 px-4 py-1.5 rounded-full bg-primary-container/80 border border-primary/40 shadow-sm">
-          <MaterialIcons name="schedule" size={15} color="var(--color-on-primary-container)" />
+          <MaterialIcons name="schedule" size={15} color={colors.onPrimaryContainer} />
           <Text
             className="text-xs font-bold tracking-widest text-on-primary-container"
             style={typography.semiBold}
@@ -48,7 +50,7 @@ export const YearSlotBlock = React.memo(function YearSlotBlock({
           value={fromYear}
           onChangeText={(val) => updateBlock(id, { fromYear: val })}
           placeholder="From (e.g. 1914 or 44 BC)"
-          placeholderTextColor="var(--color-on-surface-subtle)"
+          placeholderTextColor={colors.onSurfaceSubtle}
           className="flex-1 text-xs text-on-surface bg-surface-container px-3 py-2 rounded-lg border border-outline/50 outline-none"
         />
 
@@ -58,7 +60,7 @@ export const YearSlotBlock = React.memo(function YearSlotBlock({
           value={toYear}
           onChangeText={(val) => updateBlock(id, { toYear: val })}
           placeholder="To (optional, e.g. 1918)"
-          placeholderTextColor="var(--color-on-surface-subtle)"
+          placeholderTextColor={colors.onSurfaceSubtle}
           className="flex-1 text-xs text-on-surface bg-surface-container px-3 py-2 rounded-lg border border-outline/50 outline-none"
         />
       </View>

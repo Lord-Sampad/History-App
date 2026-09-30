@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { ArchiveIcon, ExhibitsIcon, HistoryIcon, SavedIcon, WikiIcon } from '../ui/Icons';
 import { typography } from '../../constants/typography';
+import { useTheme } from '../../context/ThemeContext';
 
 type Tab = 'index' | 'today' | 'archive' | 'wiki' | 'saved' | 'exhibits';
 
@@ -27,11 +28,12 @@ const NavTab = React.memo(function NavTab({
   isActive: boolean;
   onPress: (id: Tab) => void;
 }) {
+  const { colors } = useTheme();
   const handlePress = useCallback(() => {
     onPress(tab.id);
   }, [onPress, tab.id]);
 
-  const color = isActive ? 'var(--color-primary)' : 'var(--color-on-surface-variant)';
+  const color = isActive ? colors.primary : colors.onSurfaceVariant;
   const { IconComponent } = tab;
 
   return (

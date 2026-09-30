@@ -3,6 +3,7 @@ import { View, Text, Modal, TextInput, TouchableOpacity, ActivityIndicator } fro
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 
 interface EditProfileModalProps {
   visible: boolean;
@@ -11,6 +12,7 @@ interface EditProfileModalProps {
 
 export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
   const { user, profile, updateProfileData, favoriteEmpire } = useAuthStore();
+  const { colors } = useTheme();
   
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
@@ -51,7 +53,7 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
               </Text>
             </View>
             <TouchableOpacity onPress={onClose}>
-              <MaterialIcons name="close" size={20} color="var(--color-on-surface-variant)" />
+              <MaterialIcons name="close" size={20} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </View>
 
@@ -64,7 +66,7 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
               value={displayName}
               onChangeText={setDisplayName}
               placeholder="e.g. Marcus Vance"
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               className="bg-surface-container border border-outline rounded-xl px-3.5 py-2.5 text-on-surface text-sm"
               style={typography.medium}
             />
@@ -79,7 +81,7 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
               value={bio}
               onChangeText={setBio}
               placeholder="Quote from an emperor, philosopher, or your personal archive motto..."
-              placeholderTextColor="var(--color-on-surface-subtle)"
+              placeholderTextColor={colors.onSurfaceSubtle}
               multiline
               numberOfLines={3}
               textAlignVertical="top"
@@ -107,10 +109,10 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
               style={{ backgroundColor: favoriteEmpire.primaryColor }}
             >
               {isSaving ? (
-                <ActivityIndicator size="small" color="var(--color-on-primary)" />
+                <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
                 <>
-                  <MaterialIcons name="save" size={16} color="var(--color-on-primary)" />
+                  <MaterialIcons name="save" size={16} color={colors.onPrimary} />
                   <Text className="text-on-primary text-sm font-semibold" style={typography.semiBold}>
                     Save Dossier
                   </Text>

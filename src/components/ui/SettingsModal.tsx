@@ -4,6 +4,7 @@ import { PopupDialog } from './PopupDialog';
 import { useChatStore } from '../../store/useChatStore';
 import { typography } from '../../constants/typography';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useTheme } from '../../context/ThemeContext';
 
 interface SettingsModalProps {
   visible: boolean;
@@ -11,6 +12,7 @@ interface SettingsModalProps {
 }
 
 export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
+  const { colors } = useTheme();
   const { settings, updateSettings } = useChatStore();
   const [localSettings, setLocalSettings] = React.useState(settings);
   const [prevVisible, setPrevVisible] = React.useState(visible);
@@ -62,7 +64,7 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
   return (
     <PopupDialog visible={visible} onClose={onClose}>
       <View className="flex-row items-center justify-center mb-6 gap-2">
-        <MaterialIcons name="tune" size={24} color="var(--color-primary)" />
+        <MaterialIcons name="tune" size={24} color={colors.primary} />
         <Text className="text-xl text-primary text-center" style={typography.serif}>
           Response Tuning
         </Text>
@@ -94,8 +96,8 @@ export const SettingsModal = ({ visible, onClose }: SettingsModalProps) => {
           <Switch 
             value={localSettings.fetchArtifacts} 
             onValueChange={(val) => setLocalSettings((prev: typeof localSettings) => ({ ...prev, fetchArtifacts: val }))}
-            trackColor={{ false: 'var(--color-outline)', true: 'var(--color-primary)' }}
-            thumbColor={localSettings.fetchArtifacts ? 'var(--color-on-primary)' : 'var(--color-on-surface-variant)'}
+            trackColor={{ false: colors.outline, true: colors.primary }}
+            thumbColor={localSettings.fetchArtifacts ? colors.onPrimary : colors.onSurfaceVariant}
           />
         </View>
 

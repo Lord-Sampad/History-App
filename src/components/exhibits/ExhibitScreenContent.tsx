@@ -16,8 +16,10 @@ import { CreateVaultModal } from './CreateVaultModal';
 import { EditCoverModal } from './EditCoverModal';
 import { ImportMediaModal } from './ImportMediaModal';
 import { ImageViewer } from '../media/ImageViewer';
+import { useTheme } from '../../context/ThemeContext';
 
 export function ExhibitScreenContent() {
+  const { colors } = useTheme();
   const vaults = useVaultStore((s) => s.vaults);
   const media = useVaultStore((s) => s.media);
   const deleteVault = useVaultStore((s) => s.deleteVault);
@@ -161,7 +163,7 @@ export function ExhibitScreenContent() {
         ) : (
           <View className="items-center justify-center p-8 bg-surface-container-low rounded-2xl border border-dashed border-outline/50 my-2">
             <View className="w-14 h-14 rounded-2xl bg-surface-container items-center justify-center border border-outline/40 mb-3 shadow-inner">
-              <MaterialIcons name="inventory-2" size={28} color="var(--color-primary)" />
+              <MaterialIcons name="inventory-2" size={28} color={colors.primary} />
             </View>
             <Text className="text-base font-semibold text-on-surface text-center" style={typography.serif}>
               No Vaults Created Yet
@@ -174,7 +176,7 @@ export function ExhibitScreenContent() {
               activeOpacity={0.8}
               className="px-5 py-2.5 rounded-xl bg-primary flex-row items-center gap-2 shadow-md"
             >
-              <MaterialIcons name="add" size={18} color="var(--color-on-primary)" />
+              <MaterialIcons name="add" size={18} color={colors.onPrimary} />
               <Text className="text-xs font-bold text-on-primary uppercase tracking-wider">
                 Create Your First Vault
               </Text>
@@ -184,7 +186,7 @@ export function ExhibitScreenContent() {
 
         {/* Curatorial Epilogue Note (Matching Stitch design) */}
         <View className="text-center items-center py-8 mt-4 border-t border-outline/20">
-          <MaterialIcons name="auto-awesome" size={22} color="var(--color-primary)" />
+          <MaterialIcons name="auto-awesome" size={22} color={colors.primary} />
           <Text
             className="text-on-surface-variant text-sm italic text-center mt-2 px-6"
             style={typography.serif}

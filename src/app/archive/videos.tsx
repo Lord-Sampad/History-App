@@ -20,9 +20,11 @@ import {
   searchYouTubeVideos,
   YouTubeVideo,
 } from '../../services/youtubeService';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function VideosSearch() {
   const router = useRouter();
+  const { colors } = useTheme();
   const params = useLocalSearchParams<{ q?: string; query?: string }>();
   const initialQuery = (params.q || params.query || '').trim();
   const [query, setQuery] = useState(initialQuery);
@@ -75,7 +77,7 @@ export default function VideosSearch() {
         leftIcon={
           <IconButton
             icon="arrow-back"
-            color="var(--color-primary)"
+            color={colors.primary}
             onPress={() => {
               if (router.canGoBack()) {
                 router.back();
@@ -99,7 +101,7 @@ export default function VideosSearch() {
               onPress={() => router.replace('/archive/images')}
               className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="photo-library" size={14} color="var(--color-primary)" />
+              <MaterialIcons name="photo-library" size={14} color={colors.primary} />
               <Text className="text-primary text-[11px]" style={typography.medium}>
                 Images
               </Text>
@@ -109,7 +111,7 @@ export default function VideosSearch() {
               onPress={() => router.replace('/archive/map')}
               className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
             >
-              <MaterialIcons name="public" size={14} color="var(--color-primary)" />
+              <MaterialIcons name="public" size={14} color={colors.primary} />
               <Text className="text-primary text-[11px]" style={typography.medium}>
                 Map
               </Text>
@@ -119,11 +121,11 @@ export default function VideosSearch() {
 
         {/* Search Input Bar */}
         <View className="flex-row items-center gap-2 bg-surface-container rounded-xl p-2 border border-outline mb-3">
-          <MaterialIcons name="search" size={20} color="var(--color-on-surface-variant)" className="ml-2" />
+          <MaterialIcons name="search" size={20} color={colors.onSurfaceVariant} className="ml-2" />
           <TextInput
             className="flex-1 text-on-surface text-base outline-none h-10"
             placeholder="Search documentaries, archival footage..."
-            placeholderTextColor="var(--color-on-surface-subtle)"
+            placeholderTextColor={colors.onSurfaceSubtle}
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={() => executeSearch(query)}
@@ -134,7 +136,7 @@ export default function VideosSearch() {
               onPress={() => setQuery('')}
               className="p-2"
             >
-              <MaterialIcons name="close" size={16} color="var(--color-on-surface-variant)" />
+              <MaterialIcons name="close" size={16} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           )}
         </View>
@@ -149,13 +151,13 @@ export default function VideosSearch() {
             }`}
         >
           {loading ? (
-            <ActivityIndicator size="small" color="var(--color-on-primary)" />
+            <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
             <>
               <MaterialIcons
                 name="smart-display"
                 size={18}
-                color={!query.trim() ? 'var(--color-on-surface-variant)' : 'var(--color-on-primary)'}
+                color={!query.trim() ? colors.onSurfaceVariant : colors.onPrimary}
               />
               <Text
                 className={!query.trim() ? 'text-on-surface-variant font-medium' : 'text-on-primary font-semibold'}
@@ -205,7 +207,7 @@ export default function VideosSearch() {
           </View>
         ) : (
           <View className="flex-1 items-center justify-center mt-12 px-6">
-            <MaterialIcons name="videocam-off" size={44} color="var(--color-on-surface-variant)" className="mb-3 opacity-60" />
+            <MaterialIcons name="videocam-off" size={44} color={colors.onSurfaceVariant} className="mb-3 opacity-60" />
             <Text className="text-on-surface-variant text-center text-sm" style={typography.medium}>
               No historical videos found. Try adjusting your search query.
             </Text>

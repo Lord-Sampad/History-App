@@ -15,11 +15,13 @@ import { typography } from '../constants/typography';
 import { EventItem, getOnThisDay, OnThisDayData } from '../services/wikipedia';
 import { deduplicate } from '../utils/deduplicate';
 import { CustomEventsHeaderSection } from '../components/events/CustomEventsHeaderSection';
+import { useTheme } from '../context/ThemeContext';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 export default function TodayScreen() {
+  const { colors } = useTheme();
   const router = useRouter();
   const [data, setData] = useState<OnThisDayData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -123,10 +125,10 @@ export default function TodayScreen() {
         rightAction={
           <>
             <TouchableOpacity className="p-2" onPress={() => setCurrentDate({ month: new Date().getMonth() + 1, day: new Date().getDate() })}>
-              <UndoIcon size={24} color="var(--color-on-surface-variant)" />
+              <UndoIcon size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
             <TouchableOpacity className="p-2" onPress={() => setShowDatePicker(true)}>
-              <ExhibitsIcon size={24} color="var(--color-on-surface-variant)" />
+              <ExhibitsIcon size={24} color={colors.onSurfaceVariant} />
             </TouchableOpacity>
           </>
         }
@@ -134,7 +136,7 @@ export default function TodayScreen() {
 
       {loading ? (
         <View className="flex-1 justify-center items-center bg-transparent">
-          <ActivityIndicator size="large" color="var(--color-primary)" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : (
         <ScrollView
@@ -172,31 +174,31 @@ export default function TodayScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="max-h-10 mb-4" contentContainerStyle={{ gap: 12, justifyContent: 'center', paddingHorizontal: 16 }}>
               {modernEvents.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.modern)}>
-                  <MaterialIcons name="history" size={16} color="var(--color-primary)" />
+                  <MaterialIcons name="history" size={16} color={colors.primary} />
                   <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Modern</Text>
                 </TouchableOpacity>
               )}
               {medievalEvents.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.medieval)}>
-                  <MaterialIcons name="account-balance" size={16} color="var(--color-primary)" />
+                  <MaterialIcons name="account-balance" size={16} color={colors.primary} />
                   <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Medieval</Text>
                 </TouchableOpacity>
               )}
               {ancientEvents.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.ancient)}>
-                  <MaterialIcons name="museum" size={16} color="var(--color-primary)" />
+                  <MaterialIcons name="museum" size={16} color={colors.primary} />
                   <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Ancient</Text>
                 </TouchableOpacity>
               )}
               {data?.births && data.births.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.births)}>
-                  <MaterialIcons name="child-care" size={16} color="var(--color-primary)" />
+                  <MaterialIcons name="child-care" size={16} color={colors.primary} />
                   <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Births</Text>
                 </TouchableOpacity>
               )}
               {data?.deaths && data.deaths.length > 0 && (
                 <TouchableOpacity className="flex-row items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-primary-container" onPress={() => scrollToSection(sectionYRef.current.deaths)}>
-                  <MaterialIcons name="nights-stay" size={16} color="var(--color-primary)" />
+                  <MaterialIcons name="nights-stay" size={16} color={colors.primary} />
                   <Text className="text-xs text-primary tracking-wide" style={typography.medium}>Deaths</Text>
                 </TouchableOpacity>
               )}
@@ -306,7 +308,7 @@ export default function TodayScreen() {
               <TouchableOpacity
                 key={m}
                 onPress={() => setSelectedMonth(i + 1)}
-                className={`px-4 py-2 rounded-full border ${isActive ? 'bg-primary border-primary' : 'bg-surface-container border-[var(--color-button-border)]'}`}
+                className={`px-4 py-2 rounded-full border ${isActive ? 'bg-primary border-primary' : 'bg-surface-container border-outline'}`}
               >
                 <Text
                   className={`text-sm ${isActive ? 'text-on-primary' : 'text-on-surface'}`}
@@ -324,7 +326,7 @@ export default function TodayScreen() {
             <TouchableOpacity
               key={d}
               onPress={() => { setShowDatePicker(false); setCurrentDate({ month: selectedMonth, day: d }); }}
-              className="w-10 h-10 rounded-full bg-surface-container justify-center items-center border border-[var(--color-button-border)]"
+              className="w-10 h-10 rounded-full bg-surface-container justify-center items-center border border-outline"
             >
               <Text className="text-sm text-on-surface" style={typography.medium}>{d}</Text>
             </TouchableOpacity>
@@ -338,7 +340,7 @@ export default function TodayScreen() {
           className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10"
           onPress={scrollToTop}
         >
-          <MaterialIcons name="arrow-upward" size={24} color="var(--color-background)" />
+          <MaterialIcons name="arrow-upward" size={24} color={colors.onPrimary} />
         </TouchableOpacity>
       )}
 
