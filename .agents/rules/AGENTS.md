@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 # Expo HAS CHANGED
 
 Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before writing any code.
@@ -18,3 +22,5 @@ Always use Tailwind CSS (e.g., via NativeWind for Expo/React Native projects) fo
 
 # Generation Preference
 Dont generate unimportant output text for the user.
+
+# Dont push to github until said to do 

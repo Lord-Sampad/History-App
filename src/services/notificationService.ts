@@ -1,15 +1,30 @@
-import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 
-// Configure foreground notification presentation
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
-});
+const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+
+let notificationsModule: typeof import('expo-notifications') | null = null;
+
+function getNotifications(): typeof import('expo-notifications') | null {
+  if (isExpoGo) return null;
+  if (!notificationsModule) {
+    try {
+      notificationsModule = require('expo-notifications');
+      notificationsModule?.setNotificationHandler({
+        handleNotification: async () => ({
+          shouldPlaySound: true,
+          shouldSetBadge: false,
+          shouldShowBanner: true,
+          shouldShowList: true,
+        }),
+      });
+    } catch (e) {
+      console.warn('Notifications handler not supported in this environment:', e);
+      notificationsModule = null;
+    }
+  }
+  return notificationsModule;
+}
 
 let isInitialized = false;
 
@@ -17,6 +32,9 @@ let isInitialized = false;
  * Request notification permissions across platforms gracefully
  */
 export async function requestNotificationPermissions(): Promise<boolean> {
+  const Notifications = getNotifications();
+  if (!Notifications) return false;
+
   try {
     if (Platform.OS === 'web') {
       if (typeof window !== 'undefined' && 'Notification' in window) {
@@ -43,6 +61,8 @@ export async function requestNotificationPermissions(): Promise<boolean> {
  * Set up Android notification channels and request permissions
  */
 export async function initNotifications() {
+  const Notifications = getNotifications();
+  if (!Notifications) return;
   if (isInitialized) return;
   isInitialized = true;
 
@@ -82,6 +102,9 @@ export async function initNotifications() {
  * Send an in-app welcome push notification
  */
 export async function sendWelcomeNotification(greetingTitle: string, userName: string) {
+  const Notifications = getNotifications();
+  if (!Notifications) return;
+
   try {
     await initNotifications();
     const cleanUser = userName || 'Historian';
@@ -103,6 +126,9 @@ export async function sendWelcomeNotification(greetingTitle: string, userName: s
  * Send push notification when an image or media file finishes downloading
  */
 export async function sendDownloadCompleteNotification(mediaTitle?: string) {
+  const Notifications = getNotifications();
+  if (!Notifications) return;
+
   try {
     await initNotifications();
     const cleanTitle = mediaTitle?.trim() || 'Historical Relic';
@@ -130,6 +156,9 @@ export async function scheduleCustomEventNotification(event: {
   month: number;
   day: number;
 }): Promise<string | undefined> {
+  const Notifications = getNotifications();
+  if (!Notifications) return undefined;
+
   try {
     await initNotifications();
 
@@ -167,6 +196,9 @@ export async function scheduleCustomEventNotification(event: {
  * Cancel a scheduled push notification when a custom event is deleted
  */
 export async function cancelCustomEventNotification(eventId: string) {
+  const Notifications = getNotifications();
+  if (!Notifications) return;
+
   try {
     if (Platform.OS !== 'web') {
       await Notifications.cancelScheduledNotificationAsync(`history-event-${eventId}`);

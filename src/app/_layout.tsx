@@ -15,13 +15,13 @@ import { BottomNavBar } from '../components/layout/BottomNavBar';
 import { FloatingAIAction } from '../components/AIconn/FloatingAIAction';
 import { useAuthStore } from '../store/useAuthStore';
 import { ThemeProvider } from '../context/ThemeContext';
+import { AppBackground } from '../components/layout/AppBackground';
 import { AnimatedSplashScreen } from '../components/splash/AnimatedSplashScreen';
 import { sendWelcomeNotification } from '../services/notificationService';
 
-cssInterop(Animated.View, { className: 'style' });
-cssInterop(LinearGradient, { className: 'style' });
-
-SplashScreen.preventAutoHideAsync().catch(() => {});
+try {
+  cssInterop(LinearGradient, { className: 'style' });
+} catch {}
 
 function AppTabBar({ state, navigation }: any) {
   const currentRoute = state.routeNames[state.index];
@@ -76,9 +76,26 @@ export default function TabLayout() {
     EBGaramond_700Bold,
   });
 
-  const [fontTimeout, setFontTimeout] = React.useState(false);
   const [showSplash, setShowSplash] = React.useState(true);
   const [isAppReady, setIsAppReady] = React.useState(false);
+
+  const handleFinishSplash = useCallback(() => {
+    setShowSplash(false);
+    try {
+      const state = useAuthStore.getState();
+      const empire = state.favoriteEmpire?.id || 'british';
+      const profile = state.profile;
+      const user = state.user;
+      const userName =
+        profile?.display_name && profile.display_name !== 'Guest Historian'
+          ? profile.display_name
+          : (user?.user_metadata?.full_name || 'Sampad');
+      const greeting = empire === 'british' ? 'Mein Lord' : (empire === 'roman' ? 'Dominus' : 'Esteemed Historian');
+      sendWelcomeNotification(greeting, userName);
+    } catch (e) {
+      console.warn('Error in welcome notification:', e);
+    }
+  }, []);
 
   useEffect(() => {
     // 1. Initialize auth and load user profile & settings
@@ -86,29 +103,29 @@ export default function TabLayout() {
 
     // 2. Hide native splash so our custom animated splash takes over smoothly
     SplashScreen.hideAsync().catch(() => {});
-  }, []);
+
+    // 3. Absolute safety fallback: guarantee splash dismissal after 2.5s
+    const hardTimeout = setTimeout(() => {
+      setIsAppReady(true);
+      handleFinishSplash();
+    }, 2500);
+
+    return () => clearTimeout(hardTimeout);
+  }, [handleFinishSplash]);
 
   useEffect(() => {
-    // Fallback if fonts take more than 1.2s to load over the network
-    const timer = setTimeout(() => {
-      setFontTimeout(true);
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    const isFontReady = loaded || fontError || fontTimeout;
-    if (isFontReady) {
-      // Keep user on animated splash screen for at least 2.2s so animations play and background loads
+    if (loaded || fontError) {
+      // When fonts are ready, trigger smooth entrance and finish after 1.2s
       const timer = setTimeout(() => {
         setIsAppReady(true);
-      }, 2200);
+      }, 1200);
       return () => clearTimeout(timer);
     }
-  }, [loaded, fontError, fontTimeout]);
+  }, [loaded, fontError]);
 
   return (
     <ThemeProvider>
+      <AppBackground />
       <FloatingAIAction />
       <Tabs 
         screenOptions={{
@@ -130,19 +147,7 @@ export default function TabLayout() {
       {showSplash && (
         <AnimatedSplashScreen
           isReady={isAppReady}
-          onFinish={() => {
-            setShowSplash(false);
-            const state = useAuthStore.getState();
-            const empire = state.favoriteEmpire?.id || 'british';
-            const profile = state.profile;
-            const user = state.user;
-            const userName =
-              profile?.display_name && profile.display_name !== 'Guest Historian'
-                ? profile.display_name
-                : (user?.user_metadata?.full_name || 'Sampad');
-            const greeting = empire === 'british' ? 'Mein Lord' : (empire === 'roman' ? 'Dominus' : 'Esteemed Historian');
-            sendWelcomeNotification(greeting, userName);
-          }}
+          onFinish={handleFinishSplash}
         />
       )}
     </ThemeProvider>

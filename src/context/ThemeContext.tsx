@@ -6,7 +6,6 @@ import { useAuthStore, EraPreference } from '../store/useAuthStore';
 import { EmpireTheme } from '../constants/empires';
 import { AppTheme, ThemeColors, applyTheme, getActiveThemeColors } from '../services/themeEngine';
 import { getNativeWindVars } from '../constants/themeColors';
-import { AppBackground } from '../components/layout/AppBackground';
 
 export interface ThemeContextValue {
   theme: AppTheme;
@@ -92,7 +91,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     <ThemeContext.Provider value={value}>
       <View style={[{ flex: 1, backgroundColor: colors.background }, nativeWindVariables]}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
-        <AppBackground />
         {children}
       </View>
     </ThemeContext.Provider>
