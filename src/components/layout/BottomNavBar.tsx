@@ -4,6 +4,8 @@ import { ArchiveIcon, ExhibitsIcon, HistoryIcon, SavedIcon, WikiIcon } from '../
 import { typography } from '../../constants/typography';
 import { useTheme } from '../../context/ThemeContext';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 type Tab = 'index' | 'today' | 'archive' | 'wiki' | 'saved' | 'exhibits';
 
 interface BottomNavBarProps {
@@ -61,8 +63,12 @@ const NavTab = React.memo(function NavTab({
 });
 
 export const BottomNavBar = React.memo(function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProps) {
+  const insets = useSafeAreaInsets();
   return (
-    <View className="flex-row bg-bottombar-bg border-t border-bottombar-border justify-around items-center absolute bottom-0 left-0 right-0 pb-2 pt-1">
+    <View 
+      className="flex-row bg-bottombar-bg border-t border-bottombar-border justify-around items-center absolute bottom-0 left-0 right-0 pt-1"
+      style={{ paddingBottom: Math.max(insets.bottom, 8) }}
+    >
       {tabs.map((tab) => {
         const isSelected =
           activeTab === tab.id || (tab.id === 'exhibits' && activeTab === 'index');

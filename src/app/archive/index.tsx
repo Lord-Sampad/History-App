@@ -24,8 +24,8 @@ export default function ArchiveEmptyState() {
   const [inputText, setInputText] = useState('');
   const [isHistoryVisible, setIsHistoryVisible] = useState(false);
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
-  const { startNewSession, loadSession, sessions, togglePinSession } = useChatStore();
-  const pinnedSessions = sessions.filter(s => s.isPinned);
+  const { startNewSession, loadSession, sessions = [], togglePinSession } = useChatStore();
+  const pinnedSessions = (sessions || []).filter(s => s?.isPinned);
   const savedMessages = useSavedMessages();
   const [selectedArticle, setSelectedArticle] = useState<{ title: string, content: string } | null>(null);
 

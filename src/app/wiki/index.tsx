@@ -15,8 +15,11 @@ import { EventItem } from '../../services/wikipedia';
 import { useWikiStore } from '../../store/useWikiStore';
 import { useTheme } from '../../context/ThemeContext';
 
-const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
-const ai = new GoogleGenAI({ apiKey: apiKey || '' });
+function getGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
+  if (!apiKey) return null;
+  return new GoogleGenAI({ apiKey });
+}
 
 // In-memory query cache for Wikipedia searches: 15-minute TTL
 const wikiSearchCache = new Map<string, { timestamp: number; data: EventItem[] }>();
@@ -99,7 +102,8 @@ export default function WikiSearch() {
       }
 
       // 2. Intelligent AI query resolution if direct keyword search yielded 0 results
-      if (apiKey) {
+      const ai = getGeminiClient();
+      if (ai) {
         const response = await ai.models.generateContent({
           model: 'gemini-2.5-flash',
           contents: `Act as a Wikipedia retrieval agent. Find Wikipedia articles relevant to the query: "${query}". Return the results as a JSON array of objects, where each object has exactly these keys: title (the Wikipedia article title), short_description (a brief summary), and wikipedia_url. Return ONLY the raw JSON array.`,
@@ -219,7 +223,7 @@ export default function WikiSearch() {
             subtitle="Retrieving historical codices and encyclopedic records..."
           />
         ) : (
-          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
+          <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
             {results.map((item, index) => (
               <CompactCard
                 key={`${item.id}-${index}`}
@@ -242,7 +246,7 @@ export default function WikiSearch() {
               />
             )}
             {showEmptyIdle && (
-              savedArticles.length > 0 ? (
+              (savedArticles && savedArticles.length > 0) ? (
                 <View className="mb-4">
                   <View className="flex-row items-center justify-between mb-3 px-1">
                     <View className="flex-row items-center gap-2">
@@ -254,21 +258,22 @@ export default function WikiSearch() {
                   </View>
 
                   {savedArticles.map((article, index) => {
+                    const articleTitle = article?.title || 'Untitled Codex';
                     const item: EventItem = {
-                      id: `saved-wiki-${article.title}-${index}`,
-                      year: new Date(article.savedAt).getFullYear() || 0,
-                      title: article.title.replace(/_/g, ' '),
-                      text: article.snippet || `Archived codex for ${article.title.replace(/_/g, ' ')}. Tap to open and study the full record.`,
-                      extract: article.snippet || null,
+                      id: `saved-wiki-${articleTitle}-${index}`,
+                      year: article?.savedAt ? (new Date(article.savedAt).getFullYear() || 0) : 0,
+                      title: articleTitle.replace(/_/g, ' '),
+                      text: article?.snippet || `Archived codex for ${articleTitle.replace(/_/g, ' ')}. Tap to open and study the full record.`,
+                      extract: article?.snippet || null,
                       image: null,
                       type: 'event',
                     };
 
                     return (
                       <CompactCard
-                        key={`${article.title}-${index}`}
+                        key={`${articleTitle}-${index}`}
                         item={item}
-                        onReadMore={() => handleOpenArticle({ title: article.title } as any)}
+                        onReadMore={() => handleOpenArticle({ title: articleTitle } as any)}
                         buttonText="Read"
                       />
                     );
@@ -298,7 +303,7 @@ export default function WikiSearch() {
         </View>
 
         <ScrollView showsVerticalScrollIndicator={false} className="max-h-[60vh]">
-          {recentPages.length === 0 ? (
+          {!recentPages || recentPages.length === 0 ? (
             <Text
               className="text-on-surface-variant text-center mt-10"
               style={typography.regular}

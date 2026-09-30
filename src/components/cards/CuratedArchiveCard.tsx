@@ -40,6 +40,14 @@ export const CuratedArchiveCard = React.memo(function CuratedArchiveCard({
   onPress,
 }: CuratedArchiveCardProps) {
   const { colors } = useTheme();
+  const normalizedCoverImage = React.useMemo(() => {
+    if (!coverImage) return null;
+    let url = coverImage.trim();
+    if (url.startsWith('//')) return `https:${url}`;
+    if (url.startsWith('http://')) return url.replace('http://', 'https://');
+    return url;
+  }, [coverImage]);
+
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -47,9 +55,10 @@ export const CuratedArchiveCard = React.memo(function CuratedArchiveCard({
       className="group rounded-2xl overflow-hidden border border-outline/30 bg-surface-container-low shadow-xl mb-4"
     >
       <View className="relative h-44 w-full overflow-hidden bg-surface-container-high">
-        {coverImage ? (
+        {normalizedCoverImage ? (
           <Image
-            source={{ uri: coverImage }}
+            source={{ uri: normalizedCoverImage }}
+            style={{ width: '100%', height: '100%' }}
             className="w-full h-full"
             contentFit="cover"
             cachePolicy="memory-disk"

@@ -158,7 +158,7 @@ export default function ArchiveChat() {
     <View className="flex-1 bg-transparent">
       {/* Header */}
       <TopAppBar
-        containerClassName="pt-4 pb-3 px-4 flex-row items-center justify-between border-b border-appbar-border bg-appbar-bg z-40"
+        containerClassName="py-3 px-4 flex-row items-center justify-between"
         leftIcon={
           <IconButton
             icon="arrow-back"

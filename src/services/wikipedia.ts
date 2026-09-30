@@ -44,7 +44,7 @@ const memoryCache = new Map<string, OnThisDayData>();
 export async function getOnThisDay(month: number, day: number): Promise<OnThisDayData> {
   const mm = String(month).padStart(2, '0');
   const dd = String(day).padStart(2, '0');
-  const cacheKey = `@onthisday_v3_${mm}_${dd}`; // v3 to fetch high-resolution original images
+  const cacheKey = `@onthisday_v4_${mm}_${dd}`; // v4: normalized URLs & raster thumbnail fallbacks
 
   // 1. Instant in-memory check (0ms)
   if (memoryCache.has(cacheKey)) {
@@ -81,12 +81,26 @@ export async function getOnThisDay(month: number, day: number): Promise<OnThisDa
 
   // Deterministic ID generation: uses type + year + index to prevent reconciliation thrashing
   const mapToEventItem = (raw: WikiEventRaw, type: 'event' | 'birth' | 'death', index: number): EventItem => {
-    const primaryPageWithImage = raw.pages?.find(p => p.originalimage?.source || p.thumbnail?.source);
+    const primaryPageWithImage = raw.pages?.find(p => p.thumbnail?.source || p.originalimage?.source);
+    const rawImage = (() => {
+      const thumb = primaryPageWithImage?.thumbnail?.source;
+      const orig = primaryPageWithImage?.originalimage?.source;
+      // If original is an SVG, prefer the rendered PNG thumbnail from Wikimedia
+      if (orig && orig.toLowerCase().endsWith('.svg') && thumb) {
+        return thumb;
+      }
+      return thumb || orig || null;
+    })();
+
+    const normalizedImage = rawImage
+      ? (rawImage.startsWith('//') ? `https:${rawImage}` : rawImage.replace(/^http:\/\//i, 'https://'))
+      : null;
+
     return {
       id: `${type}-${raw.year}-${index}`,
       year: raw.year,
       text: raw.text,
-      image: primaryPageWithImage?.originalimage?.source || primaryPageWithImage?.thumbnail?.source || null,
+      image: normalizedImage,
       title: raw.pages?.[0]?.titles?.normalized || null,
       extract: raw.pages?.[0]?.extract || null,
       type,

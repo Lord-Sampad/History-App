@@ -29,6 +29,8 @@ function hexToRgba(hex: string, alpha: number) {
   return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
 }
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 export const ChatInputBar = ({
   value,
   onChangeText,
@@ -42,6 +44,7 @@ export const ChatInputBar = ({
   onClearReference,
   bottomInset = 16,
 }: ChatInputBarProps) => {
+  const insets = useSafeAreaInsets();
   const [isFocused, setIsFocused] = useState(false);
   const [inputHeight, setInputHeight] = useState(40);
   const { colors: activeThemeColors } = useTheme();
@@ -58,7 +61,7 @@ export const ChatInputBar = ({
       locations={[0, 0.7, 1]}
       className="pt-24 px-4 -mt-24"
       pointerEvents="box-none"
-      style={{ paddingBottom: bottomInset }}
+      style={{ paddingBottom: bottomInset + insets.bottom }}
     >
       <View className="flex-col gap-2.5">
         <ActionChipRow chips={actionChips} onChipPress={onChipPress ?? (() => {})} />

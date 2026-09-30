@@ -19,8 +19,12 @@ import { AppBackground } from '../components/layout/AppBackground';
 import { AnimatedSplashScreen } from '../components/splash/AnimatedSplashScreen';
 import { sendWelcomeNotification } from '../services/notificationService';
 
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Image as ExpoImage } from 'expo-image';
+
 try {
   cssInterop(LinearGradient, { className: 'style' });
+  cssInterop(ExpoImage, { className: 'style' });
 } catch {}
 
 function AppTabBar({ state, navigation }: any) {
@@ -124,32 +128,34 @@ export default function TabLayout() {
   }, [loaded, fontError]);
 
   return (
-    <ThemeProvider>
-      <AppBackground />
-      <FloatingAIAction />
-      <Tabs 
-        screenOptions={{
-            headerShown: false,
-            sceneStyle: { backgroundColor: 'transparent' },
-          }}
-        tabBar={(props) => <AppTabBar {...props} />}
-      >
-        <Tabs.Screen name="today" />
-        <Tabs.Screen name="archive" />
-        <Tabs.Screen name="exhibits" />
-        <Tabs.Screen name="wiki" />
-        <Tabs.Screen name="saved" />
-        <Tabs.Screen name="index" options={{ href: null }} />
-        <Tabs.Screen name="profile" options={{ href: null }} />
-        <Tabs.Screen name="board" options={{ href: null }} />
-      </Tabs>
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AppBackground />
+        <FloatingAIAction />
+        <Tabs 
+          screenOptions={{
+              headerShown: false,
+              sceneStyle: { backgroundColor: 'transparent' },
+            }}
+          tabBar={(props) => <AppTabBar {...props} />}
+        >
+          <Tabs.Screen name="today" />
+          <Tabs.Screen name="archive" />
+          <Tabs.Screen name="exhibits" />
+          <Tabs.Screen name="wiki" />
+          <Tabs.Screen name="saved" />
+          <Tabs.Screen name="index" options={{ href: null }} />
+          <Tabs.Screen name="profile" options={{ href: null }} />
+          <Tabs.Screen name="board" options={{ href: null }} />
+        </Tabs>
 
-      {showSplash && (
-        <AnimatedSplashScreen
-          isReady={isAppReady}
-          onFinish={handleFinishSplash}
-        />
-      )}
-    </ThemeProvider>
+        {showSplash && (
+          <AnimatedSplashScreen
+            isReady={isAppReady}
+            onFinish={handleFinishSplash}
+          />
+        )}
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }

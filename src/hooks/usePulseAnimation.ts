@@ -1,6 +1,12 @@
 import { useEffect } from 'react';
-import { Easing } from 'react-native';
-import { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 /**
  * Reusable pulse/breathe animation hook.

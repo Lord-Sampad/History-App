@@ -8,9 +8,12 @@ import { useUIStore } from '../../store/useUIStore';
 import { useChatStore } from '../../store/useChatStore';
 import { useTheme } from '../../context/ThemeContext';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 export const FloatingAIAction = () => {
   const { colors } = useTheme();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const selectedTextForAI = useUIStore((state) => state.selectedTextForAI);
   const setSelectedTextForAI = useUIStore((state) => state.setSelectedTextForAI);
   const startNewSession = useChatStore((state) => state.startNewSession);
@@ -32,8 +35,8 @@ export const FloatingAIAction = () => {
     <Animated.View 
       entering={FadeInDown.springify().damping(20).stiffness(200)}
       exiting={FadeOutDown.duration(200)}
-      className="absolute bottom-24 left-4 right-4 bg-surface-container-high rounded-2xl border border-primary/30 p-4 shadow-xl z-50 flex-row items-center justify-between"
-      style={{ elevation: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.3, shadowRadius: 20 }}
+      className="absolute left-4 right-4 bg-surface-container-high rounded-2xl border border-primary/30 p-4 shadow-xl z-50 flex-row items-center justify-between"
+      style={{ bottom: 84 + insets.bottom, elevation: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.3, shadowRadius: 20 }}
     >
       <View className="flex-1 mr-3">
         <View className="flex-row items-center gap-2 mb-1">

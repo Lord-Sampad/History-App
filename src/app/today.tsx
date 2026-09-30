@@ -142,7 +142,7 @@ export default function TodayScreen() {
         <ScrollView
           ref={scrollViewRef}
           className="flex-1"
-          contentContainerStyle={{ padding: 20, paddingTop: 24 }}
+          contentContainerStyle={{ padding: 20, paddingTop: 24, paddingBottom: 120 }}
           showsVerticalScrollIndicator={false}
           onScroll={handleScroll}
           scrollEventThrottle={16}

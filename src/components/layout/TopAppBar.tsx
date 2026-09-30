@@ -7,6 +7,8 @@ import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useTheme } from '../../context/ThemeContext';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 interface TopAppBarProps {
   title: string | React.ReactNode;
   /** Replaces the default HistoryIcon. Pass null to hide the left icon. */
@@ -24,6 +26,7 @@ export function TopAppBar({
   hideProfileShortcut = false,
 }: TopAppBarProps) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user, profile, favoriteEmpire, historicalAvatar } = useAuthStore();
   const { colors } = useTheme();
   const showDefaultIcon = leftIcon === undefined;
@@ -33,7 +36,11 @@ export function TopAppBar({
   const hasCustomAvatar = !!avatarUrl && !avatarUrl.startsWith('historical:');
 
   return (
-    <View className={containerClassName || "h-16 flex-row items-center justify-between px-4 bg-appbar-bg border-b border-appbar-border z-40"}>
+    <View
+      style={{ paddingTop: insets.top, backgroundColor: colors.appbarBg }}
+      className="bg-appbar-bg border-b border-appbar-border z-40"
+    >
+      <View className={containerClassName || "h-16 flex-row items-center justify-between px-4"}>
       <View className="flex-row items-center gap-3 flex-1 min-w-0">
         {showDefaultIcon && <HistoryIcon size={22} color={colors.primary} />}
         {leftIcon !== undefined && leftIcon !== null && leftIcon}
@@ -81,6 +88,7 @@ export function TopAppBar({
         )}
       </View>
     </View>
+  </View>
   );
 }
 

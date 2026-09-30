@@ -31,6 +31,18 @@ export const EventCard = React.memo(function EventCard({
   const [isExpanded, setIsExpanded] = useState(false);
   const description = item.extract || item.text;
 
+  const normalizedImageUrl = React.useMemo(() => {
+    if (!item.image) return null;
+    let url = item.image.trim();
+    if (url.startsWith('//')) {
+      return `https:${url}`;
+    }
+    if (url.startsWith('http://')) {
+      return url.replace('http://', 'https://');
+    }
+    return url;
+  }, [item.image]);
+
   const handleSearchVideo = () => {
     if (onSearchVideo) {
       onSearchVideo(item);
@@ -62,15 +74,16 @@ export const EventCard = React.memo(function EventCard({
       </View>
 
       {/* Image */}
-      {item.image ? (
+      {normalizedImageUrl ? (
         <TouchableOpacity
-          onPress={() => onImagePress?.(item.image!, item.title)}
+          onPress={() => onImagePress?.(normalizedImageUrl, item.title)}
           activeOpacity={0.9}
           className="h-48 sm:h-56 w-full relative bg-surface-container-lowest overflow-hidden group"
           accessibilityLabel={`View image for ${item.title || 'event'}`}
         >
           <Image
-            source={{ uri: item.image }}
+            source={{ uri: normalizedImageUrl }}
+            style={{ width: '100%', height: '100%' }}
             className="w-full h-full"
             contentFit="cover"
             transition={250}
