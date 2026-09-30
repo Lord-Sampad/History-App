@@ -123,6 +123,8 @@ export default function TabLayout() {
         <Tabs.Screen name="wiki" />
         <Tabs.Screen name="saved" />
         <Tabs.Screen name="index" options={{ href: null }} />
+        <Tabs.Screen name="profile" options={{ href: null }} />
+        <Tabs.Screen name="board" options={{ href: null }} />
       </Tabs>
 
       {showSplash && (
