@@ -126,15 +126,15 @@ export function getThemeColors(
   const basePalette = THEME_PALETTES[theme] || THEME_PALETTES.dark;
   const colors: ThemeColors = {
     ...basePalette,
-    primary: empire?.primaryColor || basePalette.primary,
+    // Allegiance does not override primary; keep base palette or allow secondary accent
     secondaryContainer: empire?.secondaryColor || basePalette.secondaryContainer,
   };
 
+  // Font color selector changes the primary accent variable (instead of changing all body text)
   if (fontColorId && fontColorId !== 'default') {
     const customFont = FONT_COLOR_OPTIONS.find((f) => f.id === fontColorId);
-    if (customFont && !customFont.color.startsWith('var(')) {
-      colors.onSurface = customFont.color;
-      colors.onSurfaceVariant = customFont.variantColor;
+    if (customFont) {
+      colors.primary = customFont.previewColor || customFont.color;
     }
   }
 

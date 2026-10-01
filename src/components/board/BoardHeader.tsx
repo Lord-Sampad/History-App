@@ -6,6 +6,7 @@ import { useBoardStore } from '../../store/useBoardStore';
 import { typography } from '../../constants/typography';
 import { useTheme } from '../../context/ThemeContext';
 import { IconButton } from '../ui/IconButton';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface BoardHeaderProps {
   onOpenAddModal?: () => void;
@@ -15,6 +16,7 @@ export const BoardHeader = React.memo(function BoardHeader({
   onOpenAddModal,
 }: BoardHeaderProps) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const currentBoard = useBoardStore((s) => s.currentBoard);
   const lockPresentation = useBoardStore((s) => s.lockPresentation);
@@ -63,7 +65,7 @@ export const BoardHeader = React.memo(function BoardHeader({
     return (
       <View
         className="flex-row items-center justify-between px-4 py-3 border-b border-appbar-border z-20"
-        style={{ backgroundColor: colors.background }}
+        style={{ backgroundColor: colors.background, paddingTop: insets.top + 8 }}
       >
         {/* Back Button with Label */}
         <TouchableOpacity
@@ -112,7 +114,7 @@ export const BoardHeader = React.memo(function BoardHeader({
   return (
     <View
       className="flex-row items-center justify-between px-4 py-3 border-b border-appbar-border z-10"
-      style={{ backgroundColor: colors.background }}
+      style={{ backgroundColor: colors.background, paddingTop: insets.top + 8 }}
     >
       {/* Back Button */}
       <IconButton

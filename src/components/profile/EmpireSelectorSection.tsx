@@ -13,6 +13,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { HISTORICAL_EMPIRES, EmpireTheme } from '../../constants/empires';
 import { HISTORICAL_FLAGS, HistoricalFlagOption } from '../../constants/flags';
+import { FONT_COLOR_OPTIONS, FontColorOption } from '../../constants/fontColors';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useTheme } from '../../context/ThemeContext';
 
@@ -72,18 +73,30 @@ function ConcentricCircles({
   );
 }
 
-export function EmpireSelectorSection() {
+interface EmpireSelectorSectionProps {
+  onEditWelcomeText?: () => void;
+}
+
+export function EmpireSelectorSection({ onEditWelcomeText }: EmpireSelectorSectionProps) {
   const {
     favoriteEmpire,
     setEmpire,
     backgroundFlag,
     setBackgroundFlag,
+    fontColorPreference,
+    setFontColorPreference,
+    customWelcomeText,
   } = useAuthStore();
   const { colors } = useTheme();
 
   const [isEmpireDropdownOpen, setIsEmpireDropdownOpen] = useState(false);
+  const [isFontColorDropdownOpen, setIsFontColorDropdownOpen] = useState(false);
   const flagScrollRef = useRef<ScrollView>(null);
   const scrollOffsetRef = useRef(0);
+
+  const currentFontColor =
+    FONT_COLOR_OPTIONS.find((f) => f.id === (fontColorPreference || 'default')) ||
+    FONT_COLOR_OPTIONS[0];
 
   const scrollLeft = () => {
     const newX = Math.max(0, scrollOffsetRef.current - 240);
@@ -141,7 +154,7 @@ export function EmpireSelectorSection() {
       <View className="space-y-2.5">
         <View className="flex-row justify-between items-baseline px-1">
           <View className="flex-row items-center gap-2">
-            <MaterialIcons name="flag" size={18} color={favoriteEmpire.primaryColor} />
+            <MaterialIcons name="flag" size={18} color={colors.primary} />
             <Text className="text-lg text-on-surface" style={typography.serif}>
               Allegiance & Empire Theme
             </Text>
@@ -161,7 +174,7 @@ export function EmpireSelectorSection() {
           activeOpacity={0.8}
           className="flex-row items-center justify-between p-3.5 rounded-xl bg-surface-container border"
           style={{
-            borderColor: isEmpireDropdownOpen ? favoriteEmpire.primaryColor : colors.outline,
+            borderColor: isEmpireDropdownOpen ? colors.primary : colors.outline,
           }}
         >
           <View className="flex-row items-center gap-3 flex-1 pr-2">
@@ -189,11 +202,11 @@ export function EmpireSelectorSection() {
           <View className="flex-row items-center gap-1.5">
             <View
               className="px-2 py-0.5 rounded-full"
-              style={{ backgroundColor: `${favoriteEmpire.primaryColor}20` }}
+              style={{ backgroundColor: `${colors.primary}20` }}
             >
               <Text
                 className="text-[10px] font-medium"
-                style={{ color: favoriteEmpire.primaryColor }}
+                style={{ color: colors.primary }}
               >
                 Selected
               </Text>
@@ -263,7 +276,7 @@ export function EmpireSelectorSection() {
                   {isSelected ? (
                     <View
                       className="w-5 h-5 rounded-full items-center justify-center"
-                      style={{ backgroundColor: empire.primaryColor }}
+                      style={{ backgroundColor: colors.primary }}
                     >
                       <MaterialIcons name="check" size={13} color={colors.onPrimary} />
                     </View>
@@ -278,26 +291,180 @@ export function EmpireSelectorSection() {
           </View>
         )}
 
-        {/* Greeting Preview Banner */}
-        <View
-          className="rounded-xl p-3.5 border flex-row items-start gap-3 mt-1 bg-surface-container"
-          style={{
-            borderColor: `${favoriteEmpire.primaryColor}50`,
-          }}
-        >
-          <MaterialIcons name="auto-awesome" size={18} color={favoriteEmpire.primaryColor} />
-          <View className="flex-1">
-            <Text
-              className="text-[11px] uppercase tracking-wider mb-0.5"
-              style={[{ color: favoriteEmpire.primaryColor }, typography.semiBold]}
-            >
-              Active Temporal Welcome Hook
-            </Text>
-            <Text className="text-xs text-on-surface italic leading-normal">
-              "{favoriteEmpire.greeting}"
+        {/* 1.1 Font Color Dropdown Selector (Directly Below Allegiance Dropdown) */}
+        <View className="space-y-1.5 mt-2">
+          <View className="flex-row justify-between items-baseline px-1">
+            <View className="flex-row items-center gap-1.5">
+              <MaterialIcons name="format-color-text" size={17} color={colors.primary} />
+              <Text className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">
+                Inscribed Font & Accent Color
+              </Text>
+            </View>
+            <Text className="text-xs text-primary font-medium">
+              {currentFontColor.name}
             </Text>
           </View>
+
+          <Text className="text-[11px] text-on-surface-variant px-1 leading-relaxed">
+            Select your script highlight hue. Modifies the primary accent color across titles, borders, and badges without altering reading contrast.
+          </Text>
+
+          {/* Font Color Dropdown Trigger Button */}
+          <TouchableOpacity
+            onPress={() => setIsFontColorDropdownOpen(!isFontColorDropdownOpen)}
+            activeOpacity={0.8}
+            className="flex-row items-center justify-between p-3.5 rounded-xl bg-surface-container border"
+            style={{
+              borderColor: isFontColorDropdownOpen ? colors.primary : colors.outline,
+            }}
+          >
+            <View className="flex-row items-center gap-3 flex-1 pr-2">
+              <View
+                className="w-7 h-7 rounded-full border border-white/20 items-center justify-center shadow-sm"
+                style={{ backgroundColor: currentFontColor.previewColor }}
+              >
+                <MaterialIcons
+                  name="check"
+                  size={14}
+                  color={currentFontColor.id === 'ivory' || currentFontColor.id === 'default' ? '#000000' : '#ffffff'}
+                />
+              </View>
+              <View className="flex-1">
+                <Text
+                  className="text-sm font-semibold text-on-surface"
+                  style={typography.semiBold}
+                  numberOfLines={1}
+                >
+                  {currentFontColor.name}
+                </Text>
+                <Text className="text-[11px] text-on-surface-variant mt-0.5" numberOfLines={1}>
+                  {currentFontColor.description}
+                </Text>
+              </View>
+            </View>
+
+            <View className="flex-row items-center gap-1.5">
+              <View
+                className="px-2 py-0.5 rounded-full"
+                style={{ backgroundColor: `${colors.primary}20` }}
+              >
+                <Text
+                  className="text-[10px] font-medium"
+                  style={{ color: colors.primary }}
+                >
+                  Active
+                </Text>
+              </View>
+              <MaterialIcons
+                name={isFontColorDropdownOpen ? 'keyboard-arrow-up' : 'keyboard-arrow-down'}
+                size={22}
+                color={colors.onSurfaceVariant}
+              />
+            </View>
+          </TouchableOpacity>
+
+          {/* Font Color Dropdown Options Menu */}
+          {isFontColorDropdownOpen && (
+            <View className="rounded-xl bg-surface-container border border-outline overflow-hidden divide-y divide-outline shadow-lg mt-1">
+              {FONT_COLOR_OPTIONS.map((opt: FontColorOption) => {
+                const isSelected = (fontColorPreference || 'default') === opt.id;
+
+                return (
+                  <TouchableOpacity
+                    key={opt.id}
+                    onPress={() => {
+                      setFontColorPreference(opt.id);
+                      setIsFontColorDropdownOpen(false);
+                    }}
+                    activeOpacity={0.7}
+                    className={`flex-row items-center justify-between p-3.5 ${
+                      isSelected ? 'bg-primary/10' : 'bg-surface-container'
+                    }`}
+                  >
+                    <View className="flex-row items-center gap-3 flex-1 pr-2">
+                      <View
+                        className="w-6 h-6 rounded-full border border-white/20 items-center justify-center shadow-sm"
+                        style={{ backgroundColor: opt.previewColor }}
+                      >
+                        {isSelected && (
+                          <MaterialIcons
+                            name="check"
+                            size={12}
+                            color={opt.id === 'ivory' || opt.id === 'default' ? '#000000' : '#ffffff'}
+                          />
+                        )}
+                      </View>
+                      <View className="flex-1">
+                        <Text
+                          className={`text-xs ${
+                            isSelected ? 'text-primary font-bold' : 'text-on-surface font-semibold'
+                          }`}
+                          style={typography.semiBold}
+                          numberOfLines={1}
+                        >
+                          {opt.name}
+                        </Text>
+                        <Text
+                          className="text-[10px] text-on-surface-variant mt-0.5"
+                          numberOfLines={1}
+                        >
+                          {opt.description}
+                        </Text>
+                      </View>
+                    </View>
+
+                    {isSelected ? (
+                      <View
+                        className="w-5 h-5 rounded-full items-center justify-center"
+                        style={{ backgroundColor: colors.primary }}
+                      >
+                        <MaterialIcons name="check" size={13} color={colors.onPrimary} />
+                      </View>
+                    ) : (
+                      <View className="w-4 h-4 rounded-full border border-outline/80" />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
         </View>
+
+        {/* Greeting Preview Banner with Custom Welcome Text */}
+        <TouchableOpacity
+          onPress={onEditWelcomeText}
+          activeOpacity={onEditWelcomeText ? 0.8 : 1}
+          className="rounded-xl p-3.5 border flex-row items-start gap-3 mt-1 bg-surface-container"
+          style={{
+            borderColor: `${colors.primary}50`,
+          }}
+        >
+          <MaterialIcons name="auto-awesome" size={18} color={colors.primary} />
+          <View className="flex-1">
+            <View className="flex-row items-center justify-between">
+              <Text
+                className="text-[11px] uppercase tracking-wider mb-0.5"
+                style={[{ color: colors.primary }, typography.semiBold]}
+              >
+                {customWelcomeText ? 'Custom Welcome Salutation' : 'Active Temporal Welcome Hook'}
+              </Text>
+              {onEditWelcomeText && (
+                <View className="flex-row items-center gap-1">
+                  <MaterialIcons name="edit" size={12} color={colors.primary} />
+                  <Text className="text-[10px] text-primary font-medium">Edit</Text>
+                </View>
+              )}
+            </View>
+            <Text className="text-xs text-on-surface italic leading-normal">
+              "{customWelcomeText || favoriteEmpire.greeting}"
+            </Text>
+            {customWelcomeText && (
+              <Text className="text-[10px] text-on-surface-variant mt-0.5">
+                (Imperial Default: "{favoriteEmpire.greeting}")
+              </Text>
+            )}
+          </View>
+        </TouchableOpacity>
       </View>
 
       {/* 2. Flag Icons Carousel (App Background Selector) */}

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { typography } from '../../constants/typography';
 import { useTheme } from '../../context/ThemeContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface ArticleBottomBarProps {
   onBookmarkToggle?: (saved: boolean) => void;
@@ -15,6 +16,7 @@ export function ArticleBottomBar({
   isInitiallyBookmarked = false,
 }: ArticleBottomBarProps) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const [bookmarked, setBookmarked] = useState(isInitiallyBookmarked);
 
@@ -30,9 +32,10 @@ export function ArticleBottomBar({
 
   return (
     <View
-      className="absolute bottom-0 left-0 right-0 z-40 border-t border-outline/30 px-4 py-3"
+      className="absolute bottom-0 left-0 right-0 z-40 border-t border-outline/30 px-4 pt-3"
       style={{
         backgroundColor: colors.background,
+        paddingBottom: Math.max(insets.bottom, 12),
         elevation: 12,
       }}
     >

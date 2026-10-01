@@ -4,10 +4,13 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { typography } from '../../constants/typography';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useTheme } from '../../context/ThemeContext';
+import { reloadApp } from '../../utils/appReload';
 
 export function SavePreferencesSection() {
   const {
     favoriteEmpire,
+    eraPreference,
+    savedPreferencesSnapshot,
     savePreferencesToSupabase,
     revertPreferences,
     hasUnsavedPreferences,
@@ -23,15 +26,29 @@ export function SavePreferencesSection() {
 
   const handleSave = async () => {
     setFeedbackMessage(null);
+    const prevEra = savedPreferencesSnapshot?.eraPreference;
+    const currentEra = eraPreference;
+    const eraChanged = prevEra !== undefined && prevEra !== currentEra;
+
     const result = await savePreferencesToSupabase();
     if (result.success) {
-      setFeedbackMessage({
-        text: isGuest
-          ? 'Preferences saved locally to passport! Sign in with Google to sync across all devices.'
-          : 'All customization preferences successfully synced!',
-        type: 'success',
-      });
-      setTimeout(() => setFeedbackMessage(null), 5000);
+      if (eraChanged) {
+        setFeedbackMessage({
+          text: 'Font style & script updated! Reloading app...',
+          type: 'success',
+        });
+        setTimeout(() => {
+          reloadApp();
+        }, 500);
+      } else {
+        setFeedbackMessage({
+          text: isGuest
+            ? 'Preferences saved locally! Sign in with Google to sync across all devices.'
+            : 'All customization preferences successfully synced!',
+          type: 'success',
+        });
+        setTimeout(() => setFeedbackMessage(null), 5000);
+      }
     } else {
       setFeedbackMessage({
         text: result.error || 'Failed to save preferences to cloud.',
@@ -55,7 +72,7 @@ export function SavePreferencesSection() {
       {/* Header with Status Indicator */}
       <View className="flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
-          <MaterialIcons name="cloud-sync" size={20} color={favoriteEmpire.primaryColor} />
+          <MaterialIcons name="cloud-sync" size={20} color={colors.primary} />
           <Text className="text-sm font-semibold text-on-surface" style={typography.semiBold}>
             Temporal Sync & Persistence
           </Text>
@@ -64,29 +81,29 @@ export function SavePreferencesSection() {
         <View
           className="px-2.5 py-0.5 rounded-full border flex-row items-center gap-1.5"
           style={{
-            borderColor: hasChanges ? favoriteEmpire.primaryColor : colors.outline,
-            backgroundColor: hasChanges ? 'rgba(252, 207, 124, 0.12)' : colors.surfaceContainer,
+            borderColor: hasChanges ? colors.primary : colors.outline,
+            backgroundColor: hasChanges ? `${colors.primary}18` : colors.surfaceContainer,
           }}
         >
           <View
             className="w-2 h-2 rounded-full"
             style={{
-              backgroundColor: hasChanges ? favoriteEmpire.primaryColor : '#10b981',
+              backgroundColor: hasChanges ? colors.primary : '#10b981',
             }}
           />
           <Text
             className="text-[10px] font-medium"
             style={{
-              color: hasChanges ? favoriteEmpire.primaryColor : colors.onSurfaceVariant,
+              color: hasChanges ? colors.primary : colors.onSurfaceVariant,
             }}
           >
-            {hasChanges ? 'Unsaved Changes' : 'Synced'}
+            {hasChanges ? 'Unsaved Changes' : 'Saved'}
           </Text>
         </View>
       </View>
 
       <Text className="text-xs text-on-surface-variant leading-relaxed">
-        Save your active empire allegiance, background vignette, reading depth, and era choices to your cloud database so they synchronize across all your connected devices.
+        Save your active empire allegiance, background vignette, font style, and reading choices so they persist locally and sync across devices.
       </Text>
 
       {/* Action Buttons: Save & Revert */}
@@ -95,8 +112,10 @@ export function SavePreferencesSection() {
         <TouchableOpacity
           onPress={handleRevert}
           activeOpacity={0.7}
-          disabled={isSavingPreferences}
-          className="flex-1 py-3 px-3 rounded-xl border border-outline bg-surface-container flex-row items-center justify-center gap-2"
+          disabled={isSavingPreferences || !hasChanges}
+          className={`flex-1 py-3 px-3 rounded-xl border border-outline flex-row items-center justify-center gap-2 ${
+            hasChanges ? 'bg-surface-container' : 'opacity-40 bg-surface-container-lowest'
+          }`}
         >
           <MaterialIcons name="undo" size={18} color={colors.onSurfaceVariant} />
           <Text className="text-xs text-on-surface font-semibold" style={typography.medium}>
@@ -111,19 +130,26 @@ export function SavePreferencesSection() {
           disabled={isSavingPreferences}
           className="flex-1 py-3 px-3 rounded-xl flex-row items-center justify-center gap-2 shadow-sm"
           style={{
-            backgroundColor: favoriteEmpire.primaryColor,
+            backgroundColor: hasChanges ? colors.primary : `${colors.primary}18`,
+            borderColor: hasChanges ? 'transparent' : `${colors.primary}50`,
+            borderWidth: hasChanges ? 0 : 1,
           }}
         >
           {isSavingPreferences ? (
-            <ActivityIndicator size="small" color={colors.onPrimary} />
+            <ActivityIndicator size="small" color={hasChanges ? colors.onPrimary : colors.primary} />
+          ) : hasChanges ? (
+            <MaterialIcons name="save" size={18} color={colors.onPrimary} />
           ) : (
-            <MaterialIcons name="cloud-done" size={18} color={colors.onPrimary} />
+            <MaterialIcons name="check-circle" size={18} color={colors.primary} />
           )}
           <Text
-            className="text-xs font-bold text-on-primary"
-            style={typography.semiBold}
+            className="text-xs font-bold"
+            style={[
+              typography.semiBold,
+              { color: hasChanges ? colors.onPrimary : colors.primary },
+            ]}
           >
-            {isSavingPreferences ? 'Saving...' : 'Saved'}
+            {isSavingPreferences ? 'Saving...' : hasChanges ? 'Save' : 'Saved'}
           </Text>
         </TouchableOpacity>
       </View>

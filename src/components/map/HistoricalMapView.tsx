@@ -34,21 +34,10 @@ interface HistoricalMapViewProps {
 // Injected JavaScript that runs before and after mount to optimize WebGL/GPU performance and intercept screenshots
 const INJECTED_PERF_AND_INTERCEPT_SCRIPT = `
 (function() {
-  // 1. Clamp window.devicePixelRatio to a maximum of 1.75 to prevent 3x/4x retina WebGL canvas buffer overdraw
-  try {
-    var rawDPR = window.devicePixelRatio || 1;
-    var clampedDPR = Math.min(rawDPR, 1.75);
-    Object.defineProperty(window, 'devicePixelRatio', {
-      get: function() {
-        return clampedDPR;
-      },
-      configurable: true,
-    });
-  } catch (e) {
-    console.warn('[Historica Perf] devicePixelRatio clamp error', e);
-  }
+  if (window.__historicaInjected) return true;
+  window.__historicaInjected = true;
 
-  // 2. Disable heavy CSS backdrop-filters and blur across embedded page to free GPU memory for GIS vector decoding
+  // 1. Disable heavy CSS backdrop-filters and blur across embedded page to free GPU memory for GIS vector decoding
   try {
     var style = document.createElement('style');
     style.id = '__historica_gpu_optimizations';
@@ -76,9 +65,7 @@ const INJECTED_PERF_AND_INTERCEPT_SCRIPT = `
     console.warn('[Historica Perf] CSS optimization error', e);
   }
 
-  // 3. Screenshot Interception
-  if (window.__historicaInterceptInjected) return true;
-  window.__historicaInterceptInjected = true;
+  // 2. Screenshot Interception
 
   function notifyHost(dataUrl) {
     if (!dataUrl) return;
@@ -523,13 +510,21 @@ export const HistoricalMapView = forwardRef<
             setLoading(false);
             setHasError(true);
           }}
-          // --- 1. Native Hardware Acceleration & GPU Layering ---
-          // Enable native hardware acceleration (modern react-native-webview utilizes androidLayerType="hardware")
+          // Prevent fatal OS termination if Chromium WebGL GPU process crashes
+          onRenderProcessGone={(syntheticEvent) => {
+            const { nativeEvent } = syntheticEvent;
+            console.warn('[HistoricalMapView] Render process gone:', nativeEvent?.didCrash);
+            setLoading(false);
+            setHasError(true);
+          }}
+          // --- 1. Native Hardware Acceleration & Stable GPU Layering ---
+          // Keep hardware acceleration enabled for WebGL rendering
           {...({ androidHardwareAccelerationDisabled: false } as any)}
-          // Backs the WebView view with a native hardware layer for smooth WebGL rendering
-          androidLayerType="hardware"
-          // Offloads layer composition into a GPU hardware texture to prevent layer-loading lag
-          renderToHardwareTextureAndroid={true}
+          // Use androidLayerType="none" to prevent SIGSEGV / OpenGL context collision on Android
+          androidLayerType="none"
+          // Keep window popups inside the single webview
+          setSupportMultipleWindows={false}
+          mixedContentMode="compatibility"
           // --- 2. Persistent Caching & Storage Optimization ---
           // Enables persistent disk caching for vector tiles, GeoJSON, and fonts
           cacheEnabled={true}

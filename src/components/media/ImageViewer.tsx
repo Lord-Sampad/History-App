@@ -18,6 +18,7 @@ import {
   downloadImageToGallery,
 } from '../../services/imageDownloadService';
 import { useTheme } from '../../context/ThemeContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface ImageViewerProps {
   url: string | null;
@@ -61,6 +62,7 @@ export function ImageViewer({
   showDownload = false,
 }: ImageViewerProps) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [loading, setLoading] = useState(true);
   const [useFallback, setUseFallback] = useState(false);
@@ -141,7 +143,10 @@ export function ImageViewer({
 
         {/* Optional Title Banner (Top Left) */}
         {title ? (
-          <View className="absolute top-12 left-6 right-20 z-40 bg-black/75 px-4 py-2 rounded-2xl border border-white/20 backdrop-blur-md">
+          <View
+            className="absolute left-6 right-20 z-40 bg-black/75 px-4 py-2 rounded-2xl border border-white/20 backdrop-blur-md"
+            style={{ top: Math.max(insets.top + 12, 48) }}
+          >
             <Text
               className="text-[10px] uppercase tracking-widest text-primary font-bold"
               style={typography.semiBold}
@@ -161,7 +166,8 @@ export function ImageViewer({
         {/* Dismiss Button (Top Right) */}
         <TouchableOpacity
           onPress={onClose}
-          className="absolute top-12 right-6 bg-black p-3 rounded-full border-2 border-white/80 z-50 shadow-[0px_4px_12px_rgba(0,0,0,0.8)] elevation-10 active:opacity-70"
+          className="absolute right-6 bg-black p-3 rounded-full border-2 border-white/80 z-50 shadow-[0px_4px_12px_rgba(0,0,0,0.8)] elevation-10 active:opacity-70"
+          style={{ top: Math.max(insets.top + 12, 48) }}
           accessibilityLabel="Close image viewer"
         >
           <MaterialIcons name="close" size={24} color="white" />
@@ -198,7 +204,10 @@ export function ImageViewer({
 
         {/* Optional Download to Gallery Button or Status Pill (Bottom Center) */}
         {showDownload && (
-          <View className="absolute bottom-8 left-0 right-0 items-center justify-center z-50 pointer-events-box-none">
+          <View
+            className="absolute left-0 right-0 items-center justify-center z-50 pointer-events-box-none"
+            style={{ bottom: Math.max(insets.bottom + 20, 32) }}
+          >
             {isDownloaded ? (
               <View className="flex-row items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-950/90 border border-emerald-500/70 shadow-2xl backdrop-blur-md">
                 <MaterialIcons name="check-circle" size={18} color="#10b981" />

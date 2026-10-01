@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView } from 'react-native';
 import { useAuthStore } from '../../store/useAuthStore';
+import { useTheme } from '../../context/ThemeContext';
 import { AchievementsBadgeRow } from './AchievementsBadgeRow';
 import { AuthActionCard } from './AuthActionCard';
 import { CustomizationSettingsSection } from './CustomizationSettingsSection';
@@ -11,8 +12,8 @@ import { ProfileHeroCard } from './ProfileHeroCard';
 import { SavePreferencesSection } from './SavePreferencesSection';
 
 export function ProfileDashboard() {
-  const { initAuth, refreshMetrics, favoriteEmpire, backgroundFlag } = useAuthStore();
-  const hasFlag = backgroundFlag && backgroundFlag !== 'none';
+  const { initAuth, refreshMetrics, favoriteEmpire } = useAuthStore();
+  const { colors } = useTheme();
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [avatarModalVisible, setAvatarModalVisible] = useState(false);
   const [editProfileModalVisible, setEditProfileModalVisible] = useState(false);
@@ -40,32 +41,34 @@ export function ProfileDashboard() {
         <RefreshControl
           refreshing={isRefreshing}
           onRefresh={onRefresh}
-          tintColor={favoriteEmpire.primaryColor}
-          colors={[favoriteEmpire.primaryColor]}
+          tintColor={colors.primary}
+          colors={[colors.primary]}
         />
       }
       showsVerticalScrollIndicator={false}
     >
-      {/* 1. Profile Hero & Identity Card */}
+      {/* 1. Profile Hero & Identity Card (With Custom Welcome Salutation) */}
       <ProfileHeroCard
         onEditAvatar={() => setAvatarModalVisible(true)}
         onEditProfile={() => setEditProfileModalVisible(true)}
       />
 
-      {/* 2. Supabase Auth & Cloud Sync Card */}
-      <AuthActionCard />
+      {/* 2. Temporal Sync & Live Save/Revert Bar (Immediately accessible) */}
+      <SavePreferencesSection />
 
-      {/* 3. Achievements & Personality Codices Row */}
-      <AchievementsBadgeRow />
+      {/* 3. Allegiance, Font Color Accent Dropdown & Background Flag */}
+      <EmpireSelectorSection
+        onEditWelcomeText={() => setEditProfileModalVisible(true)}
+      />
 
-      {/* 4. Allegiance & Empire Theme Selector */}
-      <EmpireSelectorSection />
-
-      {/* 6. Reading Customization & Codex Settings */}
+      {/* 4. Reading Customization, Theme Atmosphere & Font Style (Era Typeface) */}
       <CustomizationSettingsSection />
 
-      {/* 7. Temporal Sync & Save/Revert Section */}
-      <SavePreferencesSection />
+      {/* 5. Achievements & Personality Codices Row */}
+      <AchievementsBadgeRow />
+
+      {/* 6. Cloud Passport & Account Sync Status */}
+      <AuthActionCard />
 
       {/* Modals */}
       <HistoricalAvatarModal

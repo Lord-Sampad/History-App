@@ -16,12 +16,14 @@ import { EventItem, getOnThisDay, OnThisDayData } from '../services/wikipedia';
 import { deduplicate } from '../utils/deduplicate';
 import { CustomEventsHeaderSection } from '../components/events/CustomEventsHeaderSection';
 import { useTheme } from '../context/ThemeContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 export default function TodayScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const [data, setData] = useState<OnThisDayData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -337,7 +339,8 @@ export default function TodayScreen() {
       {/* Scroll to Top FAB */}
       {showScrollTop && (
         <TouchableOpacity
-          className="absolute right-5 bottom-[90px] w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10"
+          className="absolute right-5 w-12 h-12 rounded-full bg-primary justify-center items-center shadow-[0px_4px_8px_rgba(0,0,0,0.4)] elevation-6 z-10"
+          style={{ bottom: 84 + insets.bottom }}
           onPress={scrollToTop}
         >
           <MaterialIcons name="arrow-upward" size={24} color={colors.onPrimary} />

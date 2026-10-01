@@ -1,5 +1,10 @@
 import { Tabs, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import * as WebBrowser from 'expo-web-browser';
+
+// Enable WebBrowser OAuth redirect completion across app
+WebBrowser.maybeCompleteAuthSession();
+
 import { useFonts, PlayfairDisplay_600SemiBold, PlayfairDisplay_500Medium } from '@expo-google-fonts/playfair-display';
 import { PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold } from '@expo-google-fonts/plus-jakarta-sans';
 import { Cinzel_400Regular, Cinzel_600SemiBold, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
@@ -17,6 +22,7 @@ import { useAuthStore } from '../store/useAuthStore';
 import { ThemeProvider } from '../context/ThemeContext';
 import { AppBackground } from '../components/layout/AppBackground';
 import { AnimatedSplashScreen } from '../components/splash/AnimatedSplashScreen';
+import { InitialAuthModal } from '../components/auth/InitialAuthModal';
 import { sendWelcomeNotification } from '../services/notificationService';
 
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -63,6 +69,9 @@ function AppTabBar({ state, navigation }: any) {
 
 export default function TabLayout() {
   const router = useRouter();
+  const hasCompletedInitialAuth = useAuthStore((s) => s.hasCompletedInitialAuth);
+  const user = useAuthStore((s) => s.user);
+  const appReloadKey = useAuthStore((s) => s.appReloadKey);
 
   const [loaded, fontError] = useFonts({
     PlayfairDisplay_600SemiBold,
@@ -94,7 +103,9 @@ export default function TabLayout() {
         profile?.display_name && profile.display_name !== 'Guest Historian'
           ? profile.display_name
           : (user?.user_metadata?.full_name || 'Sampad');
-      const greeting = empire === 'british' ? 'Mein Lord' : (empire === 'roman' ? 'Dominus' : 'Esteemed Historian');
+      const greeting =
+        state.customWelcomeText ||
+        (empire === 'british' ? 'Mein Lord' : (empire === 'roman' ? 'Dominus' : 'Esteemed Historian'));
       sendWelcomeNotification(greeting, userName);
     } catch (e) {
       console.warn('Error in welcome notification:', e);
@@ -127,9 +138,11 @@ export default function TabLayout() {
     }
   }, [loaded, fontError]);
 
+  const showInitialAuth = !showSplash && !hasCompletedInitialAuth && !user;
+
   return (
-    <SafeAreaProvider>
-      <ThemeProvider>
+    <SafeAreaProvider key={`safe-area-${appReloadKey}`}>
+      <ThemeProvider key={`theme-${appReloadKey}`}>
         <AppBackground />
         <FloatingAIAction />
         <Tabs 
@@ -148,6 +161,9 @@ export default function TabLayout() {
           <Tabs.Screen name="profile" options={{ href: null }} />
           <Tabs.Screen name="board" options={{ href: null }} />
         </Tabs>
+
+        {/* First-launch non-cancellable Authentication Pop-Up */}
+        <InitialAuthModal visible={showInitialAuth} />
 
         {showSplash && (
           <AnimatedSplashScreen

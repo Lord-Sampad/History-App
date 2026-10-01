@@ -8,6 +8,7 @@ import { VaultMediaItem } from '../../types/vault';
 import { VaultMediaCard } from './VaultMediaCard';
 import { EditMediaModal } from './EditMediaModal';
 import { useTheme } from '../../context/ThemeContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface VaultDetailViewProps {
   vaultId: string;
@@ -25,6 +26,7 @@ export const VaultDetailView = React.memo(function VaultDetailView({
   onEditCover,
 }: VaultDetailViewProps) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const vaults = useVaultStore((s) => s.vaults);
   const mediaStore = useVaultStore((s) => s.media);
   const removeMediaFromVault = useVaultStore((s) => s.removeMediaFromVault);
@@ -70,50 +72,55 @@ export const VaultDetailView = React.memo(function VaultDetailView({
   return (
     <View className="flex-1 bg-transparent">
       {/* Top Navigation Bar */}
-      <View className="flex-row items-center justify-between px-4 py-3 border-b border-outline/30 z-20">
-        <TouchableOpacity
-          onPress={onBack}
-          activeOpacity={0.7}
-          className="flex-row items-center gap-1.5 py-1 px-2.5 rounded-lg bg-surface-container border border-outline/40"
-        >
-          <MaterialIcons name="arrow-back" size={18} color={colors.primary} />
-          <Text className="text-xs font-semibold text-primary">All Vaults</Text>
-        </TouchableOpacity>
-
-        <View className="items-center max-w-[160px]">
-          <Text
-            className="text-[10px] uppercase tracking-widest text-primary font-semibold truncate"
-            style={typography.semiBold}
-          >
-            Vault Collection
-          </Text>
-          <Text
-            className="text-sm font-bold text-on-surface truncate"
-            style={typography.serif}
-            numberOfLines={1}
-          >
-            {vault.name}
-          </Text>
-        </View>
-
-        <View className="flex-row items-center gap-2">
+      <View
+        style={{ paddingTop: insets.top, backgroundColor: colors.background }}
+        className="border-b border-outline/30 z-20"
+      >
+        <View className="flex-row items-center justify-between px-4 py-3">
           <TouchableOpacity
-            onPress={handleDeleteVault}
+            onPress={onBack}
             activeOpacity={0.7}
-            className="w-8 h-8 rounded-lg bg-surface-container border border-outline/40 items-center justify-center active:opacity-60"
-            accessibilityLabel="Delete this vault"
+            className="flex-row items-center gap-1.5 py-1 px-2.5 rounded-lg bg-surface-container border border-outline/40"
           >
-            <MaterialIcons name="delete-outline" size={17} color={colors.primary} />
+            <MaterialIcons name="arrow-back" size={18} color={colors.primary} />
+            <Text className="text-xs font-semibold text-primary">All Vaults</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={() => onOpenImport(vault.id)}
-            activeOpacity={0.8}
-            className="flex-row items-center gap-1 px-3 py-1.5 rounded-lg bg-primary shadow-sm"
-          >
-            <MaterialIcons name="add" size={16} color={colors.onPrimary} />
-            <Text className="text-xs font-bold text-on-primary">Add</Text>
-          </TouchableOpacity>
+          <View className="items-center max-w-[160px]">
+            <Text
+              className="text-[10px] uppercase tracking-widest text-primary font-semibold truncate"
+              style={typography.semiBold}
+            >
+              Vault Collection
+            </Text>
+            <Text
+              className="text-sm font-bold text-on-surface truncate"
+              style={typography.serif}
+              numberOfLines={1}
+            >
+              {vault.name}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity
+              onPress={handleDeleteVault}
+              activeOpacity={0.7}
+              className="w-8 h-8 rounded-lg bg-surface-container border border-outline/40 items-center justify-center active:opacity-60"
+              accessibilityLabel="Delete this vault"
+            >
+              <MaterialIcons name="delete-outline" size={17} color={colors.primary} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => onOpenImport(vault.id)}
+              activeOpacity={0.8}
+              className="flex-row items-center gap-1 px-3 py-1.5 rounded-lg bg-primary shadow-sm"
+            >
+              <MaterialIcons name="add" size={16} color={colors.onPrimary} />
+              <Text className="text-xs font-bold text-on-primary">Add</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 

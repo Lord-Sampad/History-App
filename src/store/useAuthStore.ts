@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Linking from 'expo-linking';
 import {
   supabase,
   signInWithGoogleOAuth,
@@ -10,6 +11,7 @@ import {
   fetchUserPreferences,
   upsertUserPreferences,
   signOutUser,
+  handleAuthRedirectUrl,
   UserProfile,
   UserPreferences,
 } from '../services/supabase';
@@ -44,6 +46,7 @@ export interface PreferencesSnapshot {
   dailyBriefingEnabled: boolean;
   soundscapeEnabled: boolean;
   hapticsEnabled: boolean;
+  customWelcomeText?: string | null;
 }
 
 interface AuthState {
@@ -60,6 +63,8 @@ interface AuthState {
   dailyBriefingEnabled: boolean;
   soundscapeEnabled: boolean;
   hapticsEnabled: boolean;
+  customWelcomeText: string | null;
+  appReloadKey: number;
   streakDays: number;
   metrics: UserMetrics;
   historicalRank: HistoricalRank;
@@ -68,10 +73,12 @@ interface AuthState {
 
   savedPreferencesSnapshot: PreferencesSnapshot | null;
   isSavingPreferences: boolean;
+  hasCompletedInitialAuth: boolean;
 
   initAuth: () => Promise<void>;
   signInWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   signInAsGuest: () => void;
+  completeInitialAuth: () => void;
   signOut: () => Promise<void>;
   updateProfileData: (updates: Partial<UserProfile>) => Promise<boolean>;
   setEmpire: (empireId: string) => void;
@@ -84,6 +91,8 @@ interface AuthState {
   setDailyBriefingEnabled: (enabled: boolean) => void;
   setSoundscapeEnabled: (enabled: boolean) => void;
   setHapticsEnabled: (enabled: boolean) => void;
+  setCustomWelcomeText: (text: string | null) => void;
+  triggerAppReload: () => void;
   savePreferencesToSupabase: () => Promise<{ success: boolean; error?: string }>;
   revertPreferences: () => Promise<void>;
   hasUnsavedPreferences: () => boolean;
@@ -146,6 +155,7 @@ async function persistPreferencesToStorage(state: AuthState) {
         dailyBriefingEnabled: state.dailyBriefingEnabled,
         soundscapeEnabled: state.soundscapeEnabled,
         hapticsEnabled: state.hapticsEnabled,
+        customWelcomeText: state.customWelcomeText,
         streakDays: state.streakDays,
         metrics: state.metrics,
       },
@@ -259,6 +269,7 @@ async function syncUserData(userId: string, set: any, get: any) {
       dailyBriefingEnabled: get().dailyBriefingEnabled,
       soundscapeEnabled: get().soundscapeEnabled,
       hapticsEnabled: get().hapticsEnabled,
+      customWelcomeText: get().customWelcomeText || null,
     };
     set({ savedPreferencesSnapshot: initialSnapshot });
 
@@ -285,6 +296,8 @@ export const useAuthStore = create<AuthState>()(
       dailyBriefingEnabled: true,
       soundscapeEnabled: false,
       hapticsEnabled: true,
+      customWelcomeText: null,
+      appReloadKey: 0,
       streakDays: 14,
       metrics: {
         savedArticles: 28,
@@ -296,6 +309,10 @@ export const useAuthStore = create<AuthState>()(
       errorNotice: null,
       savedPreferencesSnapshot: null,
       isSavingPreferences: false,
+      hasCompletedInitialAuth: false,
+      completeInitialAuth: () => set({ hasCompletedInitialAuth: true }),
+      setCustomWelcomeText: (text: string | null) => set({ customWelcomeText: text }),
+      triggerAppReload: () => set((state) => ({ appReloadKey: state.appReloadKey + 1 })),
 
       initAuth: async () => {
         try {
@@ -317,6 +334,36 @@ export const useAuthStore = create<AuthState>()(
             }
           }
 
+          // Check initial deep link URL on app cold start (Android intent / deep link)
+          try {
+            const initialUrl = await Linking.getInitialURL();
+            if (initialUrl && initialUrl.includes('auth/callback')) {
+              const sessionData = await handleAuthRedirectUrl(initialUrl);
+              if (sessionData?.session?.user) {
+                set({ session: sessionData.session, user: sessionData.session.user });
+                await syncUserData(sessionData.session.user.id, set, get);
+              }
+            }
+          } catch (e) {
+            console.warn('[useAuthStore] Initial deep link auth warning:', e);
+          }
+
+          // Register dynamic deep link listener for OAuth redirects
+          Linking.addEventListener('url', async ({ url }) => {
+            if (url && url.includes('auth/callback')) {
+              try {
+                const sessionData = await handleAuthRedirectUrl(url);
+                if (sessionData?.session?.user) {
+                  set({ session: sessionData.session, user: sessionData.session.user });
+                  await syncUserData(sessionData.session.user.id, set, get);
+                  await get().refreshMetrics();
+                }
+              } catch (e) {
+                console.warn('[useAuthStore] Dynamic deep link auth warning:', e);
+              }
+            }
+          });
+
           const { data } = await supabase.auth.getSession();
           if (data.session?.user) {
             set({ session: data.session, user: data.session.user });
@@ -335,6 +382,23 @@ export const useAuthStore = create<AuthState>()(
           });
 
           await get().refreshMetrics();
+
+          if (!get().savedPreferencesSnapshot) {
+            const initialSnapshot: PreferencesSnapshot = {
+              favoriteEmpireId: get().favoriteEmpire.id,
+              backgroundFlag: get().backgroundFlag,
+              themePreference: get().themePreference,
+              eraPreference: get().eraPreference,
+              fontColorPreference: get().fontColorPreference,
+              historicalAvatarId: get().historicalAvatar.id,
+              readingPace: get().readingPace,
+              dailyBriefingEnabled: get().dailyBriefingEnabled,
+              soundscapeEnabled: get().soundscapeEnabled,
+              hapticsEnabled: get().hapticsEnabled,
+              customWelcomeText: get().customWelcomeText || null,
+            };
+            set({ savedPreferencesSnapshot: initialSnapshot });
+          }
         } catch (err: any) {
           console.warn('[useAuthStore] initAuth warning:', err);
         } finally {
@@ -352,7 +416,7 @@ export const useAuthStore = create<AuthState>()(
           }
 
           if (data && 'session' in data && data.session) {
-            set({ session: data.session, user: data.session.user });
+            set({ session: data.session, user: data.session.user, hasCompletedInitialAuth: true });
             await syncUserData(data.session.user.id, set, get);
             await get().refreshMetrics();
             return { success: true };
@@ -360,6 +424,7 @@ export const useAuthStore = create<AuthState>()(
 
           // On Web, signInWithOAuth returns { url, provider } and initiates browser redirection
           if (data && 'url' in data) {
+            set({ hasCompletedInitialAuth: true });
             return { success: true };
           }
           return { success: false, error: 'Session was not created' };
@@ -389,19 +454,36 @@ export const useAuthStore = create<AuthState>()(
           favorite_empire: 'The Roman Empire',
           theme_preference: 'dark',
         };
+        const defaultEmpire = HISTORICAL_EMPIRES[0];
+        const defaultAvatar = HISTORICAL_AVATARS[0];
         set({
           user: guestUser,
           profile: guestProfile,
-          favoriteEmpire: HISTORICAL_EMPIRES[0],
+          hasCompletedInitialAuth: true,
+          favoriteEmpire: defaultEmpire,
           themePreference: 'dark',
           eraPreference: 'antiquity',
           fontColorPreference: 'default',
           backgroundFlag: 'none',
-          historicalAvatar: HISTORICAL_AVATARS[0],
+          historicalAvatar: defaultAvatar,
           readingPace: 'scholarly',
           dailyBriefingEnabled: true,
           soundscapeEnabled: false,
           hapticsEnabled: true,
+          customWelcomeText: null,
+          savedPreferencesSnapshot: {
+            favoriteEmpireId: defaultEmpire.id,
+            backgroundFlag: 'none',
+            themePreference: 'dark',
+            eraPreference: 'antiquity',
+            fontColorPreference: 'default',
+            historicalAvatarId: defaultAvatar.id,
+            readingPace: 'scholarly',
+            dailyBriefingEnabled: true,
+            soundscapeEnabled: false,
+            hapticsEnabled: true,
+            customWelcomeText: null,
+          },
         });
         get().refreshMetrics();
       },
@@ -532,6 +614,7 @@ export const useAuthStore = create<AuthState>()(
             dailyBriefingEnabled,
             soundscapeEnabled,
             hapticsEnabled,
+            customWelcomeText: get().customWelcomeText || null,
           };
 
           set({ savedPreferencesSnapshot: newSnapshot, isSavingPreferences: false });
@@ -567,6 +650,7 @@ export const useAuthStore = create<AuthState>()(
           dailyBriefingEnabled: snapshot.dailyBriefingEnabled,
           soundscapeEnabled: snapshot.soundscapeEnabled,
           hapticsEnabled: snapshot.hapticsEnabled,
+          customWelcomeText: snapshot.customWelcomeText || null,
         });
 
         // Update localstorage with reverted state
@@ -587,7 +671,8 @@ export const useAuthStore = create<AuthState>()(
           get().readingPace !== snapshot.readingPace ||
           get().dailyBriefingEnabled !== snapshot.dailyBriefingEnabled ||
           get().soundscapeEnabled !== snapshot.soundscapeEnabled ||
-          get().hapticsEnabled !== snapshot.hapticsEnabled
+          get().hapticsEnabled !== snapshot.hapticsEnabled ||
+          (get().customWelcomeText || null) !== (snapshot.customWelcomeText || null)
         );
       },
 
@@ -667,8 +752,10 @@ export const useAuthStore = create<AuthState>()(
         dailyBriefingEnabled: state.dailyBriefingEnabled,
         soundscapeEnabled: state.soundscapeEnabled,
         hapticsEnabled: state.hapticsEnabled,
+        customWelcomeText: state.customWelcomeText,
         streakDays: state.streakDays,
         metrics: state.metrics,
+        hasCompletedInitialAuth: state.hasCompletedInitialAuth,
       }),
     }
   )

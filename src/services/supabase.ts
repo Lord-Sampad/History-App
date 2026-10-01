@@ -4,6 +4,9 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
 
+// Complete any pending auth session from WebBrowser redirect
+WebBrowser.maybeCompleteAuthSession();
+
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://zdfpbqefonbgzolhncgp.supabase.co';
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpkZnBicWVmb25iZ3pvbGhuY2dwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAyNjAxMjksImV4cCI6MjEwNTgzNjEyOX0.d0E_LGmX_Nb9b1bXFunrNlW4sMA4c_nIjnvdHWqbQ-c';
 
@@ -35,11 +38,8 @@ export interface UserPreferences {
   updated_at?: string;
 }
 
-const isBrowser = typeof window !== 'undefined';
-
-const ssrSafeStorage = {
+const safeStorage = {
   getItem: async (key: string): Promise<string | null> => {
-    if (!isBrowser) return null;
     try {
       return await AsyncStorage.getItem(key);
     } catch {
@@ -47,13 +47,11 @@ const ssrSafeStorage = {
     }
   },
   setItem: async (key: string, value: string): Promise<void> => {
-    if (!isBrowser) return;
     try {
       await AsyncStorage.setItem(key, value);
     } catch {}
   },
   removeItem: async (key: string): Promise<void> => {
-    if (!isBrowser) return;
     try {
       await AsyncStorage.removeItem(key);
     } catch {}
@@ -65,10 +63,10 @@ const ssrSafeStorage = {
  */
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    storage: ssrSafeStorage,
-    autoRefreshToken: isBrowser,
-    persistSession: isBrowser,
-    detectSessionInUrl: isBrowser,
+    storage: safeStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: Platform.OS === 'web',
   },
 });
 
@@ -87,6 +85,71 @@ export async function signInWithGoogleIdToken(idToken: string) {
     console.error('[Supabase Auth] Google ID Token sign in failed:', err);
     return { data: null, error: err.message || 'Google sign in failed' };
   }
+}
+
+/**
+ * Robust extractor for OAuth parameters from callback URLs (supports hash fragments and query strings).
+ */
+export function parseAuthUrlParams(urlStr: string): Record<string, string> {
+  const params: Record<string, string> = {};
+  if (!urlStr) return params;
+
+  try {
+    const queryIndex = urlStr.indexOf('?');
+    const hashIndex = urlStr.indexOf('#');
+
+    // Parse query params (?code=... or ?error=...)
+    if (queryIndex !== -1) {
+      const queryEnd = hashIndex !== -1 && hashIndex > queryIndex ? hashIndex : urlStr.length;
+      const queryString = urlStr.substring(queryIndex + 1, queryEnd);
+      queryString.split('&').forEach((part) => {
+        const [k, v] = part.split('=');
+        if (k) params[decodeURIComponent(k)] = decodeURIComponent(v || '');
+      });
+    }
+
+    // Parse hash params (#access_token=...&refresh_token=...)
+    if (hashIndex !== -1) {
+      const hashString = urlStr.substring(hashIndex + 1);
+      hashString.split('&').forEach((part) => {
+        const [k, v] = part.split('=');
+        if (k) params[decodeURIComponent(k)] = decodeURIComponent(v || '');
+      });
+    }
+  } catch (e) {
+    console.warn('[Supabase Auth] parseAuthUrlParams warning:', e);
+  }
+
+  return params;
+}
+
+/**
+ * Handle incoming OAuth redirect URL (from WebBrowser or native deep link intent).
+ */
+export async function handleAuthRedirectUrl(urlStr: string) {
+  if (!urlStr || !urlStr.includes('auth/callback')) return null;
+  const params = parseAuthUrlParams(urlStr);
+
+  if (params.error || params.error_description) {
+    throw new Error(params.error_description || params.error || 'Authentication failed');
+  }
+
+  if (params.code) {
+    const { data, error } = await supabase.auth.exchangeCodeForSession(params.code);
+    if (error) throw error;
+    return data;
+  }
+
+  if (params.access_token && params.refresh_token) {
+    const { data, error } = await supabase.auth.setSession({
+      access_token: params.access_token,
+      refresh_token: params.refresh_token,
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  return null;
 }
 
 /**
@@ -109,9 +172,16 @@ export async function signInWithGoogleOAuth() {
       return { data, error: null };
     }
 
-    // 2. Native Mobile Environment (iOS & Android)
-    // Linking.createURL('auth/callback') dynamically handles exp:// in Expo Go or historyapp:// in standalone
-    const redirectUrl = Linking.createURL('auth/callback');
+    // 2. Native Mobile Environment (iOS & Android APK)
+    let redirectUrl = 'historyapp://auth/callback';
+    try {
+      const expoUrl = Linking.createURL('auth/callback', { scheme: 'historyapp' });
+      if (expoUrl && expoUrl.includes('://')) {
+        redirectUrl = expoUrl;
+      }
+    } catch {
+      redirectUrl = 'historyapp://auth/callback';
+    }
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -126,27 +196,8 @@ export async function signInWithGoogleOAuth() {
     if (data?.url) {
       const res = await WebBrowser.openAuthSessionAsync(data.url, redirectUrl);
       if (res.type === 'success' && res.url) {
-        const parsedUrl = new URL(res.url);
-
-        // A. PKCE flow: code exchange
-        const code = parsedUrl.searchParams.get('code');
-        if (code) {
-          const { data: sessionData, error: sessionError } = await supabase.auth.exchangeCodeForSession(code);
-          if (sessionError) throw sessionError;
-          return { data: sessionData, error: null };
-        }
-
-        // B. Implicit flow: access_token in search or hash
-        const hashParams = new URLSearchParams(parsedUrl.hash.replace(/^#/, ''));
-        const accessToken = parsedUrl.searchParams.get('access_token') || hashParams.get('access_token');
-        const refreshToken = parsedUrl.searchParams.get('refresh_token') || hashParams.get('refresh_token');
-
-        if (accessToken && refreshToken) {
-          const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken,
-          });
-          if (sessionError) throw sessionError;
+        const sessionData = await handleAuthRedirectUrl(res.url);
+        if (sessionData?.session) {
           return { data: sessionData, error: null };
         }
       }

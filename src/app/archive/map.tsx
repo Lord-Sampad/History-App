@@ -9,9 +9,11 @@ import { FloatingIconButton } from '../../components/ui/FloatingIconButton';
 import { IconButton } from '../../components/ui/IconButton';
 import { typography } from '../../constants/typography';
 import { useTheme } from '../../context/ThemeContext';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function HistoricalMapScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const mapRef = useRef<HistoricalMapViewRef>(null);
 
@@ -75,8 +77,8 @@ export default function HistoricalMapScreen() {
         }
       />
 
-      {/* Main Map Viewer (shortened by 69px to accommodate bottom navbar and expose history timeline) */}
-      <View className="flex-1 relative mb-[69px]">
+      {/* Main Map Viewer (shortened to accommodate bottom navbar and expose history timeline) */}
+      <View className="flex-1 relative" style={{ marginBottom: 60 + insets.bottom }}>
         <HistoricalMapView
           ref={mapRef}
           onScreenshotCaptured={handleScreenshotCaptured}
@@ -89,7 +91,8 @@ export default function HistoricalMapScreen() {
           onPress={handleTakeScreenshot}
           loading={isCapturing}
           accessibilityLabel="Capture Map Screenshot"
-          className="bottom-16 right-4"
+          className="right-4"
+          style={{ bottom: 16 }}
         />
       </View>
 

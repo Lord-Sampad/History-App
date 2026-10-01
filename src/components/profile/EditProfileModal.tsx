@@ -11,23 +11,26 @@ interface EditProfileModalProps {
 }
 
 export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
-  const { user, profile, updateProfileData, favoriteEmpire } = useAuthStore();
+  const { user, profile, updateProfileData, favoriteEmpire, customWelcomeText, setCustomWelcomeText } = useAuthStore();
   const { colors } = useTheme();
   
   const [displayName, setDisplayName] = useState('');
+  const [welcomeText, setWelcomeText] = useState('');
   const [bio, setBio] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (visible) {
       setDisplayName(profile?.display_name || user?.user_metadata?.full_name || 'Marcus Vance');
+      setWelcomeText(customWelcomeText || '');
       setBio(profile?.bio || 'Time traveler exploring Antiquity, Classical civilizations, and forgotten archives.');
     }
-  }, [visible, profile, user]);
+  }, [visible, profile, user, customWelcomeText]);
 
   const handleSave = async () => {
     try {
       setIsSaving(true);
+      setCustomWelcomeText(welcomeText.trim() || null);
       await updateProfileData({
         display_name: displayName.trim(),
         bio: bio.trim(),
@@ -47,9 +50,9 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
           {/* Header */}
           <View className="flex-row items-center justify-between mb-4">
             <View className="flex-row items-center gap-2">
-              <MaterialIcons name="edit" size={20} color={favoriteEmpire.primaryColor} />
+              <MaterialIcons name="edit" size={20} color={colors.primary} />
               <Text className="text-lg text-on-surface" style={typography.serif}>
-                Edit Dossier Info
+                Edit Dossier & Salutation
               </Text>
             </View>
             <TouchableOpacity onPress={onClose}>
@@ -58,7 +61,7 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
           </View>
 
           {/* Display Name Input */}
-          <View className="mb-4">
+          <View className="mb-3.5">
             <Text className="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold mb-1.5">
               Explorer Display Name
             </Text>
@@ -70,6 +73,27 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
               className="bg-surface-container border border-outline rounded-xl px-3.5 py-2.5 text-on-surface text-sm"
               style={typography.medium}
             />
+          </View>
+
+          {/* Custom Welcome Text / Salutation */}
+          <View className="mb-3.5">
+            <View className="flex-row items-center justify-between mb-1.5">
+              <Text className="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">
+                Custom Welcome Salutation
+              </Text>
+              <Text className="text-[10px] text-primary">App Greeting</Text>
+            </View>
+            <TextInput
+              value={welcomeText}
+              onChangeText={setWelcomeText}
+              placeholder={`e.g. Dominus, Mein Lord, Ave Caesar, Sovereign...`}
+              placeholderTextColor={colors.onSurfaceSubtle}
+              className="bg-surface-container border border-outline rounded-xl px-3.5 py-2.5 text-on-surface text-sm"
+              style={typography.medium}
+            />
+            <Text className="text-[10px] text-on-surface-variant mt-1 leading-normal">
+              Replaces the default imperial hook with your custom greeting upon launching the app and on your profile.
+            </Text>
           </View>
 
           {/* Historical Bio / Favorite Quote */}
@@ -85,7 +109,7 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
               multiline
               numberOfLines={3}
               textAlignVertical="top"
-              className="bg-surface-container border border-outline rounded-xl px-3.5 py-2.5 text-on-surface text-sm min-h-[80px]"
+              className="bg-surface-container border border-outline rounded-xl px-3.5 py-2.5 text-on-surface text-sm min-h-[72px]"
               style={typography.medium}
             />
           </View>
@@ -105,8 +129,8 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
             <TouchableOpacity
               onPress={handleSave}
               disabled={isSaving}
-              className="flex-1 py-3 rounded-xl items-center flex-row justify-center gap-1.5"
-              style={{ backgroundColor: favoriteEmpire.primaryColor }}
+              className="flex-1 py-3 rounded-xl items-center flex-row justify-center gap-1.5 shadow-sm"
+              style={{ backgroundColor: colors.primary }}
             >
               {isSaving ? (
                 <ActivityIndicator size="small" color={colors.onPrimary} />

@@ -14,6 +14,13 @@ import { typography } from '../../constants/typography';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+const TWO_JIMA_IMAGE = require('../../../assets/images/two jima.png');
+const TWO_JIMA_ASSET = Image.resolveAssetSource(TWO_JIMA_IMAGE);
+const TWO_JIMA_ASPECT_RATIO =
+  TWO_JIMA_ASSET && TWO_JIMA_ASSET.width && TWO_JIMA_ASSET.height
+    ? TWO_JIMA_ASSET.width / TWO_JIMA_ASSET.height
+    : 2011 / 2333;
+
 interface AnimatedSplashScreenProps {
   isReady: boolean;
   onFinish: () => void;
@@ -77,6 +84,7 @@ export function AnimatedSplashScreen({ isReady, onFinish }: AnimatedSplashScreen
   const favoriteEmpire = useAuthStore((s) => s.favoriteEmpire);
   const profile = useAuthStore((s) => s.profile);
   const user = useAuthStore((s) => s.user);
+  const customWelcomeText = useAuthStore((s) => s.customWelcomeText);
 
   // Animations
   const iconScale = useRef(new Animated.Value(0.85)).current;
@@ -93,10 +101,9 @@ export function AnimatedSplashScreen({ isReady, onFinish }: AnimatedSplashScreen
       : (user?.user_metadata?.full_name || 'Sampad');
   const userName = rawName.trim();
 
-  // Empire Greeting
-  const { title: greetingTitle } = getEmpireGreeting(
-    favoriteEmpire?.id || 'british'
-  );
+  // Empire Greeting (or Custom Welcome Salutation)
+  const defaultGreeting = getEmpireGreeting(favoriteEmpire?.id || 'british').title;
+  const greetingTitle = (customWelcomeText || defaultGreeting).toUpperCase();
 
   useEffect(() => {
     // 1. Icon spring entrance
@@ -280,12 +287,12 @@ export function AnimatedSplashScreen({ isReady, onFinish }: AnimatedSplashScreen
         </Animated.View>
       </View>
 
-      {/* Bottom Image: Two Jima historical photograph cleanly displayed without zooming or gradient overlays */}
+      {/* Bottom Image: Two Jima historical photograph taking its natural size across full bottom width */}
       <View style={styles.bottomImageContainer}>
         <Image
-          source={require('../../../assets/images/two jima.png')}
+          source={TWO_JIMA_IMAGE}
           style={styles.bottomImage}
-          resizeMode="contain"
+          resizeMode="cover"
         />
       </View>
     </Animated.View>
@@ -294,14 +301,13 @@ export function AnimatedSplashScreen({ isReady, onFinish }: AnimatedSplashScreen
 
 const styles = StyleSheet.create({
   bottomImageContainer: {
-    width: SCREEN_WIDTH,
-    height: Math.min(SCREEN_HEIGHT * 0.35, 290),
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    paddingBottom: 8,
+    overflow: 'hidden',
   },
   bottomImage: {
     width: '100%',
-    height: '100%',
+    aspectRatio: TWO_JIMA_ASPECT_RATIO,
   },
 });

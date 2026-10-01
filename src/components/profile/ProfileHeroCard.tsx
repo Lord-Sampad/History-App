@@ -16,7 +16,7 @@ const STITCH_DEFAULT_AVATAR =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuDYGMVXzdMhVcbgaz9X5KE75Geuzg6QHvscRez7jF7l_lwwSi_3GzNOR089cekrpe-zmYpDNzto518cx6SGfQF7qaHsvWJUo9K8sREp_5806dyTtm4U6wp4R9U3KGRlXR28vbydqB9vuJUamYlInJQgOz_mOTVrnh36-s1wS4uJtQ9nc9Tg6oSPgIf6Cj5a6TXzHVPwxx97PKBht8f-UGizY5yy7SUT4JEwr4ffdGVQZCMG14RO2KRC';
 
 export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCardProps) {
-  const { user, profile, favoriteEmpire, historicalAvatar, streakDays, metrics, historicalRank } = useAuthStore();
+  const { user, profile, favoriteEmpire, historicalAvatar, streakDays, metrics, historicalRank, customWelcomeText } = useAuthStore();
   const { colors } = useTheme();
 
   const displayName = profile?.display_name || user?.user_metadata?.full_name || 'Marcus Vance';
@@ -108,7 +108,7 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
             activeOpacity={0.8}
             className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-surface-container-high border border-primary/60 items-center justify-center shadow-md"
           >
-            <MaterialIcons name="edit" size={14} color={favoriteEmpire.primaryColor} />
+            <MaterialIcons name="edit" size={14} color={colors.primary} />
           </TouchableOpacity>
 
           {/* Continuum % Chip Badge */}
@@ -122,11 +122,27 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
           </View>
         </View>
 
+        {/* Custom Welcome Salutation / Greeting Tag */}
+        <TouchableOpacity
+          onPress={onEditProfile}
+          activeOpacity={0.7}
+          className="flex-row items-center gap-1.5 mt-1 mb-0.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/30"
+        >
+          <MaterialIcons name="auto-awesome" size={12} color={colors.primary} />
+          <Text
+            className="text-[11px] font-semibold tracking-wider text-primary"
+            style={typography.semiBold}
+          >
+            {customWelcomeText || favoriteEmpire.greeting.split('!')[0] || 'Welcome, Explorer'}
+          </Text>
+          <MaterialIcons name="edit" size={10} color={colors.primary} />
+        </TouchableOpacity>
+
         {/* Name & Quick Edit Trigger */}
         <TouchableOpacity
           onPress={onEditProfile}
           activeOpacity={0.8}
-          className="flex-row items-center gap-1.5 mt-2"
+          className="flex-row items-center gap-1.5 mt-1"
         >
           <Text
             className="text-2xl text-on-surface tracking-tight"
@@ -176,7 +192,7 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
         <View className="mt-4 w-full bg-surface-container rounded-xl p-3 flex-row items-center justify-between border border-outline">
           <View className="flex-row items-center gap-3">
             <View className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/40 items-center justify-center">
-              <MaterialIcons name="local-fire-department" size={18} color={favoriteEmpire.primaryColor} />
+              <MaterialIcons name="local-fire-department" size={18} color={colors.primary} />
             </View>
             <View className="items-start">
               <Text className="text-on-surface text-sm font-semibold" style={typography.medium}>
@@ -187,7 +203,7 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
               </Text>
             </View>
           </View>
-          <MaterialIcons name="hourglass-bottom" size={20} color={favoriteEmpire.primaryColor} />
+          <MaterialIcons name="hourglass-bottom" size={20} color={colors.primary} />
         </View>
 
         {/* Metric Bento Cards matching Stitch HTML */}
@@ -196,7 +212,7 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
           <View className="flex-1 bg-surface-container rounded-xl p-3 items-center border border-outline">
             <Text
               className="text-xl tracking-tight"
-              style={[typography.serif, { color: favoriteEmpire.primaryColor }]}
+              style={[typography.serif, { color: colors.primary }]}
             >
               142
             </Text>
@@ -209,7 +225,7 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
           <View className="flex-1 bg-surface-container rounded-xl p-3 items-center border border-outline">
             <Text
               className="text-xl tracking-tight"
-              style={[typography.serif, { color: favoriteEmpire.primaryColor }]}
+              style={[typography.serif, { color: colors.primary }]}
             >
               {metrics.savedArticles || 28}
             </Text>
@@ -223,7 +239,7 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
             <View className="flex-row items-baseline">
               <Text
                 className="text-xl tracking-tight"
-                style={[typography.serif, { color: favoriteEmpire.primaryColor }]}
+                style={[typography.serif, { color: colors.primary }]}
               >
                 36
               </Text>

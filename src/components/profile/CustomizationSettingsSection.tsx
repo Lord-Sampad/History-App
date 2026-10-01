@@ -3,7 +3,6 @@ import { Switch, Text, TouchableOpacity, View } from 'react-native';
 import { ERA_FONTS, typography } from '../../constants/typography';
 import { EraPreference, ReadingPace, useAuthStore } from '../../store/useAuthStore';
 import { THEME_PALETTES, AppTheme } from '../../constants/themeColors';
-import { FONT_COLOR_OPTIONS } from '../../constants/fontColors';
 import { useTheme } from '../../context/ThemeContext';
 
 export function CustomizationSettingsSection() {
@@ -13,8 +12,6 @@ export function CustomizationSettingsSection() {
     favoriteEmpire,
     eraPreference,
     setEraPreference,
-    fontColorPreference,
-    setFontColorPreference,
     readingPace,
     setReadingPace,
     dailyBriefingEnabled,
@@ -57,7 +54,7 @@ export function CustomizationSettingsSection() {
     <View className="space-y-4">
       {/* Section Title */}
       <View className="flex-row items-center gap-2 px-1">
-        <MaterialIcons name="tune" size={18} color={favoriteEmpire.primaryColor} />
+        <MaterialIcons name="tune" size={18} color={colors.primary} />
         <Text className="text-lg text-on-surface" style={typography.serif}>
           Codex & Reading Customization
         </Text>
@@ -82,8 +79,8 @@ export function CustomizationSettingsSection() {
                   isSelected ? 'border-primary' : 'border-outline'
                 }`}
                 style={{
-                  backgroundColor: isSelected ? `${favoriteEmpire.primaryColor}20` : palette.surfaceContainer,
-                  borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
+                  backgroundColor: isSelected ? `${colors.primary}20` : palette.surfaceContainer,
+                  borderColor: isSelected ? colors.primary : colors.outline,
                 }}
               >
                 {/* Palette Color Swatch Dots */}
@@ -105,14 +102,14 @@ export function CustomizationSettingsSection() {
                 <MaterialIcons
                   name={opt.icon}
                   size={20}
-                  color={isSelected ? favoriteEmpire.primaryColor : colors.onSurfaceVariant}
+                  color={isSelected ? colors.primary : colors.onSurfaceVariant}
                 />
                 <Text
                   className={`text-xs mt-1.5 ${
                     isSelected ? 'font-semibold' : 'text-on-surface-variant'
                   }`}
                   style={{
-                    color: isSelected ? favoriteEmpire.primaryColor : colors.onSurfaceVariant,
+                    color: isSelected ? colors.primary : colors.onSurfaceVariant,
                     ...typography.medium,
                   }}
                 >
@@ -132,74 +129,11 @@ export function CustomizationSettingsSection() {
         </Text>
       </View>
 
-      {/* 2. Inscription Ink & Text Contrast Palette */}
+      {/* 2. Era Timeline Focus & Dynamic Typography (Font Style) */}
       <View className="bg-surface-container-low rounded-xl p-4 border border-outline">
         <View className="flex-row items-center justify-between mb-1.5">
           <Text className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">
-            Inscribed Ink & Script Color
-          </Text>
-          <View className="px-2 py-0.5 rounded-full bg-primary/15 border border-primary/30">
-            <Text className="text-[10px] text-primary font-medium">
-              {FONT_COLOR_OPTIONS.find((f) => f.id === fontColorPreference)?.name || 'Theme Adaptive'}
-            </Text>
-          </View>
-        </View>
-
-        <Text className="text-[11px] text-on-surface-variant mb-3 leading-relaxed">
-          Fine-tune the contrast and hue of inscriptions, bookmarked manuscripts, and historical dossier text.
-        </Text>
-
-        <View className="flex-row flex-wrap gap-2">
-          {FONT_COLOR_OPTIONS.map((opt) => {
-            const isSelected = (fontColorPreference || 'default') === opt.id;
-            return (
-              <TouchableOpacity
-                key={opt.id}
-                onPress={() => setFontColorPreference(opt.id)}
-                activeOpacity={0.7}
-                className={`py-2 px-3 rounded-lg border flex-row items-center gap-2 ${
-                  isSelected
-                    ? 'bg-primary/15 border-primary'
-                    : 'bg-surface-container border-outline'
-                }`}
-                style={{
-                  borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
-                }}
-              >
-                <View
-                  className="w-4 h-4 rounded-full border border-white/20 items-center justify-center"
-                  style={{ backgroundColor: opt.previewColor }}
-                >
-                  {isSelected && (
-                    <MaterialIcons
-                      name="check"
-                      size={10}
-                      color={opt.id === 'ivory' || opt.id === 'default' ? '#000000' : '#ffffff'}
-                    />
-                  )}
-                </View>
-                <Text
-                  className={`text-xs ${
-                    isSelected ? 'font-semibold' : 'text-on-surface'
-                  }`}
-                  style={{
-                    color: isSelected ? favoriteEmpire.primaryColor : colors.onSurface,
-                    ...typography.medium,
-                  }}
-                >
-                  {opt.name}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </View>
-
-      {/* 3. Era Timeline Focus & Dynamic Typography */}
-      <View className="bg-surface-container-low rounded-xl p-4 border border-outline">
-        <View className="flex-row items-center justify-between mb-1.5">
-          <Text className="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">
-            Priority Historical Era & Typeface
+            Priority Historical Era & Typeface (Font Style)
           </Text>
           <View className="px-2 py-0.5 rounded-full bg-primary/15 border border-primary/30">
             <Text className="text-[10px] text-primary font-medium">
@@ -231,7 +165,7 @@ export function CustomizationSettingsSection() {
                     : 'bg-surface-container border-outline'
                 }`}
                 style={{
-                  borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
+                  borderColor: isSelected ? colors.primary : colors.outline,
                 }}
               >
                 <View className="flex-row items-center justify-between">
@@ -242,7 +176,7 @@ export function CustomizationSettingsSection() {
                     {era.label}
                   </Text>
                   {isSelected && (
-                    <MaterialIcons name="check" size={14} color={favoriteEmpire.primaryColor} />
+                    <MaterialIcons name="check" size={14} color={colors.primary} />
                   )}
                 </View>
                 <Text className="text-[10px] text-on-surface-variant mt-0.5">
@@ -277,13 +211,13 @@ export function CustomizationSettingsSection() {
                     : 'bg-surface-container border-outline'
                 }`}
                 style={{
-                  borderColor: isSelected ? favoriteEmpire.primaryColor : colors.outline,
+                  borderColor: isSelected ? colors.primary : colors.outline,
                 }}
               >
                 <MaterialIcons
                   name={pace.icon as any}
                   size={18}
-                  color={isSelected ? favoriteEmpire.primaryColor : colors.onSurfaceVariant}
+                  color={isSelected ? colors.primary : colors.onSurfaceVariant}
                 />
                 <Text
                   className={`text-[11px] text-center mt-1 ${isSelected ? 'text-primary font-semibold' : 'text-on-surface-variant font-medium'}`}
@@ -306,7 +240,7 @@ export function CustomizationSettingsSection() {
         {/* Daily Alert */}
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2.5 flex-1 pr-2">
-            <MaterialIcons name="notifications-active" size={18} color={favoriteEmpire.primaryColor} />
+            <MaterialIcons name="notifications-active" size={18} color={colors.primary} />
             <View>
               <Text className="text-xs text-on-surface font-medium">Daily On This Day Briefing</Text>
               <Text className="text-[10px] text-on-surface-variant">Receive a morning dossier notification</Text>
@@ -315,7 +249,7 @@ export function CustomizationSettingsSection() {
           <Switch
             value={dailyBriefingEnabled}
             onValueChange={setDailyBriefingEnabled}
-            trackColor={{ false: colors.outline, true: favoriteEmpire.primaryColor }}
+            trackColor={{ false: colors.outline, true: colors.primary }}
             thumbColor={dailyBriefingEnabled ? colors.surfaceContainerHigh : colors.onSurfaceVariant}
           />
         </View>
@@ -323,7 +257,7 @@ export function CustomizationSettingsSection() {
         {/* Tactile Haptics */}
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2.5 flex-1 pr-2">
-            <MaterialIcons name="vibration" size={18} color={favoriteEmpire.primaryColor} />
+            <MaterialIcons name="vibration" size={18} color={colors.primary} />
             <View>
               <Text className="text-xs text-on-surface font-medium">Tactile Codex Haptics</Text>
               <Text className="text-[10px] text-on-surface-variant">Haptic response when browsing eras and maps</Text>
@@ -332,7 +266,7 @@ export function CustomizationSettingsSection() {
           <Switch
             value={hapticsEnabled}
             onValueChange={setHapticsEnabled}
-            trackColor={{ false: colors.outline, true: favoriteEmpire.primaryColor }}
+            trackColor={{ false: colors.outline, true: colors.primary }}
             thumbColor={hapticsEnabled ? colors.surfaceContainerHigh : colors.onSurfaceVariant}
           />
         </View>
@@ -340,7 +274,7 @@ export function CustomizationSettingsSection() {
         {/* Library Ambient Audio */}
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2.5 flex-1 pr-2">
-            <MaterialIcons name="headphones" size={18} color={favoriteEmpire.primaryColor} />
+            <MaterialIcons name="headphones" size={18} color={colors.primary} />
             <View>
               <Text className="text-xs text-on-surface font-medium">Archive Soundscape</Text>
               <Text className="text-[10px] text-on-surface-variant">Ambient monastery and library audio background</Text>
@@ -349,7 +283,7 @@ export function CustomizationSettingsSection() {
           <Switch
             value={soundscapeEnabled}
             onValueChange={setSoundscapeEnabled}
-            trackColor={{ false: colors.outline, true: favoriteEmpire.primaryColor }}
+            trackColor={{ false: colors.outline, true: colors.primary }}
             thumbColor={soundscapeEnabled ? colors.surfaceContainerHigh : colors.onSurfaceVariant}
           />
         </View>
