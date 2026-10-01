@@ -1,5 +1,5 @@
-import React, { useRef, useState, useCallback } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useRef, useState, useCallback, Component, ErrorInfo, ReactNode } from 'react';
+import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { TopAppBar } from '../../components/layout/TopAppBar';
@@ -10,6 +10,76 @@ import { IconButton } from '../../components/ui/IconButton';
 import { typography } from '../../constants/typography';
 import { useTheme } from '../../context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+interface ErrorBoundaryProps {
+  children: ReactNode;
+  fallbackColors: { primary: string; onPrimary: string; surfaceContainer: string; outline: string };
+}
+
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class MapErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(_: Error): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.warn('[MapErrorBoundary] Uncaught map render error:', error, errorInfo);
+  }
+
+  handleRetry = () => {
+    this.setState({ hasError: false });
+  };
+
+  render() {
+    if (this.state.hasError) {
+      const { fallbackColors } = this.props;
+      return (
+        <View className="flex-1 items-center justify-center p-6 bg-surface-container-low">
+          <MaterialIcons name="map" size={44} color={fallbackColors.primary} className="mb-3" />
+          <Text className="text-primary text-base font-serif mb-2 text-center">
+            Historical Atlas Interrupted
+          </Text>
+          <Text className="text-on-surface-variant text-xs text-center mb-5 max-w-xs">
+            The interactive map canvas encountered a rendering conflict on your device graphics layer.
+          </Text>
+          <View className="flex-row items-center gap-3">
+            <TouchableOpacity
+              onPress={this.handleRetry}
+              className="px-4 py-2.5 rounded-xl bg-primary flex-row items-center gap-1.5"
+            >
+              <MaterialIcons name="refresh" size={16} color={fallbackColors.onPrimary} />
+              <Text className="text-on-primary text-xs font-semibold">
+                Retry Atlas
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                Linking.openURL('https://map.historica.org/').catch(() => {});
+              }}
+              className="px-4 py-2.5 rounded-xl border border-outline bg-surface-container flex-row items-center gap-1.5"
+            >
+              <MaterialIcons name="open-in-browser" size={16} color={fallbackColors.primary} />
+              <Text className="text-primary text-xs font-semibold">
+                Open in Browser
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 export default function HistoricalMapScreen() {
   const router = useRouter();
@@ -79,11 +149,13 @@ export default function HistoricalMapScreen() {
 
       {/* Main Map Viewer (shortened to accommodate bottom navbar and expose history timeline) */}
       <View className="flex-1 relative" style={{ marginBottom: 60 + insets.bottom }}>
-        <HistoricalMapView
-          ref={mapRef}
-          onScreenshotCaptured={handleScreenshotCaptured}
-          onLoadingChange={setIsLoadingMap}
-        />
+        <MapErrorBoundary fallbackColors={colors}>
+          <HistoricalMapView
+            ref={mapRef}
+            onScreenshotCaptured={handleScreenshotCaptured}
+            onLoadingChange={setIsLoadingMap}
+          />
+        </MapErrorBoundary>
 
         {/* Floating camera icon that captures screenshot and shows in ImageViewer */}
         <FloatingIconButton

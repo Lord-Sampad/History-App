@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo } from 'react';
-import { View } from 'react-native';
+import { View, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { NavigationBar } from 'expo-navigation-bar';
 import { vars } from 'nativewind';
 import { useAuthStore, EraPreference } from '../store/useAuthStore';
 import { EmpireTheme } from '../constants/empires';
@@ -56,6 +57,17 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     applyTheme(themePreference, favoriteEmpire, fontColorPreference, eraPreference, backgroundFlag);
   }, [themePreference, favoriteEmpire, fontColorPreference, eraPreference, backgroundFlag]);
 
+  // Synchronize Android system navigation bar buttons with the current theme
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      try {
+        NavigationBar.setStyle(isDark ? 'dark' : 'light');
+      } catch (err) {
+        console.warn('[ThemeContext] NavigationBar setStyle error:', err);
+      }
+    }
+  }, [isDark]);
+
   const value = useMemo<ThemeContextValue>(
     () => ({
       theme: themePreference,
@@ -91,6 +103,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     <ThemeContext.Provider value={value}>
       <View style={[{ flex: 1, backgroundColor: colors.background }, nativeWindVariables]}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
+        {Platform.OS === 'android' && (
+          <NavigationBar style={isDark ? 'dark' : 'light'} />
+        )}
         {children}
       </View>
     </ThemeContext.Provider>

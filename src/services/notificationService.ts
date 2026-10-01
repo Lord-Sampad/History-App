@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { triggerInAppNotification } from '../store/useInAppNotificationStore';
 
 const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 
@@ -99,50 +100,39 @@ export async function initNotifications() {
 }
 
 /**
- * Send an in-app welcome push notification
+ * Send an in-app welcome notification that pops up and closes automatically
  */
-export async function sendWelcomeNotification(greetingTitle: string, userName: string) {
-  const Notifications = getNotifications();
-  if (!Notifications) return;
-
+export function sendWelcomeNotification(greetingTitle: string, userName: string) {
   try {
-    await initNotifications();
     const cleanUser = userName || 'Historian';
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: `🏛️ History App • Welcome, ${greetingTitle}`,
-        body: `${cleanUser}, the imperial archives and historical chronicles are prepared for your discovery.`,
-        data: { type: 'welcome' },
-        sound: true,
-      },
-      trigger: null,
+    const cleanGreeting = greetingTitle?.trim() || 'Esteemed Historian';
+    triggerInAppNotification({
+      title: `🏛️ Welcome, ${cleanGreeting}`,
+      message: `${cleanUser}, the imperial archives and chronicles are prepared for your discovery.`,
+      icon: 'account-balance',
+      type: 'imperial',
+      durationMs: 4000,
     });
   } catch (error) {
-    console.warn('Could not display welcome notification:', error);
+    console.warn('Could not display in-app welcome notification:', error);
   }
 }
 
 /**
- * Send push notification when an image or media file finishes downloading
+ * Send an in-app download complete notification that pops up and closes automatically
  */
-export async function sendDownloadCompleteNotification(mediaTitle?: string) {
-  const Notifications = getNotifications();
-  if (!Notifications) return;
-
+export function sendDownloadCompleteNotification(mediaTitle?: string) {
   try {
-    await initNotifications();
     const cleanTitle = mediaTitle?.trim() || 'Historical Relic';
-    await Notifications.scheduleNotificationAsync({
-      content: {
-        title: '📥 Download Complete',
-        body: `"${cleanTitle}" was saved to your device gallery under History Archives.`,
-        data: { type: 'download_complete' },
-        sound: true,
-      },
-      trigger: null,
+    triggerInAppNotification({
+      title: '📥 Download Complete',
+      message: `"${cleanTitle}" was saved to your device gallery under History Archives.`,
+      icon: 'file-download-done',
+      type: 'success',
+      durationMs: 3500,
     });
   } catch (error) {
-    console.warn('Could not display download notification:', error);
+    console.warn('Could not display in-app download notification:', error);
   }
 }
 

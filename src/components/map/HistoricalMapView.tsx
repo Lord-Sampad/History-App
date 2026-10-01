@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
   Platform,
   TouchableOpacity,
+  Linking,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useNetInfo } from '@react-native-community/netinfo';
@@ -441,25 +442,40 @@ export const HistoricalMapView = forwardRef<
       {/* Error Fallback */}
       {hasError && (
         <View className="absolute inset-0 z-20 bg-surface-container-low items-center justify-center p-6">
-          <MaterialIcons name="error-outline" size={40} color={colors.primary} className="mb-3" />
+          <MaterialIcons name="map" size={40} color={colors.primary} className="mb-3" />
           <Text className="text-primary text-base text-center mb-2" style={typography.serif}>
-            Failed to Load Map View
+            Failed to Load Historical Atlas
           </Text>
-          <Text className="text-on-surface-variant text-xs text-center mb-4 max-w-xs" style={typography.regular}>
-            An unexpected error occurred while communicating with the Historica service.
+          <Text className="text-on-surface-variant text-xs text-center mb-5 max-w-xs" style={typography.regular}>
+            The interactive map service could not initialize or was interrupted. You can reload the map or open Historica in your browser.
           </Text>
-          <TouchableOpacity
-            onPress={() => {
-              setHasError(false);
-              setLoading(true);
-              setKey((k) => k + 1);
-            }}
-            className="px-4 py-2 bg-primary rounded-xl"
-          >
-            <Text className="text-on-primary text-xs" style={typography.semiBold}>
-              Reload Map
-            </Text>
-          </TouchableOpacity>
+          <View className="flex-row items-center gap-3">
+            <TouchableOpacity
+              onPress={() => {
+                setHasError(false);
+                setLoading(true);
+                setKey((k) => k + 1);
+              }}
+              className="flex-row items-center gap-1.5 px-4 py-2.5 bg-primary rounded-xl"
+            >
+              <MaterialIcons name="refresh" size={16} color={colors.onPrimary} />
+              <Text className="text-on-primary text-xs" style={typography.semiBold}>
+                Reload Map
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                Linking.openURL(HISTORICA_MAP_URL).catch(() => {});
+              }}
+              className="flex-row items-center gap-1.5 px-4 py-2.5 border border-outline bg-surface-container rounded-xl"
+            >
+              <MaterialIcons name="open-in-browser" size={16} color={colors.primary} />
+              <Text className="text-primary text-xs" style={typography.semiBold}>
+                Open in Browser
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       )}
 
@@ -490,8 +506,6 @@ export const HistoricalMapView = forwardRef<
           key={key}
           ref={webViewRef}
           source={{ uri: HISTORICA_MAP_URL }}
-          // Injected Pre-Mount Script to clamp devicePixelRatio and strip heavy CSS filters
-          injectedJavaScriptBeforeContentLoaded={INJECTED_PERF_AND_INTERCEPT_SCRIPT}
           injectedJavaScript={INJECTED_PERF_AND_INTERCEPT_SCRIPT}
           onMessage={handleNativeMessage}
           onShouldStartLoadWithRequest={(request) => {
@@ -512,16 +526,18 @@ export const HistoricalMapView = forwardRef<
           }}
           // Prevent fatal OS termination if Chromium WebGL GPU process crashes
           onRenderProcessGone={(syntheticEvent) => {
-            const { nativeEvent } = syntheticEvent;
-            console.warn('[HistoricalMapView] Render process gone:', nativeEvent?.didCrash);
+            try {
+              const didCrash = syntheticEvent?.nativeEvent?.didCrash;
+              console.warn('[HistoricalMapView] Render process gone, didCrash:', didCrash);
+            } catch (e) {
+              console.warn('[HistoricalMapView] Error handling onRenderProcessGone:', e);
+            }
             setLoading(false);
             setHasError(true);
           }}
           // --- 1. Native Hardware Acceleration & Stable GPU Layering ---
-          // Keep hardware acceleration enabled for WebGL rendering
-          {...({ androidHardwareAccelerationDisabled: false } as any)}
-          // Use androidLayerType="none" to prevent SIGSEGV / OpenGL context collision on Android
-          androidLayerType="none"
+          // Use hardware layer to provide an explicit surface for WebGL rendering
+          androidLayerType="hardware"
           // Keep window popups inside the single webview
           setSupportMultipleWindows={false}
           mixedContentMode="compatibility"
@@ -546,7 +562,8 @@ export const HistoricalMapView = forwardRef<
           originWhitelist={['*']}
           allowsInlineMediaPlayback={true}
           scalesPageToFit={true}
-          style={{ flex: 1, backgroundColor: '#14120e' }}
+          // The 0.99 opacity workaround isolates Android SurfaceView compositor layers and prevents WebGL OpenGL context crash
+          style={{ flex: 1, backgroundColor: '#14120e', opacity: 0.99 }}
         />
       )}
     </View>

@@ -23,6 +23,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 import { AppBackground } from '../components/layout/AppBackground';
 import { AnimatedSplashScreen } from '../components/splash/AnimatedSplashScreen';
 import { InitialAuthModal } from '../components/auth/InitialAuthModal';
+import { InAppNotificationBanner } from '../components/notifications/InAppNotificationBanner';
 import { sendWelcomeNotification } from '../services/notificationService';
 
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -92,23 +93,28 @@ export default function TabLayout() {
   const [showSplash, setShowSplash] = React.useState(true);
   const [isAppReady, setIsAppReady] = React.useState(false);
 
+  const welcomeSentRef = React.useRef(false);
+
   const handleFinishSplash = useCallback(() => {
     setShowSplash(false);
-    try {
-      const state = useAuthStore.getState();
-      const empire = state.favoriteEmpire?.id || 'british';
-      const profile = state.profile;
-      const user = state.user;
-      const userName =
-        profile?.display_name && profile.display_name !== 'Guest Historian'
-          ? profile.display_name
-          : (user?.user_metadata?.full_name || 'Sampad');
-      const greeting =
-        state.customWelcomeText ||
-        (empire === 'british' ? 'Mein Lord' : (empire === 'roman' ? 'Dominus' : 'Esteemed Historian'));
-      sendWelcomeNotification(greeting, userName);
-    } catch (e) {
-      console.warn('Error in welcome notification:', e);
+    if (!welcomeSentRef.current) {
+      welcomeSentRef.current = true;
+      try {
+        const state = useAuthStore.getState();
+        const empire = state.favoriteEmpire?.id || 'british';
+        const profile = state.profile;
+        const user = state.user;
+        const userName =
+          profile?.display_name && profile.display_name !== 'Guest Historian'
+            ? profile.display_name
+            : (user?.user_metadata?.full_name || 'Sampad');
+        const greeting =
+          state.customWelcomeText ||
+          (empire === 'british' ? 'Mein Lord' : (empire === 'roman' ? 'Dominus' : 'Esteemed Historian'));
+        sendWelcomeNotification(greeting, userName);
+      } catch (e) {
+        console.warn('Error in welcome notification:', e);
+      }
     }
   }, []);
 
@@ -144,6 +150,7 @@ export default function TabLayout() {
     <SafeAreaProvider key={`safe-area-${appReloadKey}`}>
       <ThemeProvider key={`theme-${appReloadKey}`}>
         <AppBackground />
+        <InAppNotificationBanner />
         <FloatingAIAction />
         <Tabs 
           screenOptions={{
@@ -160,6 +167,7 @@ export default function TabLayout() {
           <Tabs.Screen name="index" options={{ href: null }} />
           <Tabs.Screen name="profile" options={{ href: null }} />
           <Tabs.Screen name="board" options={{ href: null }} />
+          <Tabs.Screen name="auth" options={{ href: null }} />
         </Tabs>
 
         {/* First-launch non-cancellable Authentication Pop-Up */}

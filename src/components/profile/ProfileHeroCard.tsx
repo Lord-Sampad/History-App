@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -28,9 +28,9 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
     : { uri: STITCH_DEFAULT_AVATAR };
 
   // Calculate SVG circular continuum progress
-  const size = 112; // w-28 = 7rem = 112px
+  const size = 112; // Outer frame boundary 112px
   const strokeWidth = 3;
-  const radius = (size - strokeWidth) / 2;
+  const radius = (size - strokeWidth) / 2; // 54.5px
   const circumference = 2 * Math.PI * radius;
   const progress = Math.min(100, Math.max(0, historicalRank.progressPercent || 78));
   const strokeDashoffset = circumference - (circumference * progress) / 100;
@@ -46,10 +46,17 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
       />
 
       <View className="flex-col items-center text-center relative z-10">
-        {/* Circular SVG Progress Ring with Avatar */}
-        <View className="relative w-28 h-28 items-center justify-center mb-3">
-          {/* SVG Progress Circle */}
-          <Svg width={size} height={size} className="absolute inset-0">
+        {/* Concentric Circular Progress Ring and Avatar Container */}
+        <View
+          className="relative mb-3 items-center justify-center"
+          style={{ width: size, height: size }}
+        >
+          {/* SVG Progress Circle (strictly layered over container) */}
+          <Svg
+            width={size}
+            height={size}
+            style={StyleSheet.absoluteFill}
+          >
             <Defs>
               <SvgLinearGradient id="heroProgressGrad" x1="0" y1="0" x2="1" y2="1">
                 <Stop offset="0%" stopColor={favoriteEmpire.primaryColor} stopOpacity="1" />
@@ -80,12 +87,31 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
             />
           </Svg>
 
-          {/* Inner Avatar Frame */}
-          <View className="w-24 h-24 rounded-full overflow-hidden border-2 border-surface p-0.5 bg-surface-container items-center justify-center shadow-lg">
+          {/* Inner Avatar Frame (Centered concentric 94x94 circle) */}
+          <View
+            style={{
+              width: 94,
+              height: 94,
+              borderRadius: 47,
+              overflow: 'hidden',
+              borderWidth: 2,
+              borderColor: colors.outline,
+              backgroundColor: colors.surfaceContainer,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+            className="shadow-lg"
+          >
             {isHistoricalAvatar && historicalAvatar.id !== 'roman_laurel' ? (
               <LinearGradient
                 colors={historicalAvatar.bgGradient}
-                className="w-full h-full items-center justify-center rounded-full"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 47,
+                }}
               >
                 <MaterialIcons
                   name={historicalAvatar.icon}
@@ -96,7 +122,12 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
             ) : (
               <Image
                 source={avatarImageSource}
-                className="w-full h-full object-cover rounded-full"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  borderRadius: 47,
+                }}
+                resizeMode="cover"
                 accessibilityLabel={`Portrait of ${displayName}`}
               />
             )}
@@ -106,16 +137,28 @@ export function ProfileHeroCard({ onEditAvatar, onEditProfile }: ProfileHeroCard
           <TouchableOpacity
             onPress={onEditAvatar}
             activeOpacity={0.8}
-            className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-surface-container-high border border-primary/60 items-center justify-center shadow-md"
+            className="absolute bottom-0 right-0 w-8 h-8 rounded-full items-center justify-center shadow-md"
+            style={{
+              backgroundColor: colors.surfaceContainerHigh,
+              borderColor: colors.primary,
+              borderWidth: 1,
+            }}
           >
             <MaterialIcons name="edit" size={14} color={colors.primary} />
           </TouchableOpacity>
 
           {/* Continuum % Chip Badge */}
-          <View className="absolute -bottom-2 px-2.5 py-0.5 rounded-full border border-primary/50 bg-surface-container shadow-sm">
+          <View
+            className="absolute -bottom-2 px-2.5 py-0.5 rounded-full shadow-sm"
+            style={{
+              borderColor: `${colors.primary}80`,
+              backgroundColor: colors.surfaceContainer,
+              borderWidth: 1,
+            }}
+          >
             <Text
-              className="text-[10px] text-primary"
-              style={typography.semiBold}
+              className="text-[10px]"
+              style={[{ color: colors.primary }, typography.semiBold]}
             >
               {progress}% Continuum
             </Text>
