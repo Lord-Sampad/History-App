@@ -1,12 +1,12 @@
 import React, { useCallback } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { ArchiveIcon, ExhibitsIcon, HistoryIcon, SavedIcon, WikiIcon } from '../ui/Icons';
+import { ArchiveIcon, ExhibitsIcon, HistoryIcon, BoardIcon, WikiIcon } from '../ui/Icons';
 import { typography } from '../../constants/typography';
 import { useTheme } from '../../context/ThemeContext';
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type Tab = 'index' | 'today' | 'archive' | 'wiki' | 'saved' | 'exhibits';
+type Tab = 'index' | 'today' | 'archive' | 'wiki' | 'saved' | 'board' | 'exhibits';
 
 interface BottomNavBarProps {
   activeTab: Tab;
@@ -18,7 +18,7 @@ const tabs: { id: Tab; label: string; IconComponent: React.ElementType }[] = [
   { id: 'archive', label: 'Archive',  IconComponent: ArchiveIcon },
   { id: 'exhibits',label: 'Exhibits', IconComponent: ExhibitsIcon },
   { id: 'wiki',    label: 'Wiki',     IconComponent: WikiIcon },
-  { id: 'saved',   label: 'Saved',    IconComponent: SavedIcon },
+  { id: 'board',   label: 'Board',    IconComponent: BoardIcon },
 ];
 
 const NavTab = React.memo(function NavTab({
@@ -71,7 +71,9 @@ export const BottomNavBar = React.memo(function BottomNavBar({ activeTab, onTabP
     >
       {tabs.map((tab) => {
         const isSelected =
-          activeTab === tab.id || (tab.id === 'exhibits' && activeTab === 'index');
+          activeTab === tab.id ||
+          (tab.id === 'exhibits' && activeTab === 'index') ||
+          (tab.id === 'board' && activeTab === 'saved');
 
         return (
           <NavTab

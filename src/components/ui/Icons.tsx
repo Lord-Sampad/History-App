@@ -55,16 +55,23 @@ export const MuseumIcon = ({ size = 24, color }: IconProps) => {
   );
 };
 
-export const SavedIcon = ({ size = 24, color }: IconProps) => {
+export const BoardIcon = ({ size = 24, color }: IconProps) => {
   const { colors } = useTheme();
   const resolvedColor = resolveThemeColor(color, colors, colors.primary);
 
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path fill={resolvedColor} fillRule="evenodd" d="M21 11.0975V16.0909C21 19.1875 21 20.7358 20.2659 21.4123C19.9158 21.735 19.4739 21.9377 19.0031 21.9915C18.016 22.1045 16.8633 21.0849 14.5578 19.0458C13.5388 18.1445 13.0292 17.6938 12.4397 17.5751C12.1494 17.5166 11.8506 17.5166 11.5603 17.5751C10.9708 17.6938 10.4612 18.1445 9.44216 19.0458C7.13673 21.0849 5.98402 22.1045 4.99692 21.9915C4.52615 21.9377 4.08421 21.735 3.73411 21.4123C3 20.7358 3 19.1875 3 16.0909V11.0975C3 6.80891 3 4.6646 4.31802 3.3323C5.63604 2 7.75736 2 12 2C16.2426 2 18.364 2 19.682 3.3323C21 4.6646 21 6.80891 21 11.0975ZM8.25 6C8.25 5.58579 8.58579 5.25 9 5.25H15C15.4142 5.25 15.75 5.58579 15.75 6C15.75 6.41421 15.4142 6.75 15 6.75H9C8.58579 6.75 8.25 6.41421 8.25 6Z" clipRule="evenodd"/>
+      <Path
+        fill={resolvedColor}
+        fillRule="evenodd"
+        d="M3 5C3 3.89543 3.89543 3 5 3H19C20.1046 3 21 3.89543 21 5V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V5ZM5 5V9H19V5H5ZM5 11V19H11V11H5ZM13 11V19H19V11H13Z"
+        clipRule="evenodd"
+      />
     </Svg>
   );
 };
+
+export const SavedIcon = BoardIcon;
 
 export const ExhibitsIcon = ({ size = 24, color }: IconProps) => {
   const { colors } = useTheme();

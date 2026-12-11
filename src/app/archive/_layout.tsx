@@ -13,7 +13,13 @@ export default function ArchiveLayout() {
       <Stack.Screen name="chat" />
       <Stack.Screen name="images" />
       <Stack.Screen name="videos" />
-      <Stack.Screen name="map" options={{ animation: 'none' }} />
+      <Stack.Screen
+        name="map"
+        options={{
+          animation: 'none',
+          contentStyle: { backgroundColor: '#14120e' },
+        }}
+      />
     </Stack>
   );
 }

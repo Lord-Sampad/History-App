@@ -1,6 +1,6 @@
 import React from 'react';
-import { ExhibitScreenContent } from '../components/exhibits/ExhibitScreenContent';
+import { Redirect } from 'expo-router';
 
 export default function Index() {
-  return <ExhibitScreenContent />;
+  return <Redirect href="/exhibits" />;
 }

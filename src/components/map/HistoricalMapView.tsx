@@ -13,6 +13,7 @@ import {
   Platform,
   TouchableOpacity,
   Linking,
+  InteractionManager,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { useNetInfo } from '@react-native-community/netinfo';
@@ -32,150 +33,18 @@ interface HistoricalMapViewProps {
   onLoadingChange?: (loading: boolean) => void;
 }
 
-// Injected JavaScript that runs before and after mount to optimize WebGL/GPU performance and intercept screenshots
+// Lightweight injected CSS to disable heavy backdrop-filters and optimize GPU memory
 const INJECTED_PERF_AND_INTERCEPT_SCRIPT = `
 (function() {
   if (window.__historicaInjected) return true;
   window.__historicaInjected = true;
 
-  // 1. Disable heavy CSS backdrop-filters and blur across embedded page to free GPU memory for GIS vector decoding
   try {
     var style = document.createElement('style');
     style.id = '__historica_gpu_optimizations';
-    style.textContent = [
-      '*, *::before, *::after {',
-      '  backdrop-filter: none !important;',
-      '  -webkit-backdrop-filter: none !important;',
-      '}',
-      '.blur, [class*="blur"], [style*="backdrop-filter"] {',
-      '  backdrop-filter: none !important;',
-      '  -webkit-backdrop-filter: none !important;',
-      '  filter: none !important;',
-      '}'
-    ].join('\\n');
-    if (document.head) {
-      document.head.appendChild(style);
-    } else {
-      document.addEventListener('DOMContentLoaded', function() {
-        if (document.head && !document.getElementById('__historica_gpu_optimizations')) {
-          document.head.appendChild(style);
-        }
-      });
-    }
-  } catch (e) {
-    console.warn('[Historica Perf] CSS optimization error', e);
-  }
-
-  // 2. Screenshot Interception
-
-  function notifyHost(dataUrl) {
-    if (!dataUrl) return;
-    try {
-      var msg = JSON.stringify({ type: 'HISTORICA_SCREENSHOT', data: dataUrl });
-      if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
-        window.ReactNativeWebView.postMessage(msg);
-      } else if (window.parent && window.parent !== window) {
-        window.parent.postMessage(msg, '*');
-      }
-    } catch (e) {
-      console.error('[Historica Intercept] Failed to send message', e);
-    }
-  }
-
-  // Intercept HTMLAnchorElement.prototype.click
-  var originalAnchorClick = HTMLAnchorElement.prototype.click;
-  HTMLAnchorElement.prototype.click = function() {
-    var href = this.getAttribute('href') || this.href || '';
-    var download = this.getAttribute('download') || this.download || '';
-    if (
-      href.startsWith('data:image/') ||
-      href.startsWith('blob:') ||
-      (download && (download.endsWith('.png') || download.endsWith('.jpg')))
-    ) {
-      notifyHost(href);
-      return;
-    }
-    return originalAnchorClick.apply(this, arguments);
-  };
-
-  // Intercept document.createElement('a')
-  var originalCreateElement = document.createElement.bind(document);
-  document.createElement = function(tagName, options) {
-    var el = originalCreateElement(tagName, options);
-    if (typeof tagName === 'string' && tagName.toLowerCase() === 'a') {
-      var origElClick = el.click;
-      el.click = function() {
-        var href = el.getAttribute('href') || el.href || '';
-        var download = el.getAttribute('download') || el.download || '';
-        if (
-          href.startsWith('data:image/') ||
-          href.startsWith('blob:') ||
-          (download && (download.endsWith('.png') || download.endsWith('.jpg')))
-        ) {
-          notifyHost(href);
-          return;
-        }
-        return origElClick ? origElClick.apply(this, arguments) : undefined;
-      };
-    }
-    return el;
-  };
-
-  // Intercept navigator.share
-  if (navigator.share) {
-    var originalShare = navigator.share.bind(navigator);
-    navigator.share = async function(data) {
-      if (data && data.files && data.files.length > 0) {
-        for (var i = 0; i < data.files.length; i++) {
-          var file = data.files[i];
-          if (
-            (file.type && file.type.startsWith('image/')) ||
-            (file.name && file.name.endsWith('.png'))
-          ) {
-            var reader = new FileReader();
-            reader.onload = function() {
-              if (typeof reader.result === 'string') {
-                notifyHost(reader.result);
-              }
-            };
-            reader.readAsDataURL(file);
-            return Promise.resolve();
-          }
-        }
-      }
-      return originalShare(data);
-    };
-  }
-
-  // Intercept window.open
-  var originalOpen = window.open;
-  window.open = function(url) {
-    if (typeof url === 'string' && (url.startsWith('data:image/') || url.startsWith('blob:'))) {
-      notifyHost(url);
-      return null;
-    }
-    return originalOpen.apply(this, arguments);
-  };
-
-  // Global capturing click listener
-  window.addEventListener(
-    'click',
-    function(e) {
-      var node = e.target;
-      while (node && node.tagName !== 'A') {
-        node = node.parentElement;
-      }
-      if (node && node.tagName === 'A') {
-        var href = node.getAttribute('href') || node.href || '';
-        if (href.startsWith('data:image/') || href.startsWith('blob:')) {
-          e.preventDefault();
-          e.stopPropagation();
-          notifyHost(href);
-        }
-      }
-    },
-    true
-  );
+    style.textContent = '*, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }';
+    (document.head || document.documentElement).appendChild(style);
+  } catch (e) {}
 })();
 true;
 `;
@@ -196,6 +65,22 @@ export const HistoricalMapView = forwardRef<
   const netInfo = useNetInfo();
 
   const isOffline = netInfo.isConnected === false;
+  const [isReady, setIsReady] = useState(Platform.OS === 'web');
+
+  // Defer native WebView mount until screen transition and window layout settle
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const task = InteractionManager.runAfterInteractions(() => {
+      setIsReady(true);
+    });
+    const timer = setTimeout(() => {
+      setIsReady(true);
+    }, 250);
+    return () => {
+      task.cancel();
+      clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     onLoadingChange?.(loading);
@@ -500,7 +385,7 @@ export const HistoricalMapView = forwardRef<
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
         />
-      ) : (
+      ) : isReady ? (
         /* Native Rendering via react-native-webview */
         <WebView
           key={key}
@@ -508,16 +393,6 @@ export const HistoricalMapView = forwardRef<
           source={{ uri: HISTORICA_MAP_URL }}
           injectedJavaScript={INJECTED_PERF_AND_INTERCEPT_SCRIPT}
           onMessage={handleNativeMessage}
-          onShouldStartLoadWithRequest={(request) => {
-            if (
-              request.url.startsWith('data:image/') ||
-              request.url.startsWith('blob:')
-            ) {
-              onScreenshotCaptured(request.url);
-              return false;
-            }
-            return true;
-          }}
           onLoadStart={() => setLoading(true)}
           onLoadEnd={() => setLoading(false)}
           onError={() => {
@@ -535,37 +410,27 @@ export const HistoricalMapView = forwardRef<
             setLoading(false);
             setHasError(true);
           }}
-          // --- 1. Native Hardware Acceleration & Stable GPU Layering ---
-          // Use hardware layer to provide an explicit surface for WebGL rendering
-          androidLayerType="hardware"
           // Keep window popups inside the single webview
           setSupportMultipleWindows={false}
           mixedContentMode="compatibility"
-          // --- 2. Persistent Caching & Storage Optimization ---
-          // Enables persistent disk caching for vector tiles, GeoJSON, and fonts
+          // Persistent Caching & Storage Optimization for vector tiles, GeoJSON, and fonts
           cacheEnabled={true}
-          // Enables HTML5 DOM storage (localStorage/IndexedDB) used by GIS engines
           domStorageEnabled={true}
-          // Uses cached vector assets when available, avoiding redundant network roundtrips
           cacheMode="LOAD_DEFAULT"
-          // --- 3. Touch Responsiveness & Canvas Gesture Isolation ---
-          // Disables outer WebView scrolling so multi-touch pan/pinch gestures pass cleanly to Mapbox canvas
+          // Touch Responsiveness & Canvas Gesture Isolation
           scrollEnabled={false}
-          // Prevents Android edge-glow/overscroll effect that interrupts map panning momentum
           overScrollMode="never"
-          // Disables iOS elastic boundary bounce so gestures remain locked to the map
-          bounces={false}
-          // Standard deceleration momentum on iOS
-          decelerationRate="normal"
-          // --- 4. Core Web Engine Features ---
+          showsHorizontalScrollIndicator={false}
+          showsVerticalScrollIndicator={false}
+          // Core Web Engine Features
           javaScriptEnabled={true}
           originWhitelist={['*']}
           allowsInlineMediaPlayback={true}
           scalesPageToFit={true}
-          // The 0.99 opacity workaround isolates Android SurfaceView compositor layers and prevents WebGL OpenGL context crash
-          style={{ flex: 1, backgroundColor: '#14120e', opacity: 0.99 }}
+          containerStyle={{ backgroundColor: '#14120e' }}
+          style={{ flex: 1, backgroundColor: '#14120e' }}
         />
-      )}
+      ) : null}
     </View>
   );
 });

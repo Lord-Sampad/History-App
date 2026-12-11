@@ -1,6 +1,6 @@
 import React from 'react';
-import { BoardScreenContent } from '../../components/board/BoardScreenContent';
+import { BoardIndexScreenContent } from '../../components/board/BoardIndexScreenContent';
 
 export default function BoardIndexScreen() {
-  return <BoardScreenContent />;
+  return <BoardIndexScreenContent />;
 }

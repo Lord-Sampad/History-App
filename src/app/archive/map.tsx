@@ -1,6 +1,7 @@
 import React, { useRef, useState, useCallback, Component, ErrorInfo, ReactNode } from 'react';
 import { View, Text, TouchableOpacity, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { MaterialIcons } from '@expo/vector-icons';
 import { TopAppBar } from '../../components/layout/TopAppBar';
 import { HistoricalMapView, HistoricalMapViewRef } from '../../components/map/HistoricalMapView';
@@ -38,6 +39,17 @@ class MapErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState>
     this.setState({ hasError: false });
   };
 
+  handleOpenBrowser = () => {
+    WebBrowser.openBrowserAsync('https://map.historica.org/', {
+      toolbarColor: '#0e0e0e',
+      secondaryToolbarColor: '#1c1b18',
+      enableBarCollapsing: true,
+      showTitle: true,
+    }).catch(() => {
+      Linking.openURL('https://map.historica.org/').catch(() => {});
+    });
+  };
+
   render() {
     if (this.state.hasError) {
       const { fallbackColors } = this.props;
@@ -48,7 +60,7 @@ class MapErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState>
             Historical Atlas Interrupted
           </Text>
           <Text className="text-on-surface-variant text-xs text-center mb-5 max-w-xs">
-            The interactive map canvas encountered a rendering conflict on your device graphics layer.
+            The interactive map canvas encountered a rendering conflict on your device graphics layer. You can retry or explore Historica directly in browser.
           </Text>
           <View className="flex-row items-center gap-3">
             <TouchableOpacity
@@ -62,9 +74,7 @@ class MapErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState>
             </TouchableOpacity>
 
             <TouchableOpacity
-              onPress={() => {
-                Linking.openURL('https://map.historica.org/').catch(() => {});
-              }}
+              onPress={this.handleOpenBrowser}
               className="px-4 py-2.5 rounded-xl border border-outline bg-surface-container flex-row items-center gap-1.5"
             >
               <MaterialIcons name="open-in-browser" size={16} color={fallbackColors.primary} />
@@ -91,6 +101,17 @@ export default function HistoricalMapScreen() {
   const [isLoadingMap, setIsLoadingMap] = useState(true);
   const [isCapturing, setIsCapturing] = useState(false);
 
+  const handleOpenBrowser = useCallback(() => {
+    WebBrowser.openBrowserAsync('https://map.historica.org/', {
+      toolbarColor: '#0e0e0e',
+      secondaryToolbarColor: '#1c1b18',
+      enableBarCollapsing: true,
+      showTitle: true,
+    }).catch(() => {
+      Linking.openURL('https://map.historica.org/').catch(() => {});
+    });
+  }, []);
+
   const handleScreenshotCaptured = useCallback((pngDataUrl: string) => {
     setIsCapturing(false);
     setCapturedImage(pngDataUrl);
@@ -105,7 +126,7 @@ export default function HistoricalMapScreen() {
   }, []);
 
   return (
-    <View className="flex-1 bg-transparent">
+    <View className="flex-1" style={{ backgroundColor: colors.background }}>
       {/* Top App Bar with back navigation */}
       <TopAppBar
         title="HISTORICAL ATLAS"
@@ -124,6 +145,16 @@ export default function HistoricalMapScreen() {
         }
         rightAction={
           <View className="flex-row items-center gap-1.5">
+            <TouchableOpacity
+              onPress={handleOpenBrowser}
+              className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"
+            >
+              <MaterialIcons name="open-in-browser" size={13} color={colors.primary} />
+              <Text className="text-primary text-[10px]" style={typography.medium}>
+                Browser
+              </Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               onPress={() => router.replace('/archive/images')}
               className="flex-row items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container border border-outline"

@@ -39,7 +39,9 @@ function AppTabBar({ state, navigation }: any) {
 
   const handleTabPress = useCallback((tab: string) => {
     const isFocused =
-      currentRoute === tab || (tab === 'exhibits' && currentRoute === 'index');
+      currentRoute === tab ||
+      (tab === 'exhibits' && currentRoute === 'index') ||
+      (tab === 'board' && currentRoute === 'saved');
     const targetRoute = state.routes.find((r: any) => r.name === tab);
     const event = navigation.emit({
       type: 'tabPress',
@@ -53,6 +55,8 @@ function AppTabBar({ state, navigation }: any) {
           navigation.navigate('archive', { screen: 'index' });
         } else if (tab === 'wiki') {
           navigation.navigate('wiki', { screen: 'index' });
+        } else if (tab === 'board') {
+          navigation.navigate('board', { screen: 'index' });
         }
       } else {
         navigation.navigate(tab);
@@ -153,20 +157,21 @@ export default function TabLayout() {
         <InAppNotificationBanner />
         <FloatingAIAction />
         <Tabs 
+          initialRouteName="exhibits"
           screenOptions={{
               headerShown: false,
               sceneStyle: { backgroundColor: 'transparent' },
             }}
           tabBar={(props) => <AppTabBar {...props} />}
         >
+          <Tabs.Screen name="exhibits" />
           <Tabs.Screen name="today" />
           <Tabs.Screen name="archive" />
-          <Tabs.Screen name="exhibits" />
           <Tabs.Screen name="wiki" />
-          <Tabs.Screen name="saved" />
+          <Tabs.Screen name="board" />
+          <Tabs.Screen name="saved" options={{ href: null }} />
           <Tabs.Screen name="index" options={{ href: null }} />
           <Tabs.Screen name="profile" options={{ href: null }} />
-          <Tabs.Screen name="board" options={{ href: null }} />
           <Tabs.Screen name="auth" options={{ href: null }} />
         </Tabs>
 
